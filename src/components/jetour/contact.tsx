@@ -34,6 +34,7 @@ export function Footer() {
             <FooterCol title="Худалдан авагчдад">
               <FooterLink href="/dealer">Шоурум ба Сервис төв</FooterLink>
               <FooterLink href="/info-request?type=test-drive">Туршилтын жолоодлого</FooterLink>
+              <FooterLink href="/fleet">Байгууллагын худалдан авалт</FooterLink>
             </FooterCol>
             <FooterCol title="JETOUR-ийн тухай">
               <FooterLink href="/brand">Брэндийн тухай</FooterLink>

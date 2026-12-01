@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -35,12 +35,12 @@ import { ModelSections } from "@/components/jetour/model-sections";
 import { FilmStage, VideoSources } from "@/components/jetour/film-stage";
 
 
-export default function ModelDetailClient({ model }: { model: CmsCarModel }) {
-  return <ModelDetailContent model={model} />;
+export default function ModelDetailClient({ model, children }: { model: CmsCarModel; children?: ReactNode }) {
+  return <ModelDetailContent model={model}>{children}</ModelDetailContent>;
 }
 
 
-function ModelDetailContent({ model }: { model: CmsCarModel }) {
+function ModelDetailContent({ model, children }: { model: CmsCarModel; children?: ReactNode }) {
   const d = model.details;
   // Бодит өнгөний зураг (Color Configurator)
   const colorImages = d.colorImages ?? [];
@@ -976,6 +976,8 @@ function ModelDetailContent({ model }: { model: CmsCarModel }) {
       )}
 
       {/* === Request Information Form === */}
+      {children}
+
       <section id="request-info" className="section-pad bg-[#F5F5F6] border-t border-[#E7E7EA]">
         <div className="container-page">
           {/* Зөвхөн форм: гарчиг/тайлбар/утасны товчийн блок хасагдсан.

@@ -38,6 +38,7 @@ const NAV_LINKS: NavItem[] = [
     type: "dropdown",
     items: [
       { label: "Туршилтын жолоодлого", href: "/info-request?type=test-drive", type: "route" },
+      { label: "Байгууллагын худалдан авалт", href: "/fleet", type: "route" },
       { label: "Үйлчилгээ ба баталгаа", href: "/owners", type: "route" },
     ],
   },

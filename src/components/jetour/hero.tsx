@@ -19,14 +19,6 @@ type Slide = { id: string; name: string; image: string; imageMobile?: string; ta
 // Кино маягийн бүтэн дэлгэцийн зургууд. Зураг нь тухайн загварын хуудасны
 // толгойн зурагтай нэг — нүүр ба дэлгэрэнгүй хуудас хоорондоо тасрахгүй.
 const SLIDES: Slide[] = [
-  { id: "x70-plus", name: "JETOUR X70 Plus", image: "/models-hero/x70-plus-hero.webp" },
-  {
-    id: "t2-phev",
-    name: "JETOUR T2 PHEV",
-    image: "/models-hero/t2/1.jpg",
-    imageMobile: "/models-hero/t2/1-hero.webp",
-    tagline: "Хотод цахилгаанаар, урт замд хосолсон хөтлөгчөөр.",
-  },
   {
     id: "g700",
     name: "JETOUR G700",
@@ -34,6 +26,14 @@ const SLIDES: Slide[] = [
     imageMobile: "/models/g700/tall/cover.webp",
     tagline: "Аялалд зориулсан хосолсон хөдөлгүүртэй SUV.",
   },
+  {
+    id: "t2-phev",
+    name: "JETOUR T2 PHEV",
+    image: "/models-hero/t2/1.jpg",
+    imageMobile: "/models-hero/t2/1-hero.webp",
+    tagline: "Хотод цахилгаанаар, урт замд хосолсон хөтлөгчөөр.",
+  },
+  { id: "x70-plus", name: "JETOUR X70 Plus", image: "/models-hero/x70-plus-hero.webp" },
 ];
 
 const SLIDE_MS = 6000;

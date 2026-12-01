@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { Navbar } from "@/components/jetour/navbar";
 import { Footer } from "@/components/jetour/contact";
+import { FaqSection } from "@/components/jetour/faq-section";
 import { BLUR_DATA_URL } from "@/lib/image";
 import { SERVICE_BRANCH, branchMap } from "@/lib/jetour-data";
 
@@ -269,6 +270,30 @@ export default function OwnersPage() {
           </div>
         </section>
       )}
+
+      <FaqSection
+        title="Үйлчилгээ ба баталгааны түгээмэл асуултууд"
+        items={[
+          {
+            question: "Баталгааны хугацаа хэзээнээс эхэлж, хэзээ дуусах вэ?",
+            answer: "Автомашин худалдан авсан өдрөөс эхэлнэ. Хугацаа болон гүйлтийн хязгаарын аль түрүүлж хүрснээр дуусна. Дэлгэрэнгүйг автомашинтай хамт олгосон баталгааны нөхцөлөөс харна уу.",
+          },
+          ...(SERVICE_BRANCH ? [
+            {
+              question: "Албан ёсны үйлчилгээний төв хаана байдаг вэ?",
+              answer: <>{SERVICE_BRANCH.address}. <Link href="/dealer">Салбарын мэдээлэл харах</Link>.</>,
+            },
+            {
+              question: "Үйлчилгээний төвийн цагийн хуваарь ямар вэ?",
+              answer: <>Даваа–Баасан {SERVICE_BRANCH.hoursWeekday}, Бямба {SERVICE_BRANCH.hoursSaturday}. Ням гарагт {SERVICE_BRANCH.hoursSunday.toLowerCase()}.</>,
+            },
+            {
+              question: "Үзлэг, оношилгооны цаг яаж авах вэ?",
+              answer: <>Үйлчилгээний төвийн <a href={SERVICE_BRANCH.phone1Href}>{SERVICE_BRANCH.phone1}</a> дугаарт залгаж цаг тохирно уу.</>,
+            },
+          ] : []),
+        ]}
+      />
 
       </main>
 

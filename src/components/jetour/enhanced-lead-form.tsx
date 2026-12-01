@@ -38,6 +38,7 @@ type Props = {
   showContactMethod?: boolean;
   showEmailField?: boolean;
   showMessageField?: boolean;
+  messagePrefix?: string;
   submitLabel?: string;
 };
 
@@ -71,6 +72,7 @@ export function EnhancedLeadForm({
   showContactMethod = false,
   showEmailField = false,
   showMessageField = true,
+  messagePrefix,
   submitLabel,
 }: Props) {
   const { toast } = useToast();
@@ -165,7 +167,10 @@ export function EnhancedLeadForm({
       if (form.date) payload.date = form.date;
       if (form.time) payload.time = form.time;
       if (showContactMethod) payload.contactMethod = form.contactMethod;
-      if (form.message) payload.message = form.message;
+      const message = messagePrefix
+        ? [messagePrefix, form.message.trim()].filter(Boolean).join("\n")
+        : form.message;
+      if (message) payload.message = message;
 
       const res = await fetch("/api/lead", {
         method: "POST",
@@ -484,6 +489,7 @@ export function EnhancedLeadForm({
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
               placeholder="Асуулт, хүсэлтээ бичнэ үү..."
+              maxLength={messagePrefix ? 4000 - messagePrefix.length - 1 : undefined}
               rows={3}
               className={`w-full bg-transparent text-sm focus:outline-none resize-none ${inputText}`}
             />

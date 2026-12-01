@@ -7,6 +7,7 @@ import { vehicleSchema, breadcrumbList } from "@/lib/schema";
 import { modelSeo } from "@/lib/model-seo";
 import { JsonLd } from "@/components/jetour/json-ld";
 import ModelDetailClient from "./model-detail-client";
+import { PhevFaq } from "./phev-faq";
 
 // ISR — 10 мин (600 сек). Next-ийн segment config нь literal байх ёстой,
 // import хийсэн тогтмол ажиллахгүй тул тоог шууд бичнэ.
@@ -74,7 +75,9 @@ export default async function ModelDetailPage({ params }: Props) {
           { name: model.name, path: `/models/${model.id}` },
         ])}
       />
-      <ModelDetailClient model={withExistingBrochure(model)} />
+      <ModelDetailClient model={withExistingBrochure(model)}>
+        <PhevFaq model={model} />
+      </ModelDetailClient>
     </>
   );
 }
