@@ -1,0 +1,148 @@
+.intro {
+  padding-block: clamp(5.75rem, 8vw, 8.5rem) clamp(2.25rem, 4vw, 4.5rem);
+}
+
+.introGrid,
+.quoteGrid {
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 4rem);
+}
+
+.introGrid {
+  align-items: center;
+}
+
+.title {
+  max-width: 18ch;
+}
+
+.title::before {
+  content: "";
+  display: block;
+  width: 2.75rem;
+  height: 3px;
+  margin-bottom: 1.125rem;
+  background: #e20a17;
+}
+
+.actions,
+.showroomLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .625rem;
+  margin-top: 1.5rem;
+}
+
+.action,
+.showroomLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  font-size: .875rem;
+}
+
+.action {
+  justify-content: center;
+  padding: .625rem 1rem;
+  border-radius: 999px;
+}
+
+.action:focus-visible,
+.showroomLinks a:focus-visible {
+  outline: 2px solid #e20a17;
+  outline-offset: 4px;
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 1rem;
+  background: #17181b;
+}
+
+.quoteSection {
+  border-top: 1px solid #e7e7ea;
+  background: #f5f5f6;
+}
+
+.quoteAnchor {
+  min-width: 0;
+  scroll-margin-top: 5.25rem;
+}
+
+.leadForm {
+  box-shadow: none;
+}
+
+.showroomLinks {
+  gap: .25rem 1.25rem;
+  margin-top: .625rem;
+}
+
+.showroomLinks a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .25rem;
+}
+
+.showroomLinks a:hover,
+.showroomLinks svg {
+  color: #c00813;
+}
+
+.hours {
+  max-width: 25rem;
+  margin-top: 1rem;
+  border-top: 1px solid #e0e0e3;
+  color: #54585f;
+  font-size: .875rem;
+}
+
+.hours > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  padding-block: .75rem;
+  border-bottom: 1px solid #e0e0e3;
+}
+
+.hours dd {
+  color: #17181b;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 64rem) {
+  .introGrid {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  }
+
+  .quoteGrid {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr);
+    align-items: start;
+  }
+
+  .showroom {
+    margin-top: 1.5rem;
+    padding-inline-start: clamp(1.25rem, 3vw, 3rem);
+    border-inline-start: 1px solid #e0e0e3;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr));
+  }
+
+  .action {
+    padding-inline: .55rem;
+  }
+
+  .leadForm :is(input, select, textarea) {
+    font-size: 1rem;
+  }
+}

@@ -40,6 +40,7 @@ type Props = {
   showMessageField?: boolean;
   messagePrefix?: string;
   submitLabel?: string;
+  className?: string;
 };
 
 // Нарийн цагийн оронд өдрийн хэсэг — сонголт хялбар, showroom утсаар баталгаажуулна
@@ -74,6 +75,7 @@ export function EnhancedLeadForm({
   showMessageField = true,
   messagePrefix,
   submitLabel,
+  className = "",
 }: Props) {
   const { toast } = useToast();
   const [submitted, setSubmitted] = useState(false);
@@ -229,7 +231,7 @@ export function EnhancedLeadForm({
       <div
         className={`rounded-2xl p-8 shadow-2xl text-center ${
           isDark ? "bg-white/[0.05] border border-white/10" : "bg-white border border-[#E7E7EA]"
-        }`}
+        } ${className}`}
       >
         <motion.div
           initial={{ scale: 0, rotate: -30 }}
@@ -265,7 +267,7 @@ export function EnhancedLeadForm({
       onSubmit={onSubmit}
       className={`rounded-2xl p-5 lg:p-8 shadow-2xl space-y-3.5 lg:space-y-4 ${
         isDark ? "bg-white/[0.05] border border-white/10" : "bg-white border border-[#E7E7EA]"
-      }`}
+      } ${className}`}
     >
       <div className="flex items-center gap-2 mb-2">
         <div className="w-1.5 h-6 bg-[#E20A17] rounded-full" />
