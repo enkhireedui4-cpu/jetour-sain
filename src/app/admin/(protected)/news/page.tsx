@@ -1,8 +1,10 @@
+import { requireAdminPage } from "@/lib/admin-guard";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import NewsTable from "./news-table";
 
 export default async function AdminNewsPage() {
+  await requireAdminPage();
   const news = await db.newsArticle.findMany({
     orderBy: { dateIso: "desc" }, select: { id: true, title: true, date: true, type: true, published: true },
   });

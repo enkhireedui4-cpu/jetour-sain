@@ -5,7 +5,7 @@ import { SITE_URL } from "./site";
 
 export function rejectCrossOrigin(request: Request) {
   const vercelHosts = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL];
-  const configured = [process.env.NEXTAUTH_URL, ...vercelHosts.filter(Boolean).map((host) => `https://${host}`)]
+  const configured = [process.env.NEXTAUTH_URL, process.env.WORKSPACE_URL, ...vercelHosts.filter(Boolean).map((host) => `https://${host}`)]
     .flatMap((url) => url && URL.canParse(url) ? [new URL(url).origin] : []);
   const origin = request.headers.get("origin");
   const fetchSite = request.headers.get("sec-fetch-site");
@@ -16,7 +16,7 @@ export function rejectCrossOrigin(request: Request) {
   }
 }
 
-export async function readAdminBody(request: Request, maxBytes: number) {
+export async function readAdminBody(request: Pick<Request, "headers" | "body">, maxBytes: number) {
   if (Number(request.headers.get("content-length")) > maxBytes) {
     throw new AdminError(413, "Файлын хэмжээ хэтэрсэн байна.");
   }

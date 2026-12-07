@@ -158,6 +158,7 @@ model AdminImage {
   id          String    @id @default(uuid())
   bytes       Bytes
   actor       String
+  site        String    @default("jetour")
   createdAt   DateTime  @default(now())
   publishedAt DateTime?
 }
@@ -175,4 +176,52 @@ model LeadReceipt {
   submittedAt DateTime?
   touchedAt DateTime @default(now())
   @@index([touchedAt])
+}
+
+model WorkspaceMember {
+  email      String   @id
+  subject    String?  @unique
+  grantsJson String
+  enabled    Boolean  @default(true)
+  updatedAt  DateTime @updatedAt
+}
+
+model WorkspaceContent {
+  site          String
+  key           String
+  draftJson     String?
+  publishedJson String?
+  revision      String   @default(uuid())
+  updatedAt     DateTime @updatedAt
+
+  @@id([site, key])
+}
+
+model WorkspaceRelease {
+  id           String   @id @default(uuid())
+  site         String
+  snapshotJson String
+  actor        String
+  createdAt    DateTime @default(now())
+
+  @@index([site, createdAt])
+}
+
+model WorkspaceSite {
+  site      String @id
+  releaseId String
+}
+
+model WorkspaceLeadState {
+  site       String
+  recordId   String
+  status     String?
+  assignedTo String?
+  note       String?
+  archivedAt DateTime?
+  revision   String    @default(uuid())
+  updatedAt  DateTime  @updatedAt
+
+  @@id([site, recordId])
+  @@index([site, archivedAt, updatedAt])
 }

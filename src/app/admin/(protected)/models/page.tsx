@@ -1,8 +1,10 @@
+import { requireAdminPage } from "@/lib/admin-guard";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import ModelsTable from "./models-table";
 
 export default async function AdminModelsPage() {
+  await requireAdminPage();
   const models = await db.carModel.findMany({
     orderBy: { order: "asc" },
     select: { id: true, order: true, name: true, price: true, startingPrice: true, status: true, published: true },

@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/admin-guard";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { loadEditor } from "@/lib/admin-editor";
@@ -5,6 +6,7 @@ import { newsPayload } from "@/lib/admin-content-fields";
 import NewsForm from "../news-form";
 
 export default async function EditNewsPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const { id } = await params;
   const { live, draft, state } = await loadEditor(db, "news", id);
   if (!live && !draft) notFound();

@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/admin-guard";
 import Link from "next/link";
 import { db } from "@/lib/db";
 
@@ -5,6 +6,7 @@ const kindLabel = { models: "Загвар", news: "Мэдээ", offers: "Сан�
 const date = new Intl.DateTimeFormat("mn-MN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" });
 
 export default async function DraftsPage() {
+  await requireAdminPage();
   const drafts = await db.adminDraft.findMany({ orderBy: { updatedAt: "desc" } });
   return (
     <section>

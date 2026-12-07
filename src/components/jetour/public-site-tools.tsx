@@ -9,6 +9,6 @@ import { QuickLead } from "./quick-lead";
 
 export function PublicSiteTools() {
   const path = usePathname();
-  if (path === "/admin" || path.startsWith("/admin/")) return null;
+  if (path === "/admin" || path.startsWith("/admin/") || path === "/workspace" || path.startsWith("/workspace/")) return null;
   return <><MetaPixel /><GoogleAnalytics /><FloatingCTA /><BackToTop /><QuickLead /></>;
 }

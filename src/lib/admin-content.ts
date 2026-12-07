@@ -98,7 +98,7 @@ export async function publishDraft(db: PrismaClient, kind: ContentKind, id: stri
     const validated = parsePayload(kind, payload);
     const imageIds = referencedAdminImages(validated);
     if (imageIds.length > 0) {
-      if (await tx.adminImage.count({ where: { id: { in: imageIds } } }) !== imageIds.length) {
+      if (await tx.adminImage.count({ where: { id: { in: imageIds }, OR: [{ site: "jetour" }, { publishedAt: { not: null } }] } }) !== imageIds.length) {
         throw new AdminError(400, "Зургийн файл олдсонгүй. Дахин байршуулна уу.");
       }
       if (validated.published) {

@@ -14,18 +14,20 @@ const NAV = [
   { href: "/admin/leads", label: "Хүсэлт", icon: MessageSquare },
 ];
 
-export default function AdminShell({ children, username }: { children: React.ReactNode; username: string }) {
+export default function AdminShell({ children, username, workspace, showLeads }: {
+  children: React.ReactNode; username: string; workspace: boolean; showLeads: boolean;
+}) {
   const pathname = usePathname();
 
   return (
     <div className="admin-workspace">
       <aside className="workspace-rail">
-        <Link href="/admin" className="workspace-brand">
+        <Link href={workspace ? "/workspace?site=jetour&tab=content" : "/admin"} className="workspace-brand">
           <span className="workspace-brand-mark">S</span>
           <span><strong>Sain Motors</strong><small>Jetour.mn · Админ</small></span>
         </Link>
         <nav className="workspace-navigation" aria-label="Админ цэс">
-          {NAV.map((item) => {
+          {NAV.filter((item) => showLeads && !workspace || item.href !== "/admin/leads").map((item) => {
             const active = pathname === item.href ||
               (item.href !== "/admin" && pathname.startsWith(item.href + "/")) ||
               (item.href === "/admin/drafts" && pathname.startsWith("/admin/review/"));
@@ -44,13 +46,13 @@ export default function AdminShell({ children, username }: { children: React.Rea
         </nav>
         <div className="workspace-account">
           <span title={username}>{username}</span>
-          <button
+          {workspace ? <Link className="workspace-button" href="/workspace?site=jetour&tab=content">Нэгдсэн самбар</Link> : <button
             onClick={() => signOut({ callbackUrl: "/admin/login" })}
             className="workspace-button"
           >
             <LogOut className="w-4 h-4" />
             Гарах
-          </button>
+          </button>}
         </div>
       </aside>
       <main className="workspace-main" id="main-content">{children}</main>

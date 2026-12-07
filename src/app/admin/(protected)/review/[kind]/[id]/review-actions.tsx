@@ -6,8 +6,8 @@ import type { ContentKind } from "@/lib/admin-content-fields";
 
 type Revision = { id: string; date: string; actor: string; title: string; action: string };
 
-export default function ReviewActions({ kind, id, version, stale, revisions, publishVisible }: {
-  kind: ContentKind; id: string; version?: string; stale: boolean; revisions: Revision[]; publishVisible: boolean;
+export default function ReviewActions({ kind, id, version, stale, revisions, publishVisible, canPublish }: {
+  kind: ContentKind; id: string; version?: string; stale: boolean; revisions: Revision[]; publishVisible: boolean; canPublish: boolean;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -45,8 +45,8 @@ export default function ReviewActions({ kind, id, version, stale, revisions, pub
       {error && <p role="alert" className="workspace-error">{error}</p>}
       {version && (
         <div className="workspace-toolbar">
-          <button type="button" className="workspace-button workspace-primary" disabled={pending || stale}
-            onClick={() => void act("publish")}>{publishVisible ? "Сайтад нийтлэх" : "Сайтаас нуух"}</button>
+          {canPublish && <button type="button" className="workspace-button workspace-primary" disabled={pending || stale}
+            onClick={() => void act("publish")}>{publishVisible ? "Сайтад нийтлэх" : "Сайтаас нуух"}</button>}
           <button type="button" className="workspace-button" disabled={pending} onClick={() => void act("discard")}>Ноорог цуцлах</button>
         </div>
       )}

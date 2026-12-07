@@ -17,7 +17,13 @@ const nextConfig: NextConfig = {
         imageSizes: [64, 96, 128, 256, 384],
     },
     async redirects() {
-        return [{ source: "/test-drive", destination: "/info-request", permanent: true }];
+        return [
+            { source: "/test-drive", destination: "/info-request", permanent: true },
+            { source: "/admin/login", destination: "/workspace/login", permanent: false,
+                has: [{ type: "host", value: "admin.sainmotors.mn" }] },
+            { source: "/", destination: "/workspace", permanent: false,
+                has: [{ type: "host", value: "admin.sainmotors.mn" }] },
+        ];
     },
     async headers() {
         return [
@@ -56,6 +62,14 @@ const nextConfig: NextConfig = {
             {
                 source: "/models/:model/spin/mobile-v1/:path*",
                 headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+            },
+            {
+                source: "/:path*",
+                has: [{ type: "host", value: "admin.sainmotors.mn" }],
+                headers: [
+                    { key: "X-Robots-Tag", value: "noindex, nofollow" },
+                    { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://jetour.mn; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+                ],
             },
         ];
     },

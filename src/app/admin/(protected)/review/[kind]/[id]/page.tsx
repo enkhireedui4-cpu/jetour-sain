@@ -6,6 +6,7 @@ import { contentKind, modelPayload, newsPayload, offerPayload, recordId } from "
 import { ImagePreview } from "../../../_ui/image-field";
 import ReviewActions from "./review-actions";
 import { parseDetailsJson } from "@/lib/cms";
+import { canAdmin, requireAdminPage } from "@/lib/admin-guard";
 
 const formatDate = new Intl.DateTimeFormat("mn-MN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" });
 
@@ -33,15 +34,17 @@ function summary(kind: "models" | "news" | "offers", value: unknown) {
 }
 
 export default async function ContentReview({ params }: { params: Promise<{ kind: string; id: string }> }) {
+  await requireAdminPage();
   const route = await params;
   const kind = contentKind.safeParse(route.kind);
   const id = recordId.safeParse(route.id);
   if (!kind.success || !id.success) notFound();
-  const [work, history] = await Promise.all([
+  const [work, history, canPublish] = await Promise.all([
     loadEditor(db, kind.data, id.data),
     db.adminRevision.findMany({
       where: { kind: kind.data, recordId: id.data }, take: 20, orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     }),
+    canAdmin("publish"),
   ]);
   const { live, draft } = work;
   if (!live && !draft) notFound();
@@ -68,7 +71,7 @@ export default async function ContentReview({ params }: { params: Promise<{ kind
         {preview.text && <p className="workspace-preview-text">{preview.text}</p>}
         {!draft && preview.visible && publicUrl && <a className="workspace-button" href={publicUrl} target="_blank" rel="noreferrer">Сайт дээр үзэх</a>}
       </section>
-      <ReviewActions kind={kind.data} id={id.data} version={draft?.version} stale={stale} publishVisible={preview.visible}
+      <ReviewActions kind={kind.data} id={id.data} version={draft?.version} stale={stale} canPublish={canPublish} publishVisible={preview.visible}
         revisions={history.map((item) => ({
           id: item.id, title: summary(kind.data, JSON.parse(item.payloadJson)).title,
           action: item.action, date: formatDate.format(item.createdAt), actor: item.actor,

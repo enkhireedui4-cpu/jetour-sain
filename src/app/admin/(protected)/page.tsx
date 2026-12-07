@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Car, Newspaper, Tag, MessageSquare, FileClock } from "lucide-react";
+import { canAdmin, requireAdminPage } from "@/lib/admin-guard";
 
 export default async function AdminDashboardPage() {
+  await requireAdminPage();
+  const showLeads = await canAdmin("leads");
   const [models, news, offers, newLeads, drafts] = await Promise.all([
     db.carModel.count(),
     db.newsArticle.count(),
     db.promotion.count(),
-    db.lead.count({ where: { status: "new", archivedAt: null } }),
+    showLeads ? db.lead.count({ where: { status: "new", archivedAt: null } }) : Promise.resolve(null),
     db.adminDraft.count(),
   ]);
 
@@ -15,7 +18,7 @@ export default async function AdminDashboardPage() {
     { label: "Загвар", value: models, href: "/admin/models", icon: Car },
     { label: "Мэдээ", value: news, href: "/admin/news", icon: Newspaper },
     { label: "Тусгай санал", value: offers, href: "/admin/offers", icon: Tag },
-    { label: "Шинэ хүсэлт", value: newLeads, href: "/admin/leads?status=new", icon: MessageSquare },
+    ...(showLeads ? [{ label: "Шинэ хүсэлт", value: newLeads, href: "/admin/leads?status=new", icon: MessageSquare }] : []),
     { label: "Ноорог", value: drafts, href: "/admin/drafts", icon: FileClock },
   ];
 

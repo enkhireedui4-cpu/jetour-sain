@@ -2,12 +2,14 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { leadFilters, listLeads } from "@/lib/admin-leads";
 import LeadsTable from "./leads-table";
+import { requireAdminPage } from "@/lib/admin-guard";
 
 const dates = new Intl.DateTimeFormat("mn-MN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" });
 
 export default async function AdminLeadsPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireAdminPage("leads");
   const filters = leadFilters.parse(await searchParams);
   const archived = filters.view === "archive";
   const { rows, total, pageSize } = await listLeads(db, filters);
