@@ -242,9 +242,14 @@ export function breadcrumbList(items: { name: string; path: string }[]): Node {
 /* Автомашин                                                           */
 /* ------------------------------------------------------------------ */
 
-/** "94.9 сая ₮" → 94900000. Таарахгүй бол `undefined` (тоо зохиохгүй). */
+/** "94,999,900 ₮" болон "94.9 сая ₮" мөрийг төгрөгийн дүн болгоно. */
 export function parseMnt(price?: string | null): number | undefined {
   if (!price) return undefined;
+  const exact = price.match(/^\s*(\d{1,3}(?:,\d{3})+|\d+)\s*₮(?:-с)?\s*$/);
+  if (exact) {
+    const value = Number(exact[1].replaceAll(",", ""));
+    return Number.isSafeInteger(value) ? value : undefined;
+  }
   const m = price.match(/(\d+(?:[.,]\d+)?)\s*сая/);
   if (!m) return undefined;
   const value = Number(m[1].replace(",", "."));
@@ -269,7 +274,7 @@ function quantity(raw: string | undefined, unitText: string): Node | undefined {
 /**
  * Загварын хуудасны `Car` + `Offer`.
  *
- * Үнэ нь DB-д "94.9 сая ₮" гэсэн хүн уншихад зориулсан мөр байдаг тул
+ * Үнэ нь DB-д харуулах зориулалттай мөр хэлбэрээр хадгалагддаг тул
  * `parseMnt`-ээр тоо болгоно — Google-д `price` нь ЗААВАЛ тоо байх ёстой.
  * Задрахгүй бол `offers` огт гарахгүй (буруу тоо бичихээс дээр).
  */

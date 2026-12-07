@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Дилерийн бодит үнийн муж — «69.9 – 140 сая ₮».
+ * Дилерийн бодит үнийн мужийг төгрөгөөр харуулна.
  *
  * ЗОХИОХГҮЙ: тоо нь DB-д бүртгэлтэй загваруудын үнээс бодогдоно. Нэг ч үнэ
  * задрахгүй бол `undefined` буцаж, JSON-LD-д `priceRange` талбар огт гарахгүй.
@@ -38,16 +38,12 @@ async function priceRangeFromDb(): Promise<string | undefined> {
     .filter((p): p is number => p !== undefined);
   if (!prices.length) return undefined;
 
-  const millions = (n: number) => {
-    const v = n / 1_000_000;
-    // 140 → "140", 69.9 → "69.9" (хуурамч нарийвчлал үүсгэхгүй)
-    return Number.isInteger(v) ? String(v) : v.toFixed(1);
-  };
+  const { format } = new Intl.NumberFormat("en-US");
   const min = Math.min(...prices);
   const max = Math.max(...prices);
   return min === max
-    ? `${millions(min)} сая ₮`
-    : `${millions(min)} – ${millions(max)} сая ₮`;
+    ? `${format(min)} ₮`
+    : `${format(min)} – ${format(max)} ₮`;
 }
 
 export default async function DealerPage() {
