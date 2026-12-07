@@ -73,14 +73,12 @@ export default function NewsForm({ initial, draft }: { initial?: NewsData; draft
         <textarea value={form.content} onChange={(e) => set("content", e.target.value)} className="input" rows={8} />
       </Field>
 
-      <div className="grid sm:grid-cols-2 gap-4">
-        <Field label="Огноо (харагдах, жишээ: 2026.07.09)">
-          <input value={form.date} onChange={(e) => set("date", e.target.value)} className="input" />
-        </Field>
-        <Field label="Огноо ISO (жишээ: 2026-07-09)">
-          <input value={form.dateIso} onChange={(e) => set("dateIso", e.target.value)} className="input" />
-        </Field>
-      </div>
+      <Field label="Нийтлэх огноо">
+        <input type="date" value={form.dateIso} onChange={(event) => {
+          const dateIso = event.target.value;
+          setForm((current) => ({ ...current, dateIso, date: dateIso.replaceAll("-", ".") }));
+        }} className="input" />
+      </Field>
 
       <ImageField label="Мэдээний зураг" value={form.image} onChange={(value) => set("image", value)} />
 

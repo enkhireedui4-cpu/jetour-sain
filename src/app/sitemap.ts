@@ -53,12 +53,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // Мэдээний хуудаснууд
-  const newsPages: MetadataRoute.Sitemap = news.map((a) => ({
-    url: `${baseUrl}/news/${a.slug}`,
-    lastModified: new Date(a.dateIso),
-    changeFrequency: "yearly" as const,
-    priority: 0.6,
-  }));
+  const newsPages: MetadataRoute.Sitemap = news.map((a) => {
+    const lastModified = new Date(a.dateIso);
+    return {
+      url: `${baseUrl}/news/${a.slug}`,
+      ...(Number.isFinite(lastModified.getTime()) ? { lastModified } : {}),
+      changeFrequency: "yearly",
+      priority: 0.6,
+    };
+  });
 
   return [...staticPages, ...modelPages, ...offerPages, ...newsPages];
 }

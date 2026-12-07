@@ -114,3 +114,12 @@ test("protects saved notes from a stale operator changing the assignee", async (
     .rejects.toMatchObject({ status: 409 });
   expect((await db.lead.findUniqueOrThrow({ where: { id: lead.id } })).adminNote).toBe("B called");
 });
+
+test("a news draft without a publication date cannot break the public sitemap", async () => {
+  const key = "missing-publication-date";
+  const draft = await editDraft(db, "news", key, {
+    payload: { ...news, slug: key, date: "", dateIso: "" }, baseUpdatedAt: null, version: null,
+  }, actor);
+  await expect(publishDraft(db, "news", key, draft.version, actor)).rejects.toMatchObject({ status: 400 });
+  expect(await db.newsArticle.findUnique({ where: { id: key } })).toBeNull();
+});

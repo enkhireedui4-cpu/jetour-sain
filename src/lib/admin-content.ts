@@ -120,6 +120,7 @@ export async function publishDraft(db: PrismaClient, kind: ContentKind, id: stri
       }
       case "news": {
         const data = newsPayload.parse(payload);
+        if (data.published && !data.dateIso) throw new AdminError(400, "Мэдээ нийтлэхийн өмнө огноо сонгоно уу.");
         if (live) await tx.newsArticle.update({ where, data });
         else await tx.newsArticle.create({ data: { id, ...data } });
         break;
