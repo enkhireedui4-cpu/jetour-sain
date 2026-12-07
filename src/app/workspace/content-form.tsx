@@ -1,137 +1,271 @@
 "use client";
 
-import { ArrowDown, ArrowUp } from "lucide-react";
-import { useState } from "react";
+import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, Play, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
 import type { WorkspaceEntry, WorkspaceSite } from "@/lib/workspace-content";
 import { formValues, MutationNotice, useWorkspaceMutation } from "./workspace-actions";
+import { workspaceAssetUrl, workspaceKinds, type WorkspaceEditorRecord } from "./content-library";
 
-const kinds = { model: "Загвар", news: "Мэдээ", showroom: "Шоурум", offer: "Санал" } as const;
-type ContentRecord = { key: string; revision: string; entry: WorkspaceEntry; hasDraft: boolean };
-
-function previewPath(value: string) {
-  const managedPath = /^(?:https:\/\/jetour\.mn)?(\/cms-media\/[a-f0-9-]+)$/i.exec(value.trim());
-  return managedPath?.[1] ?? null;
-}
-
-export function WorkspaceContentForm({ site, record, catalog = [] }: {
-  site: WorkspaceSite; record?: ContentRecord;
-  catalog?: { key: string; kind: WorkspaceEntry["kind"]; name: string }[];
-}) {
+export function WorkspaceContentForm({ site, record }: { site: WorkspaceSite; record: WorkspaceEditorRecord }) {
   const router = useRouter();
   const mutation = useWorkspaceMutation();
-  const [kind, setKind] = useState<WorkspaceEntry["kind"]>(record?.entry.kind ?? "model");
-  const [image, setImage] = useState(record?.entry.image ?? "");
-  const [gallery, setGallery] = useState(record?.entry.gallery ?? []);
-  const [uploadError, setUploadError] = useState("");
+  const { kind, defaults, effective } = record;
+  const [locale, setLocale] = useState<"mn" | "en">("mn");
+  const [title, setTitle] = useState(effective.title ?? {});
+  const [description, setDescription] = useState(effective.description ?? {});
+  const [image, setImage] = useState(effective.image);
+  const [gallery, setGallery] = useState(effective.gallery ?? []);
+  const [video, setVideo] = useState<string | null>(effective.video ?? null);
+  const [dirty, setDirty] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const [newKey] = useState(() => kind + "-" + crypto.randomUUID());
   const endpoint = "/api/workspace/content/" + site;
-  const coverPreview = previewPath(image);
+  const key = record.key ?? newKey;
+  const cover = workspaceAssetUrl(site, image);
+  const videoPreview = workspaceAssetUrl(site, video);
 
-  async function upload(file: File | undefined, galleryPhoto: boolean) {
-    if (!file) return;
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  function changeMedia() {
+    setDirty(true);
     setUploadError("");
-    if (file.size > 4 * 1024 * 1024) { setUploadError("4 МБ хүртэлх зураг сонгоно уу."); return; }
+  }
+
+  async function upload(files: File[], inGallery: boolean) {
+    if (!files.length) return;
+    changeMedia();
+    if (files.some(file => file.size > 4 * 1024 * 1024)) {
+      setUploadError("Зураг бүр 4 МБ хүртэл хэмжээтэй байна.");
+      return;
+    }
+    if (inGallery && gallery.length + files.length > 12) {
+      setUploadError("Галерейд 12 хүртэл зураг оруулна.");
+      return;
+    }
     setUploading(true);
     try {
-      const response = await fetch(endpoint + "/images", { method: "POST", body: file });
-      const result = await response.json();
-      if (!response.ok || typeof result.url !== "string") throw new Error(result.error || "Зураг байршуулж чадсангүй.");
-      if (galleryPhoto) setGallery((photos) => [...photos, result.url]);
-      else setImage(result.url);
-    } catch (failure) {
-      setUploadError(failure instanceof Error ? failure.message : "Зураг байршуулж чадсангүй.");
-    } finally { setUploading(false); }
+      for (const file of files) {
+        const response = await fetch(endpoint + "/images", { method: "POST", body: file });
+        const result = await response.json().catch(() => null);
+        if (!response.ok || typeof result?.url !== "string") throw new Error(result?.error || "Зураг байршуулж чадсангүй.");
+        if (inGallery) setGallery(current => [...current, result.url]);
+        else setImage(result.url);
+      }
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : "Зураг байршуулж чадсангүй.");
+    } finally {
+      setUploading(false);
+    }
   }
-  function photoMove(index: number, offset: number) {
-    setGallery((photos) => {
+
+  function movePhoto(index: number, offset: number) {
+    changeMedia();
+    setGallery(photos => {
       const next = [...photos];
       const to = index + offset;
       if (to >= 0 && to < next.length) [next[index], next[to]] = [next[to], next[index]];
       return next;
     });
   }
-  return <form className="staff-form staff-panel" onSubmit={async (event) => {
+
+  function changedTranslation(values: WorkspaceEntry["title"], original: WorkspaceEntry["title"]) {
+    const mn = values?.mn?.trim();
+    const en = values?.en?.trim();
+    const patch = { mn: mn !== original?.mn ? mn || undefined : undefined, en: en !== original?.en ? en || undefined : undefined };
+    return patch.mn || patch.en ? patch : undefined;
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
     const values = formValues(event);
-    const optional = (name: string) => String(values[name] ?? "").trim() || undefined;
-    const price = optional("price");
-    const title = { mn: optional("titleMn"), en: optional("titleEn") };
-    const description = { mn: optional("bodyMn"), en: optional("bodyEn") };
-    const key = record?.key || optional("key");
+    if (mutation.pending || uploading) return;
+    if (!record.key && !title.mn?.trim() && !title.en?.trim()) {
+      setUploadError("Монгол эсвэл англи гарчиг оруулна уу.");
+      return;
+    }
+
+    const price = String(values.price ?? "").trim();
+    const brochure = String(values.brochure ?? "").trim();
     const result = await mutation.request(endpoint, {
-      action: "save", key, revision: record?.revision ?? null,
+      action: "save", key, revision: record.revision,
       entry: {
-        kind, title: title.mn || title.en ? title : undefined,
-        description: description.mn || description.en ? description : undefined,
-        priceMnt: price ? Number(price) : undefined, image: image.trim() || undefined,
-        gallery: gallery.length ? gallery : undefined, brochure: optional("brochure"),
+        kind, title: changedTranslation(title, defaults.title), description: changedTranslation(description, defaults.description),
+        priceMnt: price && Number(price) !== defaults.priceMnt ? Number(price) : undefined,
+        image: image !== defaults.image ? image : undefined,
+        gallery: JSON.stringify(gallery) !== JSON.stringify(defaults.gallery ?? []) ? gallery : undefined,
+        brochure: brochure && brochure !== defaults.brochure ? brochure : undefined,
+        video: video !== (defaults.video ?? null) ? video : undefined,
       },
     });
-    if (result && key && !record) router.replace(`/workspace?site=${site}&tab=content&key=${encodeURIComponent(key)}`);
-  }}>
-    <div className="staff-row staff-row-between">
-      <h2>{record ? record.key : "Шинэ ноорог"}</h2>
-      {record && <span className="staff-muted">{record.hasDraft ? "Ноорог" : "Нийтэлсэн хувилбар"}</span>}
-    </div>
-    <div className="staff-grid">
-      <label>Агуулгын ID{!record && catalog.length ? <select name="key" required onChange={(event) => {
-        const selected = catalog.find(({ key }) => key === event.target.value);
-        if (selected) setKind(selected.kind);
-      }}><option value="">Бүртгэл сонгох</option>{catalog.map((item) => <option key={item.key} value={item.key}>{item.name}</option>)}</select> :
-        <input name="key" defaultValue={record?.key ?? ""} readOnly={Boolean(record)} pattern="[a-z0-9][a-z0-9_-]{0,119}" required />}</label>
-      <label>Төрөл<select value={kind} onChange={(event) => setKind(event.target.value as WorkspaceEntry["kind"])} disabled={Boolean(record) || Boolean(catalog.length)}>
-        {Object.entries(kinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select></label>
-    </div>
-    <div className="staff-half">
-      <label>Монгол гарчиг<input name="titleMn" maxLength={250} defaultValue={record?.entry.title?.mn} /></label>
-      <label>Англи гарчиг<input name="titleEn" maxLength={250} defaultValue={record?.entry.title?.en} /></label>
-      <label>Монгол тайлбар<textarea name="bodyMn" rows={4} maxLength={5000} defaultValue={record?.entry.description?.mn} /></label>
-      <label>Англи тайлбар<textarea name="bodyEn" rows={4} maxLength={5000} defaultValue={record?.entry.description?.en} /></label>
-    </div>
-    <div className="staff-grid">
-      {(kind === "model" || kind === "offer") && <label>Үнэ ₮<input name="price" type="number" min={0} step={1} defaultValue={record?.entry.priceMnt} /></label>}
-      {kind === "model" && <label>Брошурын PDF зам<input name="brochure" defaultValue={record?.entry.brochure} placeholder="/catalogue/model.pdf" /></label>}
-    </div>
-    <div className="staff-grid">
-      <label>Зургийн зам<input type="text" value={image} onChange={(event) => setImage(event.target.value)} /></label>
-      <label>Нүүр зураг байршуулах<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={(event) => {
-        const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void upload(file, false);
-      }} /></label>
-      {kind === "model" && <label>Галерейд зураг нэмэх<input type="file" accept="image/jpeg,image/png,image/webp"
-        disabled={uploading || gallery.length >= 12} onChange={(event) => {
-          const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void upload(file, true);
-        }} /></label>}
-    </div>
-    {coverPreview && <img className="max-h-48 max-w-full rounded-md object-contain" src={coverPreview} alt="Нүүр зургийн урьдчилсан харагдац" />}
-    {gallery.length > 0 && <ol className="staff-row" aria-label="Зургийн дараалал">
-      {gallery.map((photo, index) => {
-        const preview = previewPath(photo);
-        return <li className="staff-panel staff-stack min-w-0 max-w-full" key={photo + index}>
-          {preview
-            ? <img src={preview} width={96} height={64} className="aspect-[3/2] object-contain" alt={`Галерейн ${index + 1}-р зураг`} />
-            : <span className="staff-muted staff-summary-text">{photo}</span>}
-          <div className="staff-row">
-            <button type="button" className="staff-button" aria-label="Урагшлуулах" disabled={index === 0} onClick={() => photoMove(index, -1)}>
-              <ArrowUp size={16} aria-hidden="true" />
-            </button>
-            <button type="button" className="staff-button" aria-label="Хойшлуулах" disabled={index + 1 === gallery.length} onClick={() => photoMove(index, 1)}>
-              <ArrowDown size={16} aria-hidden="true" />
-            </button>
-            <button type="button" className="staff-button" onClick={() => setGallery((photos) => photos.filter((_, i) => i !== index))}>Хасах</button>
+    if (!result) return;
+    setDirty(false);
+    if (!record.key) router.replace("/workspace?site=" + site + "&tab=content&key=" + encodeURIComponent(key));
+  }
+
+  async function update(action: "publish" | "discard" | "reset") {
+    if (action === "discard" && !window.confirm("Хадгалсан нооргийг цуцлах уу?")) return;
+    if (action === "reset" && !window.confirm(record.bundled
+      ? "Өөрчлөлтийг сайтаас буцааж, анхны агуулгыг сэргээх үү?"
+      : "Энэ нийтлэлийг сайтаас буулгах уу?")) return;
+    const result = await mutation.request(endpoint, { action, key, revision: record.revision });
+    if (result) {
+      setDirty(false);
+      if (action !== "publish" && !record.bundled && (action === "reset" || !record.published)) {
+        router.replace("/workspace?site=" + site + "&tab=content");
+      }
+    }
+  }
+
+  const busy = uploading || mutation.pending;
+  const canUsePrice = kind === "model" || kind === "offer";
+  const canUseBrochure = kind === "model" || (site === "sain" && kind === "offer");
+  const visibleTitle = title[locale] || title.mn || title.en || workspaceKinds[kind];
+  const visibleDescription = description[locale] || description.mn || description.en;
+
+  return (
+    <form method="post" className="staff-editor" onSubmit={save} onChange={() => setDirty(true)} aria-busy={busy}>
+      <div className="staff-editor-heading">
+        <div>
+          <p className="staff-muted">{workspaceKinds[kind]}</p>
+          <h2>{record.name}</h2>
+        </div>
+        {record.publicUrl && <a className="staff-button" href={record.publicUrl} target="_blank" rel="noreferrer">
+          Сайт дээр харах <ExternalLink size={15} aria-hidden="true" />
+        </a>}
+      </div>
+      <div className="staff-editor-grid">
+        <div className="staff-stack staff-editor-fields">
+          <section className="staff-panel staff-stack" aria-labelledby="workspace-copy-title">
+            <h3 id="workspace-copy-title">Гарчиг, тайлбар</h3>
+            <div className="staff-view-tabs" role="group" aria-label="Агуулгын хэл">
+              <button className="staff-button" type="button" aria-pressed={locale === "mn"} onClick={() => setLocale("mn")}>Монгол</button>
+              <button className="staff-button" type="button" aria-pressed={locale === "en"} onClick={() => setLocale("en")}>English</button>
+            </div>
+            <div className="staff-form">
+              <label>{locale === "mn" ? "Монгол гарчиг" : "Англи гарчиг"}
+                <input value={title[locale] ?? ""} maxLength={250} onChange={e => setTitle({ ...title, [locale]: e.target.value })} />
+              </label>
+              <label>{locale === "mn" ? "Монгол тайлбар" : "Англи тайлбар"}
+                <textarea rows={5} value={description[locale] ?? ""} maxLength={5000}
+                  onChange={e => setDescription({ ...description, [locale]: e.target.value })} />
+              </label>
+            </div>
+          </section>
+          {(canUsePrice || canUseBrochure) && <section className="staff-panel staff-stack" aria-labelledby="workspace-model-info">
+            <h3 id="workspace-model-info">Үнэ, брошур</h3>
+            <div className="staff-form staff-grid">
+              {canUsePrice && <label>Үнэ (₮)<input name="price" type="number" min={0} step={1} defaultValue={effective.priceMnt} /></label>}
+              {canUseBrochure && <label>Брошурын холбоос<input name="brochure" defaultValue={effective.brochure}
+                placeholder="/catalogue/model.pdf" /></label>}
+            </div>
+          </section>}
+          <section className="staff-panel staff-stack" aria-labelledby="workspace-media-title">
+            <h3 id="workspace-media-title">Зураг, бичлэг</h3>
+            <div className="staff-media-feature">
+              {cover && <img src={cover} alt="Нүүр зургийн урьдчилсан харагдац" />}
+              <div className="staff-stack">
+                <strong>Нүүр зураг</strong>
+                <div className="staff-row">
+                  <label className="staff-button staff-upload">
+                    <Upload size={16} aria-hidden="true" />{image ? "Зураг солих" : "Зураг нэмэх"}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={event => {
+                      const files = [...(event.currentTarget.files ?? [])];
+                      event.currentTarget.value = "";
+                      void upload(files, false);
+                    }} />
+                  </label>
+                  {image && image !== defaults.image && <button className="staff-button" type="button"
+                    onClick={() => { changeMedia(); setImage(defaults.image); }}>
+                    {defaults.image ? "Анхны зураг сэргээх" : "Зураг хасах"}
+                  </button>}
+                </div>
+              </div>
+            </div>
+            <div className="staff-media-gallery">
+              <div className="staff-row staff-row-between">
+                <strong>Галерей ({gallery.length}/12)</strong>
+                <label className="staff-button staff-upload">
+                  <ImagePlus size={16} aria-hidden="true" /> Зураг нэмэх
+                  <input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={busy || gallery.length >= 12}
+                    onChange={event => {
+                      const files = [...(event.currentTarget.files ?? [])];
+                      event.currentTarget.value = "";
+                      void upload(files, true);
+                    }} />
+                </label>
+              </div>
+              {gallery.length > 0 && <ol className="staff-gallery-grid" aria-label="Зургийн дараалал">
+                {gallery.map((path, index) => <li key={path + index}>
+                  <img src={workspaceAssetUrl(site, path)} alt={"Галерейн " + (index + 1) + "-р зураг"} loading="lazy" />
+                  <div className="staff-photo-actions">
+                    <button className="staff-button" type="button" aria-label={(index + 1) + "-р зургийг урагшлуулах"}
+                      disabled={index === 0 || busy} onClick={() => movePhoto(index, -1)}><ArrowUp size={15} aria-hidden="true" /></button>
+                    <button className="staff-button" type="button" aria-label={(index + 1) + "-р зургийг хойшлуулах"}
+                      disabled={index === gallery.length - 1 || busy} onClick={() => movePhoto(index, 1)}><ArrowDown size={15} aria-hidden="true" /></button>
+                    <button className="staff-button" type="button" aria-label={(index + 1) + "-р зураг хасах"}
+                      disabled={busy} onClick={() => { changeMedia(); setGallery(photos => photos.filter((_, i) => i !== index)); }}>
+                      <Trash2 size={15} aria-hidden="true" />
+                    </button>
+                  </div>
+                </li>)}
+              </ol>}
+            </div>
+            <div className="staff-media-video staff-stack">
+              <strong><Play size={16} aria-hidden="true" /> Бичлэг</strong>
+              {videoPreview && <video src={videoPreview} controls playsInline preload="metadata" />}
+              <div className="staff-form">
+                <label>MP4 эсвэл WebM бичлэгийн холбоос
+                  <input type="text" value={video ?? ""} onChange={event => setVideo(event.target.value.trim() || null)} />
+                </label>
+              </div>
+              <div className="staff-row">
+                {video && <button className="staff-button" type="button" disabled={busy} onClick={() => {
+                  changeMedia();
+                  setVideo(null);
+                }}>Бичлэг хасах</button>}
+                {defaults.video && video !== defaults.video && <button className="staff-button" type="button" disabled={busy}
+                  onClick={() => { changeMedia(); setVideo(defaults.video ?? null); }}>Анхны бичлэг сэргээх</button>}
+              </div>
+            </div>
+          </section>
+        </div>
+        <aside aria-labelledby="workspace-preview-title" className="staff-panel staff-stack staff-editor-preview">
+          <h3 id="workspace-preview-title">Урьдчилж харах</h3>
+          <div className="staff-preview-card">
+            {cover && <img src={cover} alt="" />}
+            <div>
+              <strong>{visibleTitle}</strong>
+              {visibleDescription && <p>{visibleDescription}</p>}
+            </div>
           </div>
-        </li>;
-      })}
-    </ol>}
-    <MutationNotice message={uploadError} failed />
-    <MutationNotice message={mutation.message} failed={mutation.failed} />
-    <div className="staff-row">
-      <button type="submit" className="staff-button" disabled={mutation.pending || uploading}>Ноорог хадгалах</button>
-      {record?.hasDraft && <button type="button" className="staff-button staff-primary" disabled={mutation.pending || uploading}
-        onClick={() => void mutation.request(endpoint, { action: "publish", key: record.key, revision: record.revision })}>Хадгалсан ноорог нийтлэх</button>}
-    </div>
-  </form>;
+        </aside>
+      </div>
+      <div className="staff-panel staff-stack staff-editor-footer">
+        <MutationNotice message={uploadError} failed />
+        <MutationNotice message={mutation.message} failed={mutation.failed} />
+        {uploading && <p role="status" className="staff-muted">Зураг байршуулж байна…</p>}
+        <div className="staff-row staff-row-between">
+          <span className="staff-muted">{dirty ? "Хадгалаагүй өөрчлөлт байна" : record.draft ? "Ноорог хадгалсан" : record.published ? "Нийтэлсэн хувилбар" : record.bundled ? "Сайтын анхны агуулга" : "Шинэ агуулга"}</span>
+          <div className="staff-row">
+            {record.draft && <button type="button" className="staff-button" disabled={busy} onClick={() => void update("discard")}>Ноорог цуцлах</button>}
+            {record.published && !record.draft && <button type="button" className="staff-button" disabled={busy || dirty}
+              onClick={() => void update("reset")}>{record.bundled ? "Анхны агуулга сэргээх" : "Сайтаас буулгах"}</button>}
+            <button type="submit" className="staff-button" disabled={busy || !dirty}>Ноорог хадгалах</button>
+            {record.draft && <button type="button" className="staff-button staff-primary" disabled={busy || dirty}
+              onClick={() => void update("publish")}>Нийтлэх</button>}
+          </div>
+        </div>
+      </div>
+    </form>
+  );
 }
+
 
 export function WorkspaceReleaseControls({ site, releaseId, history }: {
   site: WorkspaceSite; releaseId: string; history: { id: string; label: string }[];

@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vi
 
 import { GET } from "@/app/api/workspace/published/[site]/route";
 import {
-  publishWorkspaceDraft, readWorkspaceSnapshot, requestWorkspaceBuild, restoreWorkspaceRelease,
+  discardWorkspaceDraft, publishWorkspaceDraft, readWorkspaceSnapshot, requestWorkspaceBuild, resetWorkspaceEntry, restoreWorkspaceRelease,
   saveWorkspaceDraft, workspaceEntrySchema,
 } from "@/lib/workspace-content";
 
@@ -59,6 +59,37 @@ test("validates media and restricts snapshots to the supported fields", () => {
   ]) {
     expect(workspaceEntrySchema.safeParse(entry).success).toBe(false);
   }
+});
+
+test("copies bundled or approved video choices without losing an explicit removal", () => {
+  for (const video of ["/assets/video/showroom.mp4", "https://demo.public.blob.vercel-storage.com/campaign.webm", null]) {
+    expect(workspaceEntrySchema.parse({ kind: "model", video, gallery: [] })).toEqual({ kind: "model", video, gallery: [] });
+  }
+  for (const video of ["/assets/video/../film.mp4", "https://unknown.example/film.mp4", "https://demo.public.blob.vercel-storage.com.bad.example/film.mp4"]) {
+    expect(workspaceEntrySchema.safeParse({ kind: "model", video }).success).toBe(false);
+  }
+});
+
+test("discarding a draft preserves the published version", async () => {
+  const draft = await saveWorkspaceDraft(db, "chery", "example", model, null, actor);
+  const published = await publishWorkspaceDraft(db, "chery", "example", draft.revision, actor);
+  const current = await db.workspaceContent.findUniqueOrThrow({ where: { site_key: { site: "chery", key: "example" } } });
+  const changed = await saveWorkspaceDraft(db, "chery", "example", { ...model, gallery: [], video: null }, current.revision, actor);
+  await discardWorkspaceDraft(db, "chery", "example", changed.revision, actor);
+  expect(await readWorkspaceSnapshot(db, "chery")).toEqual(published);
+  await expect(publishWorkspaceDraft(db, "chery", "example", changed.revision, actor)).rejects.toMatchObject({ status: 409 });
+});
+
+test("resetting one entry preserves the other entries and can be restored", async () => {
+  const first = await saveWorkspaceDraft(db, "chery", "first", model, null, actor);
+  const second = await saveWorkspaceDraft(db, "chery", "second", model, null, actor);
+  await publishWorkspaceDraft(db, "chery", "first", first.revision, actor);
+  const published = await publishWorkspaceDraft(db, "chery", "second", second.revision, actor);
+  const row = await db.workspaceContent.findUniqueOrThrow({ where: { site_key: { site: "chery", key: "first" } } });
+  const reset = await resetWorkspaceEntry(db, "chery", "first", row.revision, actor);
+  expect(reset.entries).toEqual({ second: model });
+  const restored = await restoreWorkspaceRelease(db, "chery", published.version, reset.version, actor);
+  expect(restored.entries).toEqual(published.entries);
 });
 
 test("serves an empty version before publication and keeps drafts private", async () => {

@@ -40,14 +40,14 @@ export function VehicleCard({ model }: { model: VehicleCardModel }) {
       {/* Зураг — тунгалаг cutout, бүх загварт ижил хэмжээст талбай тул
           машинууд харагдацаараа ойролцоо хэмжээтэй болно. */}
       <div className="vcard__media">
-        <Image
+        {model.image && <Image
           src={model.image}
           alt=""
           fill
           sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 31vw"
           loading="lazy"
           className="vcard__img object-contain object-center"
-        />
+        />}
 
         {coming && <span className="vcard__badge">Тун удахгүй</span>}
 

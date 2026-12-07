@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { AdminError } from "./admin-error";
+import { bundledModelVideos } from "./model-media";
 
 export const workspaceAssetPath = (value: string) =>
   /^\/(?![\/\\])[^\\\s]*$/.test(value) &&
@@ -9,10 +10,18 @@ export const workspaceAssetPath = (value: string) =>
 const image = z.string().max(2000).refine(workspaceAssetPath);
 const slide = z.object({ image, imageMobile: image.optional(), caption: z.string().max(2000) }).passthrough();
 const editedSpecs = z.record(z.string(), z.string().max(2000));
+const film = z.strictObject({
+  src: z.string(), srcMobile: z.string().optional(), poster: image.optional(), posterMobile: image.optional(),
+  focus: z.enum(["top", "center", "bottom"]).optional(), label: z.string().max(2000).optional(),
+}).refine(value => bundledModelVideos.some(asset => asset.kind === "film" && asset.src === value.src &&
+  (value.srcMobile === undefined || asset.srcMobile === value.srcMobile)));
+const video = z.strictObject({
+  src: z.string(), poster: image.optional(), title: z.string().max(2000).optional(), caption: z.string().max(2000).optional(),
+}).refine(value => bundledModelVideos.some(asset => asset.kind === "video" && asset.src === value.src));
 const managedFields = z.object({
-  cardImage: image, heroImageMobile: image, heroSlides: z.array(image).max(40),
+  cardImage: image, cardImageHidden: z.boolean(), heroImageHidden: z.boolean(), heroImageMobile: image, heroSlides: z.array(image).max(40),
   heroSlidesMobile: z.array(image.or(z.literal(""))).max(40),
-  exteriorImagesOverride: z.array(image).max(40), specs: editedSpecs,
+  exteriorImagesOverride: z.array(image).max(40), specs: editedSpecs, film, video,
   brochure: z.string().max(2000).refine((value) => workspaceAssetPath(value) || /^https:\/\/[^\s]+$/.test(value)),
 });
 const managedShowcase = z.object({ hero: image, exterior: z.array(slide).max(40) });

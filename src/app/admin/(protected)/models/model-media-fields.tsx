@@ -2,6 +2,8 @@
 
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { useState } from "react";
+import type { CarModelDetails } from "@/lib/cms";
+import { bundledModelVideos, modelExteriorImages, modelHeroImage, removeModelHeroSlide, setModelMobileSlide } from "@/lib/model-media";
 import { Field } from "../_ui/form";
 import { ImageField } from "../_ui/image-field";
 
@@ -14,6 +16,8 @@ const specFields = [
 
 type Details = {
   cardImage?: string;
+  cardImageHidden?: boolean;
+  heroImageHidden?: boolean;
   heroImageMobile?: string;
   heroSlides?: string[];
   heroSlidesMobile?: string[];
@@ -23,6 +27,8 @@ type Details = {
   colorImages?: { image: string }[];
   exteriorImages?: string[];
   brochure?: string;
+  film?: CarModelDetails["film"];
+  video?: CarModelDetails["video"];
   specs?: Record<string, string>;
 };
 type Slide = { image: string; caption: string; imageMobile?: string };
@@ -38,9 +44,7 @@ function readDetails(raw: string): Details | null {
 
 function galleryOf(details: Details): Slide[] {
   if (Array.isArray(details.showcase?.exterior)) return details.showcase.exterior;
-  const images = details.exteriorImagesOverride ??
-    (details.colorImages?.length ? details.colorImages.map(({ image }) => image) : undefined) ??
-    (details.galleryImages?.length ? details.galleryImages : details.exteriorImages) ?? [];
+  const images = modelExteriorImages(details, details.exteriorImages ?? []);
   return images.map((image) => ({ image, caption: "" }));
 }
 
@@ -50,14 +54,15 @@ function replaceGallery(details: Details, gallery: Slide[]) {
     : { ...details, exteriorImagesOverride: gallery.map(({ image }) => image) };
 }
 
-export function ModelMediaFields({ detailsJson, onChange, fallbackCardImage }: {
-  detailsJson: string; fallbackCardImage: string; onChange: (update: (previous: string) => string) => void;
+export function ModelMediaFields({ detailsJson, onChange, fallbackCardImage, fallbackHeroImage }: {
+  detailsJson: string; fallbackCardImage: string; fallbackHeroImage: string; onChange: (update: (previous: string) => string) => void;
 }) {
-  const [pendingImage, setPendingImage] = useState("");
+  const [replaceIndex, setReplaceIndex] = useState<number | null>(null);
   const details = readDetails(detailsJson);
   if (!details) return <p role="status">Зураг болон үзүүлэлт засахын тулд нарийвчилсан тохиргооны JSON-ийг шалгана уу.</p>;
   const gallery = galleryOf(details);
-  const hasSlides = (details.heroSlides?.length ?? 0) > 0;
+  const slides = details.heroSlides ?? [];
+  const hero = modelHeroImage({ ...details, showcase: undefined }, fallbackHeroImage);
 
   function patch(update: (previous: Details) => Details) {
     onChange((previous) => {
@@ -77,51 +82,94 @@ export function ModelMediaFields({ detailsJson, onChange, fallbackCardImage }: {
 
   return (
     <>
-      <ImageField label="Каталогийн зураг" value={details.cardImage ?? fallbackCardImage}
-        onChange={(cardImage) => patch((previous) => ({ ...previous, cardImage: cardImage || undefined }))} />
-      <details className="workspace-details">
-        <summary>Загварын хуудасны зураг ба галерей</summary>
-        <div className="grid gap-4 mt-4">
-          <ImageField label={hasSlides ? "Слайдерын эхний зураг" : "Хуудасны нүүр зураг"}
-            value={(hasSlides ? details.heroSlides?.[0] : details.showcase?.hero) ?? ""}
-            onChange={(hero) => patch((previous) => hasSlides
-              ? { ...previous, heroSlides: [hero || previous.heroSlides![0], ...previous.heroSlides!.slice(1)] }
-              : { ...previous, showcase: { ...previous.showcase, hero: hero || undefined } })} />
-          <ImageField label="Утсанд харагдах нүүр зураг"
-            value={(hasSlides ? details.heroSlidesMobile?.[0] : details.heroImageMobile) ?? ""}
-            onChange={(value) => patch((previous) => hasSlides
-              ? { ...previous, heroSlidesMobile: [value || previous.heroSlides?.[0] || "", ...(previous.heroSlidesMobile ?? []).slice(1)] }
-              : { ...previous, heroImageMobile: value || undefined })} />
+      <ImageField label="Каталогийн зураг" value={details.cardImageHidden ? "" : details.cardImage ?? ""}
+        fallbackUrl={details.cardImageHidden ? undefined : fallbackCardImage}
+        onRemove={() => patch((previous) => ({ ...previous, cardImage: undefined, cardImageHidden: true }))}
+        onChange={(cardImage) => patch((previous) => ({ ...previous, cardImage, cardImageHidden: undefined }))} />
+      <section className="workspace-panel" aria-label="Загварын нүүр зураг">
+        <h2>Загварын нүүр зураг</h2>
+        {slides.length ? slides.map((image, index) => (
+          <div className="grid sm:grid-cols-2 gap-3" key={index}>
+            <ImageField label={slides.length > 1 ? `Өргөн зураг ${index + 1}` : "Өргөн зураг"} value={image}
+              onChange={(url) => patch((previous) => ({ ...previous, heroSlides: previous.heroSlides?.map((item, position) => position === index ? url : item) }))}
+              onRemove={() => patch((previous) => ({ ...previous, ...removeModelHeroSlide(previous, index) }))} />
+            <ImageField label={slides.length > 1 ? `Утасны зураг ${index + 1}` : "Утасны зураг"}
+              value={details.heroSlidesMobile?.[index] ?? ""} fallbackUrl={image}
+              onChange={(url) => patch((previous) => ({ ...previous, ...setModelMobileSlide(previous, index, url) }))}
+              onRemove={details.heroSlidesMobile?.[index] ? () => patch((previous) => ({ ...previous, ...setModelMobileSlide(previous, index, "") })) : undefined} />
+          </div>
+        )) : <div className="grid sm:grid-cols-2 gap-3">
+          <ImageField label="Өргөн зураг" value={details.heroImageHidden ? "" : details.showcase?.hero ?? ""}
+            fallbackUrl={details.heroImageHidden ? undefined : hero}
+            onRemove={() => patch((previous) => ({ ...previous, heroImageHidden: true }))}
+            onChange={(url) => patch((previous) => ({ ...previous, heroImageHidden: undefined, showcase: { ...previous.showcase, hero: url } }))} />
+          <ImageField label="Утасны зураг" value={details.heroImageMobile ?? ""} fallbackUrl={details.heroImageHidden ? undefined : details.showcase?.hero ?? hero}
+            onRemove={details.heroImageMobile ? () => patch((previous) => ({ ...previous, heroImageMobile: undefined })) : undefined}
+            onChange={(url) => patch((previous) => ({ ...previous, heroImageMobile: url }))} />
+        </div>}
+      </section>
+      <section className="workspace-panel" aria-label="Гадна үзэмжийн галерей">
+        <h2>Гадна үзэмжийн галерей</h2>
+        {gallery.length ? (
           <ol className="workspace-gallery" aria-label="Гадна үзэмжийн зургийн дараалал">
             {gallery.map(({ image: url }, index) => (
               <li key={`${url}:${index}`}>
                 {/* Direct image requests support session-only uploads. */}
                 <img src={url} alt={`Галерейн зураг ${index + 1}`} />
                 <div className="workspace-toolbar">
-                  <button type="button" aria-label={`Зураг ${index + 1}-ийг урагшлуулах`} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={17} /></button>
-                  <button type="button" aria-label={`Зураг ${index + 1}-ийг хойшлуулах`} disabled={index + 1 === gallery.length} onClick={() => move(index, 1)}><ArrowDown size={17} /></button>
-                  <button type="button" aria-label={`Галерейгаас зураг ${index + 1}-ийг хасах`}
+                  <button type="button" aria-label={`Зураг ${index + 1}-ийг урагшлуулах`} title="Урагшлуулах"
+                    disabled={replaceIndex !== null || index === 0} onClick={() => move(index, -1)}><ArrowUp size={17} /></button>
+                  <button type="button" aria-label={`Зураг ${index + 1}-ийг хойшлуулах`} title="Хойшлуулах"
+                    disabled={replaceIndex !== null || index + 1 === gallery.length} onClick={() => move(index, 1)}><ArrowDown size={17} /></button>
+                  <button type="button" aria-label={`Галерейгаас зураг ${index + 1}-ийг хасах`} title="Хасах" disabled={replaceIndex !== null}
                     onClick={() => patch((previous) => replaceGallery(previous, galleryOf(previous).filter((_, item) => item !== index)))}>
                     <X size={17} />
                   </button>
+                  <button type="button" aria-label={`Галерейн зураг ${index + 1}-ийг солих`}
+                    disabled={replaceIndex !== null} onClick={() => setReplaceIndex(index)}>Солих</button>
                 </div>
               </li>
             ))}
           </ol>
-          <ImageField label="Галерейн шинэ зураг" value={pendingImage} onChange={setPendingImage} preview={false} />
-          <button type="button" className="workspace-button justify-self-start" disabled={!pendingImage.trim()}
-            onClick={() => {
-              patch((previous) => replaceGallery(previous, [...galleryOf(previous), { image: pendingImage.trim(), caption: "" }]));
-              setPendingImage("");
-            }}>Галерейд нэмэх</button>
-        </div>
+        ) : <p className="workspace-muted">Галерейн зураг байхгүй.</p>}
+        {replaceIndex !== null && gallery[replaceIndex] ? <div className="workspace-gallery-replace">
+          <ImageField key={replaceIndex} label={`Галерейн зураг ${replaceIndex + 1}`} value={gallery[replaceIndex].image} preview={false}
+            onChange={(url) => {
+              patch((previous) => replaceGallery(previous, galleryOf(previous).map((slide, index) => index === replaceIndex ? { ...slide, image: url } : slide)));
+              setReplaceIndex(null);
+            }} />
+          <button className="workspace-button workspace-replace-cancel" type="button" onClick={() => setReplaceIndex(null)}>Болих</button>
+        </div> : <ImageField label="Галерейн шинэ зураг" value="" preview={false}
+          onChange={(image) => patch((previous) => replaceGallery(previous, [...galleryOf(previous), { image, caption: "" }]))} />}
+      </section>
+      <section className="workspace-panel" aria-label="Бичлэг">
+        <h2>Бичлэг</h2>
+        <VideoField kind="film" label="Гадна үзэмжийн доорх бичлэг" current={details.film} onSelect={(asset) => patch((previous) => ({
+          ...previous, film: asset && { src: asset.src, srcMobile: asset.srcMobile, poster: asset.poster, posterMobile: asset.posterMobile, focus: asset.focus, label: asset.name },
+        }))} />
+        <VideoField kind="video" label="Салоны доорх бичлэг" current={details.video} onSelect={(asset) => patch((previous) => ({
+          ...previous, video: asset && { src: asset.src, poster: asset.poster, title: previous.video?.title ?? asset.name, caption: previous.video?.caption },
+        }))} />
+        {details.video && <div className="grid gap-3">
+          <Field label="Бичлэгийн гарчиг"><input className="input" value={details.video.title ?? ""} onChange={(event) => {
+            const title = event.target.value;
+            patch((previous) => ({ ...previous, video: previous.video && { ...previous.video, title } }));
+          }} /></Field>
+          <Field label="Бичлэгийн тайлбар"><textarea rows={2} className="input" value={details.video.caption ?? ""} onChange={(event) => {
+            const caption = event.target.value;
+            patch((previous) => ({ ...previous, video: previous.video && { ...previous.video, caption } }));
+          }} /></Field>
+        </div>}
+      </section>
+      <details className="workspace-details">
+        <summary>Брошурын холбоос</summary>
+        <Field label="Брошурын PDF холбоос">
+          <input className="input" value={details.brochure ?? ""} onChange={(event) => {
+            const brochure = event.target.value;
+            patch((previous) => ({ ...previous, brochure: brochure || undefined }));
+          }} />
+        </Field>
       </details>
-      <Field label="Брошурын холбоос">
-        <input className="input" value={details.brochure ?? ""} onChange={(event) => {
-          const brochure = event.target.value;
-          patch((previous) => ({ ...previous, brochure: brochure || undefined }));
-        }} />
-      </Field>
       <details className="workspace-details">
         <summary>Техникийн үзүүлэлт</summary>
         <div className="grid sm:grid-cols-2 gap-4 mt-4">
@@ -134,4 +182,26 @@ export function ModelMediaFields({ detailsJson, onChange, fallbackCardImage }: {
       </details>
     </>
   );
+}
+
+function VideoField({ kind, label, current, onSelect }: {
+  kind: "film" | "video";
+  label: string;
+  current?: { src: string; poster?: string };
+  onSelect: (asset: (typeof bundledModelVideos)[number] | undefined) => void;
+}) {
+  const options = bundledModelVideos.filter((asset) => asset.kind === kind);
+  const known = options.some((asset) => asset.src === current?.src);
+  return <div className="grid gap-2">
+    <Field label={label}>
+      <select className="input" value={current?.src ?? ""} onChange={(event) => onSelect(options.find((asset) => asset.src === event.target.value))}>
+        <option value="">Бичлэггүй</option>
+        {current && !known && <option value={current.src}>Одоогийн бичлэг</option>}
+        {options.map((asset) => <option key={asset.src} value={asset.src}>{asset.name}</option>)}
+      </select>
+    </Field>
+    {current && known && <video className="workspace-video-preview" key={current.src} aria-label={`${label} урьдчилсан харагдац`}
+      src={current.src} poster={current.poster} controls preload="none" playsInline />}
+    {current && <button type="button" className="workspace-button justify-self-start" onClick={() => onSelect(undefined)}>Бичлэг хасах</button>}
+  </div>;
 }

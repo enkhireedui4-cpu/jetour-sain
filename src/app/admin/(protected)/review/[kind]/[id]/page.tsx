@@ -6,6 +6,7 @@ import { contentKind, modelPayload, newsPayload, offerPayload, recordId } from "
 import { ImagePreview } from "../../../_ui/image-field";
 import ReviewActions from "./review-actions";
 import { parseDetailsJson } from "@/lib/cms";
+import { modelHeroImage } from "@/lib/model-media";
 import { requireAdminPage } from "@/lib/admin-guard";
 
 const formatDate = new Intl.DateTimeFormat("mn-MN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" });
@@ -16,8 +17,10 @@ function summary(kind: "models" | "news" | "offers", value: unknown) {
       const model = modelPayload.parse(value);
       const details = parseDetailsJson(model.detailsJson);
       return {
-        title: model.name, image: details.heroSlides?.[0] || details.showcase?.hero || details.cardImage || model.heroImage,
-        phoneImage: details.heroSlidesMobile?.[0] || details.heroImageMobile, text: model.description,
+        title: model.name,
+        image: details.heroSlides?.[0] || (details.heroImageHidden ? "" : modelHeroImage(details, model.heroImage)),
+        phoneImage: details.heroSlides?.length ? details.heroSlidesMobile?.[0] : details.heroImageMobile,
+        text: model.description,
         detail: model.startingPrice || model.price, visible: model.published, url: null,
       };
     }

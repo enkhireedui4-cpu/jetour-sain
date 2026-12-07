@@ -52,9 +52,78 @@ export function hasModelSideImage(m: { id: string }): boolean {
 
 type MediaModel = { id: string; heroImage: string };
 
+type ExistingModelImages = {
+  showcase?: { hero?: string };
+  colorImages?: { image: string }[];
+  galleryImages?: string[];
+  exteriorImagesOverride?: string[];
+};
+
+export function modelHeroImage(details: ExistingModelImages, fallback: string) {
+  return details.showcase?.hero ?? details.colorImages?.[0]?.image ?? details.galleryImages?.[0] ?? fallback;
+}
+
+export function modelExteriorImages(details: ExistingModelImages, fallback: string[]) {
+  return details.exteriorImagesOverride ??
+    (details.colorImages?.length ? details.colorImages.map(({ image }) => image) : undefined) ??
+    (details.galleryImages?.length ? details.galleryImages : fallback);
+}
+
+type HeroSlides = { heroSlides?: string[]; heroSlidesMobile?: string[] };
+
+function trimMobileSlides(slides: string[]) {
+  while (slides.length && !slides.at(-1)) slides.pop();
+  return slides;
+}
+
+export function setModelMobileSlide(details: HeroSlides, index: number, image: string) {
+  const mobile = Array.from({ length: Math.max(details.heroSlidesMobile?.length ?? 0, index + 1) }, (_, position) =>
+    position === index ? image : details.heroSlidesMobile?.[position] ?? "");
+  return { heroSlidesMobile: trimMobileSlides(mobile) };
+}
+
+export function removeModelHeroSlide(details: HeroSlides, index: number) {
+  const heroSlides = (details.heroSlides ?? []).filter((_, position) => position !== index);
+  return {
+    heroSlides,
+    heroSlidesMobile: trimMobileSlides((details.heroSlidesMobile ?? []).filter((_, position) => position !== index)),
+    heroImageHidden: !heroSlides.length,
+  };
+}
+
+type BundledVideo = {
+  kind: "film" | "video";
+  name: string;
+  src: string;
+  srcMobile?: string;
+  poster: string;
+  posterMobile?: string;
+  focus?: "top" | "center" | "bottom";
+};
+
+export const bundledModelVideos: readonly BundledVideo[] = [
+  {
+    kind: "film", name: "X70 Plus · Өвлийн туршилт",
+    src: "/models/x70-plus/video/film-desktop.mp4", srcMobile: "/models/x70-plus/video/film-mobile.mp4",
+    poster: "/models/x70-plus/video/film-desktop-poster.webp", posterMobile: "/models/x70-plus/video/film-mobile-poster.webp",
+  },
+  {
+    kind: "film", name: "X1 · Танилцуулга",
+    src: "/models/x1/video/film.mp4", poster: "/models/x1/video/film-poster.webp", focus: "bottom",
+  },
+  {
+    kind: "video", name: "G700 · Танк эргэлт",
+    src: "/models/g700/video/tankturn-full.mp4", poster: "/models/g700/wide/rock.webp",
+  },
+];
+
 /** Цэс/showcase-д тавих зураг. Тусгай асет байхгүй бол hero рүү унана. */
 export function modelCutout(m: MediaModel): string {
   return MODEL_CUTOUT[m.id] ?? m.heroImage;
+}
+
+export function modelCatalogImage(model: MediaModel, details: { cardImage?: string; cardImageHidden?: boolean }) {
+  return details.cardImageHidden ? "" : details.cardImage || modelCutout(model);
 }
 
 /**

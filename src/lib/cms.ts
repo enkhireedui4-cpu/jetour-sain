@@ -221,6 +221,8 @@ export type CarModelDetails = {
   };
   galleryImages?: string[];
   cardImage?: string;
+  cardImageHidden?: boolean;
+  heroImageHidden?: boolean;
   /**
    * Технологийн онцлох хэсэг — цөөн (2–3) сонгосон ухаалаг шийдэл.
    *
@@ -410,6 +412,8 @@ export function parseDetailsJson(raw: string): CoreCarModelDetails & CarModelDet
     spin360: parsed.spin360 as CarModelDetails["spin360"],
     galleryImages: parsed.galleryImages as CarModelDetails["galleryImages"],
     cardImage: parsed.cardImage as CarModelDetails["cardImage"],
+    cardImageHidden: parsed.cardImageHidden as CarModelDetails["cardImageHidden"],
+    heroImageHidden: parsed.heroImageHidden as CarModelDetails["heroImageHidden"],
     technologyHighlights: parsed.technologyHighlights as CarModelDetails["technologyHighlights"],
     technologyAspect: parsed.technologyAspect as CarModelDetails["technologyAspect"],
     techHighlights: parsed.techHighlights as CarModelDetails["techHighlights"],
@@ -549,7 +553,7 @@ export function shapeNews(row: NewsRow): NewsArticle {
     content: row.content,
     date: row.date,
     dateIso: row.dateIso,
-    image: row.image,
+    image: row.image || "/logos/jetour-black.png",
     tag: row.tag,
     type: row.type as NewsArticle["type"],
     accent: row.accent as NewsArticle["accent"],
@@ -604,7 +608,7 @@ export function shapePromotion(row: PromotionRow): SpecialOffer {
     id: row.id,
     modelId: row.modelId,
     modelName: row.modelName,
-    poster: row.poster,
+    poster: row.poster || "/logos/jetour-white.png",
     title: row.title,
     desc: row.desc,
     date: row.date,

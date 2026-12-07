@@ -54,6 +54,15 @@ const brochure = z.string().max(maxAssetPathLength).transform((value, ctx) => {
   return z.NEVER;
 });
 
+const video = z.string().max(maxAssetPathLength).refine((value) => {
+  const path = localAssetPath(value);
+  if (path) return /\.(mp4|webm)$/iu.test(path);
+  if (!URL.canParse(value)) return false;
+  const url = new URL(value);
+  return url.protocol === "https:" && /^[a-z\d-]+\.public\.blob\.vercel-storage\.com$/iu.test(url.hostname) &&
+    !url.port && !url.username && !url.password && !url.search && !url.hash && /\.(mp4|webm)$/iu.test(url.pathname);
+}, "MP4 эсвэл WebM бичлэг сонгоно уу.");
+
 function translation(maxLength: number) {
   const text = z.string().max(maxLength).refine(value => value.trim().length > 0);
   return z.strictObject({ mn: text.optional(), en: text.optional() }).refine(value => Boolean(value.mn || value.en));
@@ -67,6 +76,7 @@ export const workspaceEntrySchema = z.strictObject({
   image: image.optional(),
   gallery: z.array(image).max(12).optional(),
   brochure: brochure.optional(),
+  video: video.nullable().optional(),
 }).refine(entry => entry.kind === "model" || entry.kind === "offer" ||
   (entry.priceMnt === undefined && entry.brochure === undefined));
 
@@ -176,6 +186,32 @@ export function publishWorkspaceDraft(db: PrismaClient, site: WorkspaceSite, key
     });
     const snapshot = await createRelease(tx, site, current.version, { ...current.entries, [key]: entry }, actor);
     await tx.adminAudit.create({ data: { action: "publish", resource: `workspace:${site}`, recordId: key, actor } });
+    return snapshot;
+  });
+}
+
+export function discardWorkspaceDraft(db: PrismaClient, site: WorkspaceSite, key: string, revision: string, actor: string) {
+  return workspaceTransaction(db, async tx => {
+    await tx.workspaceContent.update({
+      where: { site_key: { site, key }, revision, draftJson: { not: null } },
+      data: { draftJson: null, revision: randomUUID() },
+    });
+    await tx.adminAudit.create({ data: { action: "discard", resource: `workspace:${site}`, recordId: key, actor } });
+  });
+}
+
+export function resetWorkspaceEntry(db: PrismaClient, site: WorkspaceSite, key: string, revision: string, actor: string) {
+  return workspaceTransaction(db, async tx => {
+    const current = await readWorkspaceSnapshot(tx, site);
+    if (!Object.hasOwn(current.entries, key)) throw conflict();
+    const entries = { ...current.entries };
+    delete entries[key];
+    await tx.workspaceContent.update({
+      where: { site_key: { site, key }, revision },
+      data: { publishedJson: null, revision: randomUUID() },
+    });
+    const snapshot = await createRelease(tx, site, current.version, entries, actor);
+    await tx.adminAudit.create({ data: { action: "reset", resource: `workspace:${site}`, recordId: key, actor } });
     return snapshot;
   });
 }

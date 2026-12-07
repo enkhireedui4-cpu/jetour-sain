@@ -54,9 +54,13 @@ export default function ModelForm({ initial, draft }: { initial?: ModelData; dra
     setForm((f) => ({ ...f, [key]: value }));
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
+    if (e.currentTarget.querySelector("[data-image-uploading]")) {
+      setError("Зураг байршуулж дууссаны дараа нооргоо хадгална уу.");
+      return;
+    }
 
     try {
       JSON.parse(form.detailsJson || "{}");
@@ -73,35 +77,36 @@ export default function ModelForm({ initial, draft }: { initial?: ModelData; dra
       {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">{error}</p>}
 
       <div className="grid sm:grid-cols-2 gap-4">
-        <Field label="ID (slug, жишээ: x70-plus)">
+        <Field label="Загварын холбоосын нэр">
           <input
             value={form.id}
             onChange={(e) => set("id", e.target.value)}
             disabled={isEdit}
             required
             className="input"
+            placeholder="x70-plus"
           />
         </Field>
         <Field label="Нэр">
           <input value={form.name} onChange={(e) => set("name", e.target.value)} required className="input" />
         </Field>
-        <Field label="Цуврал (series)">
+        <Field label="Цуврал">
           <input value={form.series} onChange={(e) => set("series", e.target.value)} className="input" />
         </Field>
-        <Field label="Уриа үг (tagline)">
+        <Field label="Уриа үг">
           <input value={form.tagline} onChange={(e) => set("tagline", e.target.value)} className="input" />
         </Field>
       </div>
 
-      <Field label="Богино тайлбар (shortDesc)">
+      <Field label="Богино тайлбар">
         <input value={form.shortDesc} onChange={(e) => set("shortDesc", e.target.value)} className="input" />
       </Field>
 
-      <Field label="Тайлбар (description)">
+      <Field label="Тайлбар">
         <textarea value={form.description} onChange={(e) => set("description", e.target.value)} className="input" rows={3} />
       </Field>
 
-      <Field label="Дэлгэрэнгүй тайлбар (longDescription)">
+      <Field label="Дэлгэрэнгүй тайлбар">
         <textarea
           value={form.longDescription}
           onChange={(e) => set("longDescription", e.target.value)}
@@ -110,19 +115,19 @@ export default function ModelForm({ initial, draft }: { initial?: ModelData; dra
         />
       </Field>
 
-      <ModelMediaFields detailsJson={form.detailsJson} fallbackCardImage={modelCutout(form)}
+      <ModelMediaFields detailsJson={form.detailsJson} fallbackCardImage={modelCutout(form)} fallbackHeroImage={form.heroImage}
         onChange={(update) => setForm((current) => ({
         ...current, detailsJson: update(current.detailsJson),
       }))} />
 
       <div className="grid sm:grid-cols-3 gap-4">
-        <Field label="Үнэ (price)">
+        <Field label="Үнэ">
           <input value={form.price ?? ""} onChange={(e) => set("price", e.target.value)} className="input" />
         </Field>
-        <Field label="Үнийн тэмдэглэл (priceNote)">
+        <Field label="Үнийн тэмдэглэл">
           <input value={form.priceNote ?? ""} onChange={(e) => set("priceNote", e.target.value)} className="input" />
         </Field>
-        <Field label="Эхлэх үнэ (startingPrice)">
+        <Field label="Эхлэх үнэ">
           <input value={form.startingPrice ?? ""} onChange={(e) => set("startingPrice", e.target.value)} className="input" />
         </Field>
       </div>
@@ -134,13 +139,13 @@ export default function ModelForm({ initial, draft }: { initial?: ModelData; dra
             <option value="coming-soon">Тун удахгүй</option>
           </select>
         </Field>
-        <Field label="Өнгө (accent)">
+        <Field label="Өнгө">
           <select value={form.accent} onChange={(e) => set("accent", e.target.value)} className="input">
             <option value="red">red</option>
             <option value="blue">blue</option>
           </select>
         </Field>
-        <Field label="Дараалал (order)">
+        <Field label="Дараалал">
           <input
             type="number"
             value={form.order}

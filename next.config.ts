@@ -47,7 +47,8 @@ const nextConfig: NextConfig = {
                             "default-src 'self'",
                             "script-src 'self' 'unsafe-inline' https://connect.facebook.net https://www.googletagmanager.com",
                             "style-src 'self' 'unsafe-inline'",
-                            "img-src 'self' data: blob: https://www.facebook.com https://www.google-analytics.com https://www.googletagmanager.com",
+                            "img-src 'self' data: blob: https://www.facebook.com https://www.google-analytics.com https://www.googletagmanager.com https://chery.mn https://www.chery.mn https://sainmotors.mn https://www.sainmotors.mn",
+                            "media-src 'self' https://chery.mn https://www.chery.mn https://sainmotors.mn https://www.sainmotors.mn https://*.public.blob.vercel-storage.com",
                             "font-src 'self' data:",
                             "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://connect.facebook.net https://www.facebook.com",
                             "frame-src https://www.google.com https://www.facebook.com",
@@ -68,7 +69,7 @@ const nextConfig: NextConfig = {
                 has: [{ type: "host", value: "admin.sainmotors.mn" }],
                 headers: [
                     { key: "X-Robots-Tag", value: "noindex, nofollow" },
-                    { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://jetour.mn; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+                    { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://jetour.mn https://chery.mn https://www.chery.mn https://sainmotors.mn https://www.sainmotors.mn; media-src 'self' https://chery.mn https://www.chery.mn https://sainmotors.mn https://www.sainmotors.mn https://*.public.blob.vercel-storage.com; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
                 ],
             },
         ];

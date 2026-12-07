@@ -95,7 +95,7 @@ export default function OfferForm({ initial, draft }: { initial?: OfferData; dra
         </Field>
       </div>
 
-      <ImageField label="Саналын зураг" value={form.poster} onChange={(value) => set("poster", value)} />
+      <ImageField label="Саналын зураг" value={form.poster} onChange={(value) => set("poster", value)} onRemove={() => set("poster", "")} />
 
       <Field label="Товч тайлбар (desc)">
         <textarea value={form.desc} onChange={(e) => set("desc", e.target.value)} className="input" rows={2} />

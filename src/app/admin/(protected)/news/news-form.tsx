@@ -80,7 +80,7 @@ export default function NewsForm({ initial, draft }: { initial?: NewsData; draft
         }} className="input" />
       </Field>
 
-      <ImageField label="Мэдээний зураг" value={form.image} onChange={(value) => set("image", value)} />
+      <ImageField label="Мэдээний зураг" value={form.image} onChange={(value) => set("image", value)} onRemove={() => set("image", "")} />
 
       <div className="grid sm:grid-cols-4 gap-4">
         <Field label="Шошго (tag)">

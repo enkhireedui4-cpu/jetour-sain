@@ -33,6 +33,7 @@ import { Spin360 } from "@/components/jetour/spin-360";
 import { SelectedPaintImage } from "@/components/jetour/selected-paint-image";
 import { ModelSections } from "@/components/jetour/model-sections";
 import { FilmStage, VideoSources } from "@/components/jetour/film-stage";
+import { modelExteriorImages, modelHeroImage } from "@/lib/model-media";
 
 
 export default function ModelDetailClient({ model, children }: { model: CmsCarModel; children?: ReactNode }) {
@@ -44,7 +45,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
   const d = model.details;
   // Бодит өнгөний зураг (Color Configurator)
   const colorImages = d.colorImages ?? [];
-  const galleryImgs = d.galleryImages ?? [];
   const [colorIdx, setColorIdx] = useState(0);
   const activeColor = colorImages[colorIdx];
   const studioTone = colorTone(activeColor?.hex);
@@ -55,7 +55,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
   const [variantIdx, setVariantIdx] = useState(firstAvailable === -1 ? 0 : firstAvailable);
   const activeVariant = variants[variantIdx];
   const showcase = d.showcase;
-  const heroImg = showcase?.hero ?? colorImages[0]?.image ?? galleryImgs[0] ?? model.heroImage;
+  const heroImg = modelHeroImage(d, model.heroImage);
   // Техникийн үзүүлэлтийн зураг — hero-гоос тусад нь тавьж болно
   const specsImg = d.specsImage ?? heroImg;
   // Hero слайдер — detailsJson.heroSlides дээр 2+ зураг байвал гүйдэг слайдер болно.
@@ -72,13 +72,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
     () => heroSlides.map((image, i) => ({ image, imageMobile: heroSlidesMobile[i] })),
     [heroSlides, heroSlidesMobile]
   );
-  const exteriorImgs =
-    d.exteriorImagesOverride ??
-    (colorImages.length
-      ? colorImages.map((c) => c.image)
-      : galleryImgs.length
-      ? galleryImgs
-      : model.exteriorImages);
+  const exteriorImgs = modelExteriorImages(d, model.exteriorImages);
   const techHi = d.techHighlights ?? [];
   const safetyHi = d.safetyHighlights ?? [];
   const qualityHi = d.qualityHighlights ?? [];
@@ -321,7 +315,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
               }
             />
           )}
-          <Image
+          {heroImg && !d.heroImageHidden && <Image
             src={heroImg}
             alt={model.name}
             fill
@@ -344,7 +338,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
                 ? { transform: "scale(1.10) translateY(-2.5%)" }
                 : undefined
             }
-          />
+          />}
           {/* Бараансуулах scrim — зөвхөн текст уншигдахад хэрэгтэй. Текст
               хасагдсан загварт CSS-ээр унтрааж, зураг тодрохоор болгоно. */}
           <div className="vhero-s__scrim absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent pointer-events-none" />
@@ -608,7 +602,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
             editorial
           />
         </section>
-      ) : showcase?.exterior ? null : (
+      ) : showcase?.exterior || d.exteriorImagesOverride?.length === 0 ? null : (
         <section id="exterior" className="showcase-section bg-white">
           <div className="container-page showcase-head">
             <h2 className="showcase-head__title">Гадна үзэмж</h2>
@@ -845,13 +839,13 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
               {/* Зураг */}
               {/* Утсанд 2:1 — 46px намхан, машин бүтэн хэвээр */}
               <div className="relative aspect-[2/1] lg:aspect-[16/10] rounded-2xl overflow-hidden bg-[#FAFAFB] border border-[#E7E7EA]">
-                <Image
+                {specsImg && <Image
                   src={specsImg}
                   alt={model.name}
                   fill
                   sizes="(max-width: 1024px) 94vw, 46vw"
                   className="object-cover"
-                />
+                />}
               </div>
 
               {/* 2×4 тор — hairline тусгаарлагчтай, хайрцаггүй */}

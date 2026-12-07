@@ -3,15 +3,17 @@ import { db } from "@/lib/db";
 import { AdminError } from "@/lib/admin-error";
 import { adminFailure, readAdminJson } from "@/lib/admin-http";
 import { requireWorkspaceOrigin, requireWorkspaceSession } from "@/lib/workspace-session";
-import { readSainCatalog } from "@/lib/workspace-catalog";
+import { readWorkspaceCatalog } from "@/lib/workspace-catalog";
 import {
-  publishWorkspaceDraft, requestWorkspaceBuild, restoreWorkspaceRelease, saveWorkspaceDraft,
+  discardWorkspaceDraft, publishWorkspaceDraft, requestWorkspaceBuild, resetWorkspaceEntry, restoreWorkspaceRelease, saveWorkspaceDraft,
   workspaceEntrySchema, workspaceKeySchema, workspaceSiteSchema,
 } from "@/lib/workspace-content";
 
 const action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("save"), key: workspaceKeySchema, entry: workspaceEntrySchema, revision: z.uuid().nullable() }),
   z.object({ action: z.literal("publish"), key: workspaceKeySchema, revision: z.uuid() }),
+  z.object({ action: z.literal("discard"), key: workspaceKeySchema, revision: z.uuid() }),
+  z.object({ action: z.literal("reset"), key: workspaceKeySchema, revision: z.uuid() }),
   z.object({ action: z.literal("restore"), releaseId: z.union([z.uuid(), z.literal("initial")]), expectedVersion: z.uuid() }),
   z.object({ action: z.literal("build") }),
 ]);
@@ -32,18 +34,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ sit
     const input = parsed.data;
     if (input.action === "save") {
       if (site.data === "sain") {
-        const catalog = await readSainCatalog();
+        const catalog = await readWorkspaceCatalog(site.data);
         if (catalog[input.key]?.kind !== input.entry.kind) throw new AdminError(400, "Сайтын бүртгэлд ийм ID, төрөл байхгүй байна.");
       }
       const draft = await saveWorkspaceDraft(db, site.data, input.key, input.entry, input.revision, admin.username);
       return Response.json({ revision: draft.revision, message: "Ноорог хадгаллаа." });
     }
+    if (input.action === "discard") {
+      await discardWorkspaceDraft(db, site.data, input.key, input.revision, admin.username);
+      return Response.json({ message: "Ноорог цуцаллаа." });
+    }
     if (input.action === "publish") {
-      if (site.data === "sain" && !(await readSainCatalog())[input.key]) {
+      if (site.data === "sain" && !(await readWorkspaceCatalog(site.data))[input.key]) {
         throw new AdminError(400, "Сайтын бүртгэлд ийм ID байхгүй байна.");
       }
       await publishWorkspaceDraft(db, site.data, input.key, input.revision, admin.username);
     }
+    if (input.action === "reset") await resetWorkspaceEntry(db, site.data, input.key, input.revision, admin.username);
     if (input.action === "restore") await restoreWorkspaceRelease(db, site.data, input.releaseId, input.expectedVersion, admin.username);
     const build = await requestWorkspaceBuild(site.data);
     return Response.json({ build, message: buildMessages[build] });

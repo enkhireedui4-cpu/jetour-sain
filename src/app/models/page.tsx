@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getAllCarModels } from "@/lib/cms";
-import { modelCutout } from "@/lib/model-media";
+import { modelCatalogImage } from "@/lib/model-media";
 import { Navbar } from "@/components/jetour/navbar";
 import { Footer } from "@/components/jetour/contact";
 import { PageHeader } from "@/components/jetour/page-header";
@@ -38,7 +38,7 @@ export default async function ModelsPage() {
   const cards: VehicleCardModel[] = sorted.map((m) => ({
     id: m.id,
     name: m.name,
-    image: m.details.cardImage || modelCutout(m),
+    image: modelCatalogImage(m, m.details),
     startingPrice: m.startingPrice ?? null,
     price: m.price,
     priceNote: m.priceNote ?? null,

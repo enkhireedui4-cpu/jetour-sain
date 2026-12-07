@@ -8,17 +8,14 @@ import { getWorkspaceSession } from "@/lib/workspace-session";
 import { workspaceLeadFilters, workspaceLeads, type LeadFilters } from "@/lib/workspace-leads";
 import { workspaceEntrySchema, type WorkspaceEntry } from "@/lib/workspace-content";
 import { AdminError } from "@/lib/admin-error";
-import { readSainCatalog } from "@/lib/workspace-catalog";
+import { readWorkspaceCatalog } from "@/lib/workspace-catalog";
 import { WorkspaceLeadPanel } from "./workspace-lead";
 import { WorkspaceLogout } from "./workspace-actions";
 import { WorkspaceContentForm, WorkspaceReleaseControls } from "./content-form";
+import { WorkspaceContentLibrary, type WorkspaceEditorRecord } from "./content-library";
 
 const shortDate = new Intl.DateTimeFormat("mn-MN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" });
 const publicSites: Record<WorkspaceSite, string> = { jetour: "https://jetour.mn", chery: "https://chery.mn", sain: "https://sainmotors.mn" };
-const bundledKeys = {
-  chery: "tiggo-2, tiggo-4, tiggo-7, tiggo-8, main",
-  sain: "rely-r8, dolgoon-nuur, financing",
-};
 type Query = Record<string, string | string[] | undefined>;
 
 function workspaceLink(site: WorkspaceSite, tab: string, filters: Partial<LeadFilters> = {}) {
@@ -91,37 +88,66 @@ async function Content({ site, query }: { site: WorkspaceSite; query: Query }) {
       <Link className="staff-button" href="/admin/drafts">Ноорог</Link>
     </div>
   </div>;
+
   const [records, releases, current, active, catalog] = await Promise.all([
     db.workspaceContent.findMany({ where: { site }, select: { key: true, revision: true, draftJson: true, publishedJson: true }, orderBy: { key: "asc" }, take: 500 }),
     db.workspaceRelease.findMany({ where: { site }, select: { id: true, actor: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 20 }),
     db.workspaceSite.findUnique({ where: { site } }),
     liveVersion(site),
-    site === "sain" ? readSainCatalog().catch(() => ({} as Awaited<ReturnType<typeof readSainCatalog>>)) : Promise.resolve({} as Awaited<ReturnType<typeof readSainCatalog>>),
+    readWorkspaceCatalog(site).catch(() => null),
   ]);
-  const selected = typeof query.key === "string" && records.find((row) => row.key === query.key);
-  const entry = selected ? savedEntry(selected.draftJson || selected.publishedJson) : null;
+  const byKey = new Map(records.map(row => [row.key, row]));
+  const items = new Map<string, WorkspaceEditorRecord>();
+  for (const key of new Set([...Object.keys(catalog ?? {}), ...byKey.keys()])) {
+    const item = catalog?.[key];
+    const row = byKey.get(key);
+    const draft = savedEntry(row?.draftJson ?? null);
+    const published = savedEntry(row?.publishedJson ?? null);
+    const override = draft ?? published;
+    const kind = item?.kind ?? override?.kind;
+    if (!kind) continue;
+
+    const bundled = Boolean(item && (site === "sain" || item.defaults || item.kind === "model" || item.kind === "showroom"));
+    const defaults: WorkspaceEntry = {
+      kind,
+      ...(bundled && { title: item?.title }),
+      ...item?.defaults,
+    };
+    const effective = {
+      ...defaults, ...override,
+      title: { ...defaults.title, ...override?.title },
+      description: { ...defaults.description, ...override?.description },
+    };
+    items.set(key, {
+      key, kind, defaults, effective, bundled, revision: row?.revision ?? null, draft: Boolean(draft), published: Boolean(published),
+      name: effective.title.mn ?? effective.title.en ?? item?.title.mn ?? item?.title.en ?? key,
+      publicUrl: item ? publicSites[site] + (item.path.startsWith("/mn/") ? item.path : "/mn" + item.path)
+        : published && (kind === "news" || kind === "offer") ? publicSites[site] + "/mn/news" : undefined,
+    });
+  }
+
+  const newKind = site === "chery" && (query.new === "news" || query.new === "offer") ? query.new : undefined;
+  const selected: WorkspaceEditorRecord | undefined = newKind ? {
+    name: newKind === "news" ? "Мэдээ нэмэх" : "Санал нэмэх", kind: newKind,
+    defaults: { kind: newKind }, effective: { kind: newKind }, bundled: false, revision: null, draft: false, published: false,
+  } : typeof query.key === "string" ? items.get(query.key) : undefined;
+
   return <section className="staff-stack">
-    <div className="staff-panel staff-stack">
-      <div className="staff-row staff-row-between">
-        <h2>Агуулгын бүртгэл</h2>
-        <Link className="staff-button" href={workspaceLink(site, "content")}>Шинэ ноорог</Link>
-      </div>
-      <p className="staff-muted">Үндсэн бүртгэлд ашиглах ID. {bundledKeys[site]}</p>
-      {current && <p className="staff-muted">
-        {current.releaseId === active ? "Сүүлчийн нийтлэл сайтад гарсан." : "Сүүлчийн нийтлэлийг сайт дээр баталгаажуулаагүй байна."}
-      </p>}
-      <div className="staff-row">{records.map((row) => <Link key={row.key} className="staff-button"
-        href={workspaceLink(site, "content") + "&key=" + encodeURIComponent(row.key)} aria-current={query.key === row.key ? "page" : undefined}>
-        {row.key}{row.draftJson ? " · Ноорог" : ""}
-      </Link>)}</div>
-    </div>
-    <WorkspaceContentForm key={selected ? selected.key + selected.revision : "new"} site={site}
-      catalog={Object.entries(catalog).map(([key, entry]) => ({ key, kind: entry.kind, name: entry.title.mn ?? entry.title.en ?? key }))}
-      record={selected && entry ? { key: selected.key, revision: selected.revision, entry, hasDraft: Boolean(selected.draftJson) } : undefined} />
+    {current && <p className="staff-alert" role="status">
+      {current.releaseId === active ? "Сүүлчийн нийтлэл сайтад гарсан." : "Сүүлчийн хувилбар сайтад хараахан гараагүй байна."}
+    </p>}
+    {!catalog && <p role="alert" className="staff-alert staff-error">Сайтын анхны агуулгын жагсаалтыг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.</p>}
+    {selected ? <>
+      <div><Link className="staff-button" href={workspaceLink(site, "content")}>Агуулгын жагсаалт</Link></div>
+      <WorkspaceContentForm key={(selected.key ?? selected.kind) + selected.revision} site={site} record={selected} />
+    </> : <WorkspaceContentLibrary site={site} rows={Array.from(items.values(), item => ({
+      key: item.key, name: item.name, kind: item.kind, draft: item.draft, published: item.published, image: item.effective.image,
+    })).sort((a, b) => Number(b.draft) - Number(a.draft) || a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name, "mn"))} />}
     {current && <WorkspaceReleaseControls site={site} releaseId={current.releaseId}
-      history={releases.map((release) => ({ id: release.id, label: shortDate.format(release.createdAt) + " · " + release.actor }))} />}
+      history={releases.map(release => ({ id: release.id, label: shortDate.format(release.createdAt) + " · " + release.actor }))} />}
   </section>;
 }
+
 
 export default async function WorkspacePage({ searchParams }: { searchParams: Promise<Query> }) {
   if (!await getWorkspaceSession()) redirect("/workspace/login");
