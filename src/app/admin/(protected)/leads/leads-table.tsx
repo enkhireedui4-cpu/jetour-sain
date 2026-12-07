@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { AdminLead } from "@/lib/admin-leads";
 
-const dates = new Intl.DateTimeFormat("mn-MN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" });
 const statuses = { new: "Шинэ", contacted: "Холбогдсон", closed: "Хаагдсан" } as const;
+type LeadRowData = Omit<AdminLead, "createdAt"> & { createdAtLabel: string };
 
-function LeadRow({ lead, archived }: { lead: AdminLead; archived: boolean }) {
+function LeadRow({ lead, archived }: { lead: LeadRowData; archived: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -47,7 +47,7 @@ function LeadRow({ lead, archived }: { lead: AdminLead; archived: boolean }) {
       <div className="workspace-lead-summary">
         <div>
           <h2>{lead.name || "Нэр оруулаагүй"}</h2>
-          <p className="workspace-muted">{dates.format(lead.createdAt)}</p>
+          <p className="workspace-muted">{lead.createdAtLabel}</p>
         </div>
         <div>
           <strong>{lead.modelName || lead.modelId || "Загвар сонгоогүй"}</strong>
@@ -91,7 +91,7 @@ function LeadRow({ lead, archived }: { lead: AdminLead; archived: boolean }) {
   );
 }
 
-export default function LeadsTable({ leads, archived }: { leads: AdminLead[]; archived: boolean }) {
+export default function LeadsTable({ leads, archived }: { leads: LeadRowData[]; archived: boolean }) {
   if (leads.length === 0) return <div className="workspace-panel workspace-muted">Энэ шүүлтэд тохирох хүсэлт алга.</div>;
   return (
     <div className="workspace-lead-list">

@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { leadFilters, listLeads } from "@/lib/admin-leads";
 import LeadsTable from "./leads-table";
 
+const dates = new Intl.DateTimeFormat("mn-MN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" });
+
 export default async function AdminLeadsPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
@@ -41,7 +43,7 @@ export default async function AdminLeadsPage({ searchParams }: {
         <button type="submit" className="workspace-button workspace-primary">Шүүх</button>
         <Link className="workspace-button" href={`/admin/leads?view=${filters.view}`}>Арилгах</Link>
       </form>
-      <LeadsTable leads={rows} archived={archived} />
+      <LeadsTable leads={rows.map(({ createdAt, ...row }) => ({ ...row, createdAtLabel: dates.format(createdAt) }))} archived={archived} />
       {(pages > 1 || filters.page > 1) && (
         <nav className="workspace-pagination" aria-label="Хүсэлтийн хуудас">
           {filters.page > 1 && <Link className="workspace-button" href={link(filters.view, Math.min(pages, filters.page - 1))}>Өмнөх</Link>}
