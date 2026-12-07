@@ -1,21 +1,23 @@
-import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdminSession } from "@/lib/admin-guard";
+import { changeLead, leadChange } from "@/lib/admin-leads";
+import { AdminError } from "@/lib/admin-error";
+import { adminFailure, readAdminJson, rejectCrossOrigin } from "@/lib/admin-http";
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function PATCH(req: NextRequest, { params }: Params) {
-  const { error } = await requireAdminSession();
+export async function PATCH(req: Request, { params }: Params) {
+  const { error, session } = await requireAdminSession();
   if (error) return error;
-  const { id } = await params;
-  const { status } = await req.json();
-  if (!["new", "contacted", "closed"].includes(status)) {
-    return NextResponse.json({ ok: false, error: "Буруу статус" }, { status: 400 });
-  }
   try {
-    const updated = await db.lead.update({ where: { id }, data: { status } });
-    return NextResponse.json({ ok: true, lead: updated });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Шинэчлэхэд алдаа гарлаа" }, { status: 400 });
+    rejectCrossOrigin(req);
+    const { id } = await params;
+    const data = await readAdminJson(req);
+    const parsed = leadChange.safeParse(data && typeof data === "object" && !("action" in data) ? { action: "status", ...data } : data);
+    if (!parsed.success) throw new AdminError(400, "Хүсэлтийн өөрчлөлт буруу байна.");
+    const lead = await changeLead(db, id, parsed.data, session.user?.name ?? "admin");
+    return Response.json({ ok: true, lead }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (failure) {
+    return adminFailure(failure);
   }
 }

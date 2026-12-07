@@ -3,7 +3,10 @@ import { db } from "@/lib/db";
 import ModelsTable from "./models-table";
 
 export default async function AdminModelsPage() {
-  const models = await db.carModel.findMany({ orderBy: { order: "asc" } });
+  const models = await db.carModel.findMany({
+    orderBy: { order: "asc" },
+    select: { id: true, order: true, name: true, price: true, startingPrice: true, status: true, published: true },
+  });
 
   return (
     <div>

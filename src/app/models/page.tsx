@@ -38,7 +38,7 @@ export default async function ModelsPage() {
   const cards: VehicleCardModel[] = sorted.map((m) => ({
     id: m.id,
     name: m.name,
-    image: modelCutout(m),
+    image: m.details.cardImage || modelCutout(m),
     startingPrice: m.startingPrice ?? null,
     price: m.price,
     priceNote: m.priceNote ?? null,

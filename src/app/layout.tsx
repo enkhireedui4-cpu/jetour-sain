@@ -2,11 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
-import { FloatingCTA } from "@/components/jetour/floating-cta";
-import { BackToTop } from "@/components/jetour/back-to-top";
-import { QuickLead } from "@/components/jetour/quick-lead";
-import { MetaPixel } from "@/components/jetour/meta-pixel";
-import { GoogleAnalytics } from "@/components/jetour/google-analytics";
+import { PublicSiteTools } from "@/components/jetour/public-site-tools";
 import { SITE_URL } from "@/lib/site";
 import { dealerGraph } from "@/lib/schema";
 import { JsonLd } from "@/components/jetour/json-ld";
@@ -114,16 +110,8 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Үндсэн агуулга руу шилжих
         </a>
-        <MetaPixel />
-        {/* GA4 — NEXT_PUBLIC_GA_MEASUREMENT_ID тохируулаагүй бол юу ч ачаалахгүй */}
-        <GoogleAnalytics />
         {children}
-        <FloatingCTA />
-        {/* Дээш буцах — нэг дэлгэц гаруй гүйлгэсний дараа гарна */}
-        <BackToTop />
-        {/* Хурдан хүсэлтийн цонх — сайтын аль ч товч `openQuickLead()`-оор
-            дуудна. НЭГ л удаа холбогдоно. */}
-        <QuickLead />
+        <PublicSiteTools />
         <Toaster />
       </body>
     </html>

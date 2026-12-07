@@ -3,7 +3,9 @@ import { db } from "@/lib/db";
 import OffersTable from "./offers-table";
 
 export default async function AdminOffersPage() {
-  const offers = await db.promotion.findMany({ orderBy: { createdAt: "desc" } });
+  const offers = await db.promotion.findMany({
+    orderBy: { createdAt: "desc" }, select: { id: true, title: true, modelName: true, date: true, published: true },
+  });
   return (
     <div>
       <div className="flex items-center justify-between mb-6">

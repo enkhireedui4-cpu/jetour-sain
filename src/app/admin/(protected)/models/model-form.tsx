@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Field, SaveButton } from "../_ui/form";
+import { modelCutout } from "@/lib/model-media";
+import { ReviewLink, useSaveDraft } from "../_ui/editor-workflow";
+import type { DraftState } from "@/lib/admin-editor";
+import { ModelMediaFields } from "./model-media-fields";
 
 type ModelData = {
   id: string;
@@ -42,12 +45,10 @@ const EMPTY: ModelData = {
   published: true,
 };
 
-export default function ModelForm({ initial }: { initial?: ModelData }) {
-  const router = useRouter();
+export default function ModelForm({ initial, draft }: { initial?: ModelData; draft?: DraftState }) {
   const isEdit = Boolean(initial);
   const [form, setForm] = useState<ModelData>(initial ?? EMPTY);
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const { error, setError, saving, save } = useSaveDraft("models", draft);
 
   function set<K extends keyof ModelData>(key: K, value: ModelData[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -64,23 +65,7 @@ export default function ModelForm({ initial }: { initial?: ModelData }) {
       return;
     }
 
-    setSaving(true);
-    const url = isEdit ? `/api/admin/models/${form.id}` : "/api/admin/models";
-    const method = isEdit ? "PUT" : "POST";
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
-    setSaving(false);
-
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      setError(data.error || "Хадгалахад алдаа гарлаа");
-      return;
-    }
-    router.push("/admin/models");
-    router.refresh();
+    await save(form.id.trim(), form);
   }
 
   return (
@@ -125,9 +110,10 @@ export default function ModelForm({ initial }: { initial?: ModelData }) {
         />
       </Field>
 
-      <Field label="Гол зураг (heroImage — зам эсвэл URL)">
-        <input value={form.heroImage} onChange={(e) => set("heroImage", e.target.value)} className="input" />
-      </Field>
+      <ModelMediaFields detailsJson={form.detailsJson} fallbackCardImage={modelCutout(form)}
+        onChange={(update) => setForm((current) => ({
+        ...current, detailsJson: update(current.detailsJson),
+      }))} />
 
       <div className="grid sm:grid-cols-3 gap-4">
         <Field label="Үнэ (price)">
@@ -174,17 +160,10 @@ export default function ModelForm({ initial }: { initial?: ModelData }) {
         </Field>
       </div>
 
-      <Field label="Нарийвчилсан мэдээлэл (өнгө, зураг, техник үзүүлэлт г.м. — JSON бүтэц)">
-        <textarea
-          value={form.detailsJson}
-          onChange={(e) => set("detailsJson", e.target.value)}
-          className="input font-mono text-xs"
-          rows={16}
-        />
-      </Field>
 
       <div className="flex gap-3">
         <SaveButton saving={saving} />
+        <ReviewLink kind="models" id={initial?.id} />
       </div>
     </form>
   );

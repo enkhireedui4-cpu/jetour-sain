@@ -220,6 +220,7 @@ export type CarModelDetails = {
     titleEn?: string;
   };
   galleryImages?: string[];
+  cardImage?: string;
   /**
    * Технологийн онцлох хэсэг — цөөн (2–3) сонгосон ухаалаг шийдэл.
    *
@@ -408,6 +409,7 @@ export function parseDetailsJson(raw: string): CoreCarModelDetails & CarModelDet
     showcaseSubtitles: parsed.showcaseSubtitles as CarModelDetails["showcaseSubtitles"],
     spin360: parsed.spin360 as CarModelDetails["spin360"],
     galleryImages: parsed.galleryImages as CarModelDetails["galleryImages"],
+    cardImage: parsed.cardImage as CarModelDetails["cardImage"],
     technologyHighlights: parsed.technologyHighlights as CarModelDetails["technologyHighlights"],
     technologyAspect: parsed.technologyAspect as CarModelDetails["technologyAspect"],
     techHighlights: parsed.techHighlights as CarModelDetails["techHighlights"],

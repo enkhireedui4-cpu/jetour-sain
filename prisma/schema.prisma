@@ -100,10 +100,14 @@ model Lead {
   email     String?
   modelId   String?
   modelName String?
+  branch    String?
   message   String?
   source    String?
   status    String   @default("new")
   createdAt DateTime @default(now())
+  archivedAt DateTime?
+  assignedTo String?
+  adminNote String?
 
   // Админ leads жагсаалт: findMany(orderBy createdAt desc) — өсөн нэмэгддэг цорын
   // ганц хүснэгт тул date-sort индекс filesort-оос сэргийлнэ.
@@ -111,6 +115,51 @@ model Lead {
   // Админ dashboard: count(where status:"new") — статусаар шүүх count.
   @@index([status])
   @@index([hubStatus, hubNextAttemptAt])
+  @@index([archivedAt, createdAt])
+}
+
+model AdminAudit {
+  id        String   @id @default(cuid())
+  action    String
+  resource  String
+  recordId  String
+  actor     String
+  createdAt DateTime @default(now())
+
+  @@index([resource, recordId, createdAt])
+}
+
+model AdminDraft {
+  kind          String
+  recordId      String
+  payloadJson   String
+  baseUpdatedAt DateTime?
+  version       String   @default(uuid())
+  actor         String
+  updatedAt     DateTime @updatedAt
+
+  @@id([kind, recordId])
+  @@index([updatedAt])
+}
+
+model AdminRevision {
+  id          String   @id @default(cuid())
+  kind        String
+  recordId    String
+  payloadJson String
+  action      String
+  actor       String
+  createdAt   DateTime @default(now())
+
+  @@index([kind, recordId, createdAt])
+}
+
+model AdminImage {
+  id          String    @id @default(uuid())
+  bytes       Bytes
+  actor       String
+  createdAt   DateTime  @default(now())
+  publishedAt DateTime?
 }
 
 model RequestLimit {

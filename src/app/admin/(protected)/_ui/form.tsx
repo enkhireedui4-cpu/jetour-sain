@@ -34,7 +34,7 @@ export function SaveButton({ saving }: { saving: boolean }) {
       disabled={saving}
       className="bg-[#E20A17] text-white font-bold px-6 py-2.5 rounded-lg hover:bg-[#17181B] transition-colors disabled:opacity-60"
     >
-      {saving ? "Хадгалж байна..." : "Хадгалах"}
+      {saving ? "Хадгалж байна…" : "Ноорог хадгалж шалгах"}
     </button>
   );
 }

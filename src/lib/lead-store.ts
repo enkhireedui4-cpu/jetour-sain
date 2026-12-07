@@ -24,7 +24,11 @@ export async function submitLead(lead: LeadPayload, database: PrismaClient = db,
         }
         const labels: Record<string, string> = { branch: "Салбар", date: "Огноо", time: "Цаг", contactMethod: "Холбогдох хэлбэр", message: "Нэмэлт мэдээлэл", vehiclePrice: "Автомашины үнэ", downPayment: "Урьдчилгаа", termMonths: "Хугацаа (сар)", interestRate: "Хүү (%)", monthlyPayment: "Сарын төлбөр" };
         const message = [leadTypeLabels[lead.type], ...Object.entries(payload).filter(([key]) => !["type", "name", "phone", "email", "model"].includes(key)).map(([key, value]) => `${labels[key] || key}: ${value}`)].join(" | ");
-        const saved = await tx.lead.create({ data: { name: lead.name, phone: String(payload.phone), email: lead.email || null, modelName: lead.model || null, source: lead.type, message, payloadJson, hubStatus, hubNextAttemptAt: hubStatus === "pending" ? now : null } });
+        const saved = await tx.lead.create({ data: {
+          name: lead.name, phone: String(payload.phone), email: lead.email || null,
+          modelName: lead.model || null, branch: lead.branch || null, source: lead.type,
+          message, payloadJson, hubStatus, hubNextAttemptAt: hubStatus === "pending" ? now : null,
+        } });
         await tx.leadReceipt.update({ where: { fingerprint }, data: { leadId: saved.id, submittedAt: now } });
         return { id: saved.id, duplicate: false, hubStatus: saved.hubStatus };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 10000, timeout: 10000 });

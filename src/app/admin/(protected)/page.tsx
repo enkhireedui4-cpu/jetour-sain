@@ -1,38 +1,39 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { Car, Newspaper, Tag, MessageSquare } from "lucide-react";
+import { Car, Newspaper, Tag, MessageSquare, FileClock } from "lucide-react";
 
 export default async function AdminDashboardPage() {
-  const [models, news, offers, leads, newLeads] = await Promise.all([
+  const [models, news, offers, newLeads, drafts] = await Promise.all([
     db.carModel.count(),
     db.newsArticle.count(),
     db.promotion.count(),
-    db.lead.count(),
-    db.lead.count({ where: { status: "new" } }),
+    db.lead.count({ where: { status: "new", archivedAt: null } }),
+    db.adminDraft.count(),
   ]);
 
   const cards = [
     { label: "Загвар", value: models, href: "/admin/models", icon: Car },
     { label: "Мэдээ", value: news, href: "/admin/news", icon: Newspaper },
     { label: "Тусгай санал", value: offers, href: "/admin/offers", icon: Tag },
-    { label: "Хүсэлт (шинэ)", value: `${newLeads} / ${leads}`, href: "/admin/leads", icon: MessageSquare },
+    { label: "Шинэ хүсэлт", value: newLeads, href: "/admin/leads?status=new", icon: MessageSquare },
+    { label: "Ноорог", value: drafts, href: "/admin/drafts", icon: FileClock },
   ];
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold text-[#17181B] mb-6">Хянах самбар</h1>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <header className="workspace-heading"><div><h1>Хянах самбар</h1><p className="workspace-muted">Jetour.mn</p></div></header>
+      <div className="workspace-metrics">
         {cards.map((c) => {
           const Icon = c.icon;
           return (
             <Link
               key={c.href}
               href={c.href}
-              className="bg-white rounded-2xl border border-[#E7E7EA] p-6 hover:shadow-md hover:border-[#E20A17] transition-all"
+              className="workspace-metric"
             >
-              <Icon className="w-6 h-6 text-[#E20A17] mb-3" />
-              <p className="text-3xl font-extrabold text-[#17181B]">{c.value}</p>
-              <p className="text-sm text-[#666C77] mt-1">{c.label}</p>
+              <Icon size={19} />
+              <strong>{c.value}</strong>
+              <span>{c.label}</span>
             </Link>
           );
         })}

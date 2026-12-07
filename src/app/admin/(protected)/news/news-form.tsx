@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Field, SaveButton } from "../_ui/form";
+import { ImageField } from "../_ui/image-field";
+import { ReviewLink, useSaveDraft } from "../_ui/editor-workflow";
+import type { DraftState } from "@/lib/admin-editor";
 
 type NewsData = {
   id: string;
@@ -33,12 +35,11 @@ const EMPTY: Omit<NewsData, "id"> = {
   published: true,
 };
 
-export default function NewsForm({ initial }: { initial?: NewsData }) {
-  const router = useRouter();
-  const isEdit = Boolean(initial);
+export default function NewsForm({ initial, draft }: { initial?: NewsData; draft?: DraftState }) {
+  const hasPublication = Boolean(draft?.baseUpdatedAt);
   const [form, setForm] = useState<Omit<NewsData, "id"> & { id?: string }>(initial ?? EMPTY);
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [newId, setNewId] = useState<string>();
+  const { error, saving, save } = useSaveDraft("news", draft);
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -46,23 +47,9 @@ export default function NewsForm({ initial }: { initial?: NewsData }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError("");
-    setSaving(true);
-    const url = isEdit ? `/api/admin/news/${initial!.id}` : "/api/admin/news";
-    const method = isEdit ? "PUT" : "POST";
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      setError(data.error || "Хадгалахад алдаа гарлаа");
-      return;
-    }
-    router.push("/admin/news");
-    router.refresh();
+    const id = initial?.id ?? newId ?? crypto.randomUUID();
+    setNewId(id);
+    await save(id, { ...form, slug: form.slug.trim() });
   }
 
   return (
@@ -71,7 +58,7 @@ export default function NewsForm({ initial }: { initial?: NewsData }) {
 
       <div className="grid sm:grid-cols-2 gap-4">
         <Field label="Slug (URL-д ашиглагдана, давтагдахгүй)">
-          <input value={form.slug} onChange={(e) => set("slug", e.target.value)} disabled={isEdit} required className="input" />
+        <input value={form.slug} onChange={(e) => set("slug", e.target.value)} disabled={hasPublication} required className="input" />
         </Field>
         <Field label="Гарчиг">
           <input value={form.title} onChange={(e) => set("title", e.target.value)} required className="input" />
@@ -95,9 +82,7 @@ export default function NewsForm({ initial }: { initial?: NewsData }) {
         </Field>
       </div>
 
-      <Field label="Зураг (image — зам эсвэл URL)">
-        <input value={form.image} onChange={(e) => set("image", e.target.value)} className="input" />
-      </Field>
+      <ImageField label="Мэдээний зураг" value={form.image} onChange={(value) => set("image", value)} />
 
       <div className="grid sm:grid-cols-4 gap-4">
         <Field label="Шошго (tag)">
@@ -125,7 +110,10 @@ export default function NewsForm({ initial }: { initial?: NewsData }) {
         </Field>
       </div>
 
-      <SaveButton saving={saving} />
+      <div className="workspace-toolbar">
+        <SaveButton saving={saving} />
+        <ReviewLink kind="news" id={initial?.id} />
+      </div>
     </form>
   );
 }

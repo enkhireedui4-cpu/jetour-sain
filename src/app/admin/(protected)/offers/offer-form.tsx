@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Field, SaveButton } from "../_ui/form";
+import { ImageField } from "../_ui/image-field";
+import { ReviewLink, useSaveDraft } from "../_ui/editor-workflow";
+import type { DraftState } from "@/lib/admin-editor";
 
 type OfferData = {
   id: string;
@@ -50,13 +52,11 @@ function bodyTextToArray(text: string): string {
   return JSON.stringify(paragraphs);
 }
 
-export default function OfferForm({ initial }: { initial?: OfferData }) {
-  const router = useRouter();
+export default function OfferForm({ initial, draft }: { initial?: OfferData; draft?: DraftState }) {
   const isEdit = Boolean(initial);
   const [form, setForm] = useState<Omit<OfferData, "id" | "body"> & { id?: string }>(initial ?? EMPTY);
   const [bodyText, setBodyText] = useState(bodyArrayToText(initial?.body ?? "[]"));
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const { error, setError, saving, save } = useSaveDraft("offers", draft);
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -73,24 +73,7 @@ export default function OfferForm({ initial }: { initial?: OfferData }) {
       return;
     }
 
-    const payload = { ...form, body: bodyTextToArray(bodyText) };
-
-    setSaving(true);
-    const url = isEdit ? `/api/admin/offers/${initial!.id}` : "/api/admin/offers";
-    const method = isEdit ? "PUT" : "POST";
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      setError(data.error || "Хадгалахад алдаа гарлаа");
-      return;
-    }
-    router.push("/admin/offers");
-    router.refresh();
+    await save(form.id?.trim() ?? "", { ...form, body: bodyTextToArray(bodyText) });
   }
 
   return (
@@ -112,9 +95,7 @@ export default function OfferForm({ initial }: { initial?: OfferData }) {
         </Field>
       </div>
 
-      <Field label="Постер зураг (poster — зам эсвэл URL)">
-        <input value={form.poster} onChange={(e) => set("poster", e.target.value)} className="input" />
-      </Field>
+      <ImageField label="Саналын зураг" value={form.poster} onChange={(value) => set("poster", value)} />
 
       <Field label="Товч тайлбар (desc)">
         <textarea value={form.desc} onChange={(e) => set("desc", e.target.value)} className="input" rows={2} />
@@ -153,7 +134,10 @@ export default function OfferForm({ initial }: { initial?: OfferData }) {
         </select>
       </Field>
 
-      <SaveButton saving={saving} />
+      <div className="workspace-toolbar">
+        <SaveButton saving={saving} />
+        <ReviewLink kind="offers" id={initial?.id} />
+      </div>
     </form>
   );
 }

@@ -55,9 +55,9 @@ Legend: **Risk** = business impact if it breaks. **Task** = which Phase-5 sub-ta
 | `POST /api/lead` | valid→`{ok,saved,delivered}`; invalid→400 w/ message; **429 after 5/min**; Telegram failure must not block DB save; DB failure isolated | 🔴 | D |
 | `GET /api/lead` | metadata shape | 🟢 | D |
 | `GET /api/public/models` | available-only, lightweight shape, **`Cache-Control` header present** (P3/A5) | 🟡 | D |
-| `GET/POST /api/admin/models` | 401 without session; list ordered; create validates id/JSON, 409 duplicate | 🔴 (auth) | D |
-| `GET/PUT/DELETE /api/admin/models/[id]` | 401; 404 missing; update/delete happy + error | 🔴 | D |
-| `/api/admin/news`, `/api/admin/offers`, `/api/admin/leads(+[id])` | same auth + validation matrix | 🔴 | D |
+| `GET /api/admin/models`, `/api/admin/news`, `/api/admin/offers` and their record routes | Session required, list ordered, 404 for missing records | 🔴 | D |
+| `POST /api/admin/content/[kind]/[id]` | Same-origin writes, draft isolation, conflict, rollback, cache invalidation on publish | 🟢 | D |
+| `/api/admin/leads` and `/api/admin/leads/[id]` | Paginated queries, archive and restore, status preservation | 🟢 | D |
 | `lib/auth.ts` `authorize` | null on missing creds / unknown user / bad bcrypt; success shape | 🔴 | D |
 
 ### Components (→ Task C)

@@ -3,7 +3,9 @@ import { db } from "@/lib/db";
 import NewsTable from "./news-table";
 
 export default async function AdminNewsPage() {
-  const news = await db.newsArticle.findMany({ orderBy: { dateIso: "desc" } });
+  const news = await db.newsArticle.findMany({
+    orderBy: { dateIso: "desc" }, select: { id: true, title: true, date: true, type: true, published: true },
+  });
   return (
     <div>
       <div className="flex items-center justify-between mb-6">

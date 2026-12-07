@@ -7,7 +7,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/admin";
+  const requested = searchParams.get("callbackUrl") || "/admin";
+  const callbackUrl = /^\/admin(?:\/[a-zA-Z0-9_/-]+)?(?:\?[^\\#]*)?$/.test(requested) ? requested : "/admin";
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -18,23 +19,23 @@ function LoginForm() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    const res = await signIn("credentials", {
-      username,
-      password,
-      redirect: false,
-    });
-    setLoading(false);
-
-    if (res?.error) {
-      setError("Нэвтрэх нэр эсвэл нууц үг буруу байна.");
-      return;
+    try {
+      const res = await signIn("credentials", { username, password, redirect: false });
+      if (!res?.ok) {
+        setError("Нэвтрэх нэр эсвэл нууц үг буруу байна.");
+        return;
+      }
+      router.push(callbackUrl);
+      router.refresh();
+    } catch {
+      setError("Нэвтрэхэд алдаа гарлаа. Дахин оролдоно уу.");
+    } finally {
+      setLoading(false);
     }
-    router.push(callbackUrl);
-    router.refresh();
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F5F5F6] px-4">
+    <main id="main-content" className="min-h-screen flex items-center justify-center bg-[#F5F5F6] px-4">
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-sm bg-white rounded-2xl border border-[#E7E7EA] shadow-lg p-8"
@@ -43,8 +44,10 @@ function LoginForm() {
         <p className="text-sm text-[#666C77] mb-6">JETOUR удирдлагын самбар</p>
 
         <div className="mb-4">
-          <label className="block text-xs font-semibold text-[#666C77] mb-1.5">Нэвтрэх нэр</label>
+          <label htmlFor="admin-username" className="block text-xs font-semibold text-[#666C77] mb-1.5">Нэвтрэх нэр</label>
           <input
+            id="admin-username"
+            autoComplete="username"
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -54,8 +57,10 @@ function LoginForm() {
         </div>
 
         <div className="mb-5">
-          <label className="block text-xs font-semibold text-[#666C77] mb-1.5">Нууц үг</label>
+          <label htmlFor="admin-password" className="block text-xs font-semibold text-[#666C77] mb-1.5">Нууц үг</label>
           <input
+            id="admin-password"
+            autoComplete="current-password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -64,7 +69,7 @@ function LoginForm() {
           />
         </div>
 
-        {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-600 mb-4">{error}</p>}
 
         <button
           type="submit"
@@ -74,7 +79,7 @@ function LoginForm() {
           {loading ? "Түр хүлээнэ үү..." : "Нэвтрэх"}
         </button>
       </form>
-    </div>
+    </main>
   );
 }
 
