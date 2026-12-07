@@ -8,6 +8,7 @@ import {
   discardWorkspaceDraft, publishWorkspaceDraft, requestWorkspaceBuild, resetWorkspaceEntry, restoreWorkspaceRelease, saveWorkspaceDraft,
   workspaceEntrySchema, workspaceKeySchema, workspaceSiteSchema,
 } from "@/lib/workspace-content";
+import { workspaceHeroKey } from "@/lib/workspace-hero";
 
 const action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("save"), key: workspaceKeySchema, entry: workspaceEntrySchema, revision: z.uuid().nullable() }),
@@ -51,6 +52,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ sit
       await publishWorkspaceDraft(db, site.data, input.key, input.revision, admin.username);
     }
     if (input.action === "reset") await resetWorkspaceEntry(db, site.data, input.key, input.revision, admin.username);
+    if ((input.action === "publish" || input.action === "reset") && site.data === "chery" && workspaceHeroKey(input.key)) {
+      return Response.json({ message: "Слайд шинэчлэгдлээ. Chery-ийн нүүр хуудсанд 30 секунд орчимд гарна." });
+    }
     if (input.action === "restore") await restoreWorkspaceRelease(db, site.data, input.releaseId, input.expectedVersion, admin.username);
     const build = await requestWorkspaceBuild(site.data);
     return Response.json({ build, message: buildMessages[build] });

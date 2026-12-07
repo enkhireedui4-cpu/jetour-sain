@@ -4,6 +4,7 @@ import { z } from "zod";
 import { AdminError } from "./admin-error";
 import { ADMIN_IMAGE_ID, ADMIN_IMAGE_PATH } from "./admin-image";
 import { safeErrorCode } from "./request-security";
+import { bundledCheryHeroKeys, cheryHeroModels, cheryHeroVideoSite, maxCheryHeroSlides, workspaceHeroKey, workspaceHeroVideoId, workspaceHeroVideoPath } from "./workspace-hero";
 
 const mediaOrigin = "https://jetour.mn";
 const maxAssetPathLength = 2000;
@@ -54,7 +55,11 @@ const brochure = z.string().max(maxAssetPathLength).transform((value, ctx) => {
   return z.NEVER;
 });
 
-const video = z.string().max(maxAssetPathLength).refine((value) => {
+const video = z.string().max(maxAssetPathLength).transform(value => {
+  const id = workspaceHeroVideoId(value);
+  return id ? mediaOrigin + workspaceHeroVideoPath(id) : value;
+}).refine((value) => {
+  if (workspaceHeroVideoId(value)) return true;
   const path = localAssetPath(value);
   if (path) return /\.(mp4|webm)$/iu.test(path);
   if (!URL.canParse(value)) return false;
@@ -69,7 +74,7 @@ function translation(maxLength: number) {
 }
 
 export const workspaceEntrySchema = z.strictObject({
-  kind: z.enum(["model", "news", "showroom", "offer"]),
+  kind: z.enum(["model", "news", "showroom", "offer", "hero"]),
   title: translation(250).optional(),
   description: translation(5000).optional(),
   priceMnt: z.number().int().nonnegative().optional(),
@@ -77,8 +82,20 @@ export const workspaceEntrySchema = z.strictObject({
   gallery: z.array(image).max(12).optional(),
   brochure: brochure.optional(),
   video: video.nullable().optional(),
-}).refine(entry => entry.kind === "model" || entry.kind === "offer" ||
-  (entry.priceMnt === undefined && entry.brochure === undefined));
+  mobileImage: image.optional(),
+  heroModel: z.enum(Object.keys(cheryHeroModels) as (keyof typeof cheryHeroModels)[]).optional(),
+  position: z.number().int().min(1).max(99).optional(),
+  hidden: z.boolean().optional(),
+}).refine(entry => {
+  if (entry.kind === "hero") {
+    return entry.priceMnt === undefined && entry.brochure === undefined && entry.gallery === undefined &&
+      Object.values(entry.title ?? {}).every(text => text.length <= 100) &&
+      Object.values(entry.description ?? {}).every(text => text.length <= 240);
+  }
+  if (entry.mobileImage !== undefined || entry.heroModel !== undefined || entry.position !== undefined ||
+    entry.hidden !== undefined || workspaceHeroVideoId(entry.video)) return false;
+  return entry.kind === "model" || entry.kind === "offer" || (entry.priceMnt === undefined && entry.brochure === undefined);
+});
 
 export type WorkspaceEntry = z.infer<typeof workspaceEntrySchema>;
 
@@ -117,7 +134,16 @@ export async function saveWorkspaceDraft(
   db: PrismaClient, site: WorkspaceSite, key: string, entry: WorkspaceEntry, revision: string | null, actor: string,
 ) {
   if (!workspaceKeySchema.safeParse(key).success) throw new AdminError(400, "Агуулгын түлхүүрийг шалгана уу.");
-  const data = { draftJson: JSON.stringify(parseEntry(entry)), revision: randomUUID() };
+  const parsed = parseEntry(entry);
+  if (parsed.kind === "hero") {
+    if (site !== "chery" || !workspaceHeroKey(key)) throw new AdminError(400, "Chery-ийн нүүрний слайд сонгоно уу.");
+    if (!bundledCheryHeroKeys.includes(key) && (!parsed.title || !parsed.image || !parsed.heroModel)) {
+      throw new AdminError(400, "Шинэ слайдад гарчиг, нүүр зураг, загвар оруулна уу.");
+    }
+  } else if (workspaceHeroKey(key) && site === "chery") {
+    throw new AdminError(400, "Энэ бүртгэл нүүрний слайдад хамаарна.");
+  }
+  const data = { draftJson: JSON.stringify(parsed), revision: randomUUID() };
   return workspaceTransaction(db, async tx => {
     const site_key = { site, key };
     const row = revision === null
@@ -144,15 +170,29 @@ export async function readWorkspaceSnapshot(db: Transaction, site: WorkspaceSite
 }
 
 async function publishImages(tx: Transaction, site: WorkspaceSite, entry: WorkspaceEntry) {
-  const ids = [...new Set([entry.image, ...(entry.gallery ?? [])].flatMap(value => {
+  const ids = [...new Set([entry.image, entry.mobileImage, ...(entry.gallery ?? [])].flatMap(value => {
     const id = value ? managedImageId(value) : null;
     return id ? [id] : [];
   }))];
-  if (!ids.length) return;
-  if (await tx.adminImage.count({ where: { id: { in: ids }, OR: [{ site }, { publishedAt: { not: null } }] } }) !== ids.length) {
-    throw new AdminError(400, "Зургийн файл олдсонгүй. Дахин байршуулна уу.");
+  if (ids.length) {
+    if (await tx.adminImage.count({ where: { id: { in: ids }, NOT: { site: cheryHeroVideoSite }, OR: [{ site }, { publishedAt: { not: null } }] } }) !== ids.length) {
+      throw new AdminError(400, "Зургийн файл олдсонгүй. Дахин байршуулна уу.");
+    }
+    await tx.adminImage.updateMany({ where: { id: { in: ids }, publishedAt: null }, data: { publishedAt: new Date() } });
   }
-  await tx.adminImage.updateMany({ where: { id: { in: ids }, publishedAt: null }, data: { publishedAt: new Date() } });
+  const videoId = workspaceHeroVideoId(entry.video);
+  if (videoId) {
+    const file = await tx.adminImage.findUnique({ where: { id: videoId, site: cheryHeroVideoSite }, select: { publishedAt: true } });
+    if (!file) throw new AdminError(400, "Бичлэгийн файл олдсонгүй. Дахин байршуулна уу.");
+    if (!file.publishedAt) await tx.adminImage.update({ where: { id: videoId }, data: { publishedAt: new Date() } });
+  }
+}
+
+function validateVisibleHero(entries: WorkspaceSnapshot["entries"]) {
+  const keys = new Set([...bundledCheryHeroKeys, ...Object.keys(entries).filter(key => entries[key]?.kind === "hero")]);
+  const visible = [...keys].filter(key => entries[key]?.hidden !== true).length;
+  if (visible === 0) throw new AdminError(400, "Нүүр хуудсанд дор хаяж нэг слайд харагдах ёстой.");
+  if (visible > maxCheryHeroSlides) throw new AdminError(400, "Нүүр хуудсанд 8 хүртэл слайд нийтэлнэ.");
 }
 
 async function createRelease(
@@ -180,11 +220,13 @@ export function publishWorkspaceDraft(db: PrismaClient, site: WorkspaceSite, key
 
     const entry = parseEntry(JSON.parse(draft.draftJson));
     const current = await readWorkspaceSnapshot(tx, site);
+    const entries = { ...current.entries, [key]: entry };
+    if (entry.kind === "hero") validateVisibleHero(entries);
     await publishImages(tx, site, entry);
     await tx.workspaceContent.update({
       where: { site_key, revision }, data: { publishedJson: JSON.stringify(entry), draftJson: null, revision: randomUUID() },
     });
-    const snapshot = await createRelease(tx, site, current.version, { ...current.entries, [key]: entry }, actor);
+    const snapshot = await createRelease(tx, site, current.version, entries, actor);
     await tx.adminAudit.create({ data: { action: "publish", resource: `workspace:${site}`, recordId: key, actor } });
     return snapshot;
   });
@@ -206,6 +248,7 @@ export function resetWorkspaceEntry(db: PrismaClient, site: WorkspaceSite, key: 
     if (!Object.hasOwn(current.entries, key)) throw conflict();
     const entries = { ...current.entries };
     delete entries[key];
+    if (current.entries[key]?.kind === "hero") validateVisibleHero(entries);
     await tx.workspaceContent.update({
       where: { site_key: { site, key }, revision },
       data: { publishedJson: null, revision: randomUUID() },

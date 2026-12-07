@@ -269,6 +269,10 @@
 .staff-photo-actions { display: flex; padding: 5px; gap: 4px; justify-content: space-between; }
 .staff-photo-actions button { flex: 1; min-height: 36px; padding: 5px; }
 .staff-editor-footer { margin-block: 2px 8px; }
+.staff-hero-visibility { display: flex; gap: 8px; align-items: center; min-height: 36px; font-size: .875rem; font-weight: 620; }
+.staff-hero-visibility input { width: 18px; height: 18px; accent-color: var(--staff-accent); }
+.staff-media-feature .staff-hero-mobile-image { width: auto; max-width: 100%; max-height: 150px; aspect-ratio: 4/5; }
+.staff-media-video summary { cursor: pointer; font-size: .875rem; font-weight: 620; }
 
 @media (max-width: 1000px) {
   .staff-editor-grid { grid-template-columns: minmax(0, 1fr); }

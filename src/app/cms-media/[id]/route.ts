@@ -10,7 +10,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   if (!ADMIN_IMAGE_ID.test(id)) return notFound();
   const visibility = await db.adminImage.findUnique({ where: { id }, select: { publishedAt: true, site: true } });
-  if (!visibility) return notFound();
+  if (!visibility || !workspaceSite.safeParse(visibility.site).success) return notFound();
   if (!visibility.publishedAt) {
     const { admin, workspace } = await workspaceAdminContext();
     if (workspace) {

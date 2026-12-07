@@ -118,32 +118,45 @@ async function Content({ site, query }: { site: WorkspaceSite; query: Query }) {
       title: { ...defaults.title, ...override?.title },
       description: { ...defaults.description, ...override?.description },
     };
+    if (kind === "hero" && override?.image && !override.mobileImage) effective.mobileImage = override.image;
     items.set(key, {
       key, kind, defaults, effective, bundled, revision: row?.revision ?? null, draft: Boolean(draft), published: Boolean(published),
       name: effective.title.mn ?? effective.title.en ?? item?.title.mn ?? item?.title.en ?? key,
-      publicUrl: item ? publicSites[site] + (item.path.startsWith("/mn/") ? item.path : "/mn" + item.path)
+      publicUrl: kind === "hero" ? publicSites.chery + "/mn"
+        : item ? publicSites[site] + (item.path.startsWith("/mn/") ? item.path : "/mn" + item.path)
         : published && (kind === "news" || kind === "offer") ? publicSites[site] + "/mn/news" : undefined,
     });
   }
 
-  const newKind = site === "chery" && (query.new === "news" || query.new === "offer") ? query.new : undefined;
+  const newKind = site === "chery" && (query.new === "news" || query.new === "offer" || query.new === "hero") ? query.new : undefined;
+  const nextPosition = Math.min(99, 1 + Math.max(4, ...Array.from(items.values()).filter(item => item.kind === "hero").map(item => item.effective.position ?? 4)));
   const selected: WorkspaceEditorRecord | undefined = newKind ? {
-    name: newKind === "news" ? "Мэдээ нэмэх" : "Санал нэмэх", kind: newKind,
-    defaults: { kind: newKind }, effective: { kind: newKind }, bundled: false, revision: null, draft: false, published: false,
+    name: newKind === "hero" ? "Шинэ слайд" : newKind === "news" ? "Мэдээ нэмэх" : "Санал нэмэх", kind: newKind,
+    defaults: { kind: newKind }, effective: { kind: newKind, ...(newKind === "hero" && { position: nextPosition }) },
+    bundled: false, revision: null, draft: false, published: false,
   } : typeof query.key === "string" ? items.get(query.key) : undefined;
+  const homeSlides = site === "chery" && (query.section === "hero" || selected?.kind === "hero");
+  const baseLink = workspaceLink(site, "content");
 
   return <section className="staff-stack">
-    {current && <p className="staff-alert" role="status">
+    {homeSlides && <div className="staff-row">
+      <Link className="staff-button" href={baseLink}>Бусад агуулга</Link>
+      {selected && <Link className="staff-button" href={baseLink + "&section=hero"}>Слайдын жагсаалт</Link>}
+    </div>}
+    {current && !homeSlides && <p className="staff-alert" role="status">
       {current.releaseId === active ? "Сүүлчийн нийтлэл сайтад гарсан." : "Сүүлчийн хувилбар сайтад хараахан гараагүй байна."}
     </p>}
     {!catalog && <p role="alert" className="staff-alert staff-error">Сайтын анхны агуулгын жагсаалтыг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.</p>}
     {selected ? <>
-      <div><Link className="staff-button" href={workspaceLink(site, "content")}>Агуулгын жагсаалт</Link></div>
+      {!homeSlides && <div><Link className="staff-button" href={baseLink}>Агуулгын жагсаалт</Link></div>}
       <WorkspaceContentForm key={(selected.key ?? selected.kind) + selected.revision} site={site} record={selected} />
-    </> : <WorkspaceContentLibrary site={site} rows={Array.from(items.values(), item => ({
-      key: item.key, name: item.name, kind: item.kind, draft: item.draft, published: item.published, image: item.effective.image,
-    })).sort((a, b) => Number(b.draft) - Number(a.draft) || a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name, "mn"))} />}
-    {current && <WorkspaceReleaseControls site={site} releaseId={current.releaseId}
+    </> : <WorkspaceContentLibrary key={String(homeSlides)} site={site} homeSlides={homeSlides} rows={Array.from(items.values())
+      .filter(item => (item.kind === "hero") === homeSlides).map(item => ({
+        key: item.key, name: item.name, kind: item.kind, draft: item.draft, published: item.published, image: item.effective.image,
+        hidden: item.effective.hidden, position: item.effective.position,
+      })).sort((a, b) => (homeSlides ? (a.position ?? 99) - (b.position ?? 99) : Number(b.draft) - Number(a.draft) || a.kind.localeCompare(b.kind)) ||
+        a.name.localeCompare(b.name, "mn"))} />}
+    {current && !homeSlides && <WorkspaceReleaseControls site={site} releaseId={current.releaseId}
       history={releases.map(release => ({ id: release.id, label: shortDate.format(release.createdAt) + " · " + release.actor }))} />}
   </section>;
 }

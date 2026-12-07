@@ -6,6 +6,7 @@ import { PrismaClient } from "@prisma/client";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 
 import { GET } from "@/app/api/workspace/published/[site]/route";
+import { GET as getHero } from "@/app/api/workspace/hero/route";
 import {
   discardWorkspaceDraft, publishWorkspaceDraft, readWorkspaceSnapshot, requestWorkspaceBuild, resetWorkspaceEntry, restoreWorkspaceRelease,
   saveWorkspaceDraft, workspaceEntrySchema,
@@ -68,6 +69,37 @@ test("copies bundled or approved video choices without losing an explicit remova
   for (const video of ["/assets/video/../film.mp4", "https://unknown.example/film.mp4", "https://demo.public.blob.vercel-storage.com.bad.example/film.mp4"]) {
     expect(workspaceEntrySchema.safeParse({ kind: "model", video }).success).toBe(false);
   }
+});
+
+test("home hero publication makes a clip public without altering the build snapshot", async () => {
+  const upload = await db.adminImage.create({ data: { bytes: Uint8Array.of(1), site: "chery-hero-video", actor } });
+  const entry = {
+    kind: "hero" as const, title: { en: "A different opening frame" }, image: "/assets/img/hero-t8-saltlake-v1.webp",
+    video: "/cms-video/" + upload.id + ".mp4", heroModel: "tiggo-8" as const, position: 2,
+  };
+  const draft = await saveWorkspaceDraft(db, "chery", "hero-tiggo-8", entry, null, actor);
+  expect((await (await getHero()).json()).entries).toEqual({});
+  expect((await db.adminImage.findUniqueOrThrow({ where: { id: upload.id } })).publishedAt).toBeNull();
+  await publishWorkspaceDraft(db, "chery", "hero-tiggo-8", draft.revision, actor);
+  const live = await (await getHero()).json();
+  expect(live.entries["hero-tiggo-8"]).toEqual({ ...entry, video: "https://jetour.mn" + entry.video });
+  expect((await db.adminImage.findUniqueOrThrow({ where: { id: upload.id } })).publishedAt).not.toBeNull();
+  const generic = await GET(new Request("http://localhost"), { params: Promise.resolve({ site: "chery" }) });
+  expect((await generic.json()).entries).toEqual({});
+});
+
+test("requires a picture and title for new slides and protects the last visible slide", async () => {
+  await expect(saveWorkspaceDraft(db, "chery", "hero-068800cd-1283-4089-9c14-3c31afe1e716", { kind: "hero" }, null, actor))
+    .rejects.toMatchObject({ status: 400 });
+  await expect(saveWorkspaceDraft(db, "sain", "hero-tiggo-2", { kind: "hero", hidden: true }, null, actor))
+    .rejects.toMatchObject({ status: 400 });
+  const keys = ["hero-tiggo-8", "hero-tiggo-7", "hero-tiggo-4", "hero-tiggo-2"];
+  for (const key of keys.slice(0, 3)) {
+    const draft = await saveWorkspaceDraft(db, "chery", key, { kind: "hero", hidden: true }, null, actor);
+    await publishWorkspaceDraft(db, "chery", key, draft.revision, actor);
+  }
+  const last = await saveWorkspaceDraft(db, "chery", keys[3], { kind: "hero", hidden: true }, null, actor);
+  await expect(publishWorkspaceDraft(db, "chery", keys[3], last.revision, actor)).rejects.toMatchObject({ status: 400 });
 });
 
 test("discarding a draft preserves the published version", async () => {

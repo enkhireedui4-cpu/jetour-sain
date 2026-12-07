@@ -4,7 +4,7 @@ import { readAdminBody } from "./admin-http";
 import { workspaceEntrySchema, workspaceKeySchema, type WorkspaceSite } from "./workspace-content";
 
 const schema = z.object({ catalog: z.record(workspaceKeySchema, z.object({
-  kind: z.enum(["model", "news", "showroom", "offer"]),
+  kind: z.enum(["model", "news", "showroom", "offer", "hero"]),
   title: z.object({ mn: z.string().optional(), en: z.string().optional() }),
   path: z.string().startsWith("/").refine(path => !path.startsWith("//") && !path.includes("\\")),
   defaults: workspaceEntrySchema.optional().catch(undefined),
