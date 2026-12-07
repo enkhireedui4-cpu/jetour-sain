@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run db:generate:pg && node scripts/migrate-admin-workspace.mjs && npx next build && node scripts/copy-standalone-assets.mjs",
   "framework": "nextjs",
   "regions": [
     "sin1"
-  ]
+  ],
+  "buildCommand": "node --input-type=module -e 'const url=\"https://uzffaelpmhwffcuiqgjq.supabase.co/functions/v1/submit-r8-lead\"; const origin=\"https://sainmotors.mn\"; const pre=await fetch(url,{method:\"OPTIONS\",headers:{origin,\"access-control-request-method\":\"POST\",\"access-control-request-headers\":\"content-type\"},signal:AbortSignal.timeout(10000)}); const bad=await fetch(url,{method:\"POST\",headers:{origin,\"content-type\":\"application/json\"},body:\"{}\",signal:AbortSignal.timeout(10000)}); console.log(\"R8 verification: CORS\",pre.status,\"empty payload\",bad.status); if(pre.status!==204 || pre.headers.get(\"access-control-allow-origin\")!==origin || bad.status!==400) process.exit(1);' && npm run build:pg"
 }
