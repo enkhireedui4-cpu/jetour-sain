@@ -1,13 +1,17 @@
 import { NextResponse } from "next/server";
 import { AdminError } from "./admin-error";
 import { safeErrorCode } from "./request-security";
+import { SITE_URL } from "./site";
 
 export function rejectCrossOrigin(request: Request) {
-  const trusted = [process.env.NEXTAUTH_URL, process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL : undefined]
-    .filter((url): url is string => Boolean(url))
-    .map((url) => URL.canParse(url) ? new URL(url).origin : "");
-  if (trusted.length === 0) trusted.push(new URL(request.url).origin);
-  if (!trusted.includes(request.headers.get("origin") ?? "null")) {
+  const vercelHosts = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL];
+  const configured = [process.env.NEXTAUTH_URL, ...vercelHosts.filter(Boolean).map((host) => `https://${host}`)]
+    .flatMap((url) => url && URL.canParse(url) ? [new URL(url).origin] : []);
+  const origin = request.headers.get("origin");
+  const fetchSite = request.headers.get("sec-fetch-site");
+  const trusted = new Set([new URL(SITE_URL).origin, ...configured]);
+  if (configured.length === 0) trusted.add(new URL(request.url).origin);
+  if (!origin || !trusted.has(origin) || (fetchSite && fetchSite !== "same-origin")) {
     throw new AdminError(403, "Үйлдлийг админ самбараас дахин оролдоно уу.");
   }
 }

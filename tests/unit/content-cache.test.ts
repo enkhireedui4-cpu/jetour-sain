@@ -16,6 +16,14 @@ function request(data: object, origin = "http://localhost") {
   });
 }
 
+function productionRequest(origin: string, fetchSite = "same-origin") {
+  return new Request("http://127.0.0.1:3000/api/admin/content/models/synthetic", {
+    method: "POST",
+    headers: { origin, "Content-Type": "application/json", "Sec-Fetch-Site": fetchSite },
+    body: JSON.stringify({ action: "publish", version }),
+  });
+}
+
 it("invalidates public model content after publishing a saved draft", async () => {
   const response = await POST(request({ action: "publish", version }), params);
   expect(response.status).toBe(200);
@@ -41,6 +49,27 @@ it("accepts the configured browser origin when Next receives an internal proxy U
   try {
     const response = await POST(request({ action: "publish", version }, "https://admin.example.test"), params);
     expect(response.status).toBe(200);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it("accepts the Jetour production site when authentication uses a legacy alias", async () => {
+  vi.stubEnv("NEXTAUTH_URL", "https://jetour.sainmotors.mn");
+  vi.stubEnv("VERCEL_URL", "jetour-build.vercel.app");
+  try {
+    const response = await POST(productionRequest("https://jetour.mn"), params);
+    expect(response.status).toBe(200);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it("rejects browser cross-origin writes from a separately configured alias", async () => {
+  vi.stubEnv("NEXTAUTH_URL", "https://jetour.sainmotors.mn");
+  try {
+    const response = await POST(productionRequest("https://jetour.sainmotors.mn", "cross-site"), params);
+    expect(response.status).toBe(403);
   } finally {
     vi.unstubAllEnvs();
   }
