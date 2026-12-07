@@ -26,10 +26,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ kin
     const parsed = action.safeParse(await readAdminJson(request));
     if (!parsed.success) throw new AdminError(400, "Үйлдлийн мэдээллийг шалгана уу.");
     const input = parsed.data;
-    if (input.action === "publish") {
-      const permission = await requireAdminSession("publish");
-      if (permission.error) return permission.error;
-    }
     const actor = session.user?.name ?? "admin";
 
     switch (input.action) {

@@ -7,7 +7,7 @@ import { adminFailure, readAdminJson, rejectCrossOrigin } from "@/lib/admin-http
 type Params = { params: Promise<{ id: string }> };
 
 export async function PATCH(req: Request, { params }: Params) {
-  const { error, session } = await requireAdminSession("leads");
+  const { error, session } = await requireAdminSession();
   if (error) return error;
   try {
     rejectCrossOrigin(req);

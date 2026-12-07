@@ -9,7 +9,7 @@ const dates = new Intl.DateTimeFormat("mn-MN", { dateStyle: "medium", timeStyle:
 export default async function AdminLeadsPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireAdminPage("leads");
+  await requireAdminPage();
   const filters = leadFilters.parse(await searchParams);
   const archived = filters.view === "archive";
   const { rows, total, pageSize } = await listLeads(db, filters);

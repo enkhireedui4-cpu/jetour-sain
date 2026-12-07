@@ -10,10 +10,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ si
     const { site, id } = await params;
     const kind = workspaceSite.safeParse(site);
     if (!kind.success || id.length > 100) throw new AdminError(404, "Хүсэлт олдсонгүй.");
-    const staff = await requireWorkspaceSession(kind.data, "leads");
+    const admin = await requireWorkspaceSession();
     const change = workspaceLeadChange.safeParse(await readAdminJson(request));
     if (!change.success) throw new AdminError(400, "Хүсэлтийн өөрчлөлтийг шалгана уу.");
-    const lead = await updateWorkspaceLead(kind.data, id, change.data, staff.email);
+    const lead = await updateWorkspaceLead(kind.data, id, change.data, admin.username);
     return Response.json({ lead }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return adminFailure(error);

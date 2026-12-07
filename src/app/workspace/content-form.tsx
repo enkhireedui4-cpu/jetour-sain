@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { WorkspaceEntry, WorkspaceSite } from "@/lib/workspace-content";
@@ -8,8 +9,13 @@ import { formValues, MutationNotice, useWorkspaceMutation } from "./workspace-ac
 const kinds = { model: "Загвар", news: "Мэдээ", showroom: "Шоурум", offer: "Санал" } as const;
 type ContentRecord = { key: string; revision: string; entry: WorkspaceEntry; hasDraft: boolean };
 
-export function WorkspaceContentForm({ site, record, canPublish, catalog = [] }: {
-  site: WorkspaceSite; record?: ContentRecord; canPublish: boolean;
+function previewPath(value: string) {
+  const managedPath = /^(?:https:\/\/jetour\.mn)?(\/cms-media\/[a-f0-9-]+)$/i.exec(value.trim());
+  return managedPath?.[1] ?? null;
+}
+
+export function WorkspaceContentForm({ site, record, catalog = [] }: {
+  site: WorkspaceSite; record?: ContentRecord;
   catalog?: { key: string; kind: WorkspaceEntry["kind"]; name: string }[];
 }) {
   const router = useRouter();
@@ -20,6 +26,7 @@ export function WorkspaceContentForm({ site, record, canPublish, catalog = [] }:
   const [uploadError, setUploadError] = useState("");
   const [uploading, setUploading] = useState(false);
   const endpoint = "/api/workspace/content/" + site;
+  const coverPreview = previewPath(image);
 
   async function upload(file: File | undefined, galleryPhoto: boolean) {
     if (!file) return;
@@ -96,24 +103,31 @@ export function WorkspaceContentForm({ site, record, canPublish, catalog = [] }:
           const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void upload(file, true);
         }} /></label>}
     </div>
-    {image.startsWith("/cms-media/") && <img className="max-h-48 max-w-full rounded-md object-contain" src={image} alt="Нүүр зургийн урьдчилсан харагдац" />}
+    {coverPreview && <img className="max-h-48 max-w-full rounded-md object-contain" src={coverPreview} alt="Нүүр зургийн урьдчилсан харагдац" />}
     {gallery.length > 0 && <ol className="staff-row" aria-label="Зургийн дараалал">
-      {gallery.map((photo, index) => <li className="staff-panel staff-stack" key={photo + index}>
-        {photo.startsWith("/cms-media/") || photo.startsWith("https://jetour.mn/cms-media/") ?
-          <img src={photo} width={96} height={64} className="aspect-[3/2] object-contain" alt={`Галерей ${index + 1}`} /> :
-          <span className="staff-muted">{index + 1}</span>}
-        <div className="staff-row">
-          <button type="button" className="staff-button" aria-label="Урагшлуулах" disabled={index === 0} onClick={() => photoMove(index, -1)}>↑</button>
-          <button type="button" className="staff-button" aria-label="Хойшлуулах" disabled={index + 1 === gallery.length} onClick={() => photoMove(index, 1)}>↓</button>
-          <button type="button" className="staff-button" onClick={() => setGallery((photos) => photos.filter((_, i) => i !== index))}>Хасах</button>
-        </div>
-      </li>)}
+      {gallery.map((photo, index) => {
+        const preview = previewPath(photo);
+        return <li className="staff-panel staff-stack min-w-0 max-w-full" key={photo + index}>
+          {preview
+            ? <img src={preview} width={96} height={64} className="aspect-[3/2] object-contain" alt={`Галерейн ${index + 1}-р зураг`} />
+            : <span className="staff-muted staff-summary-text">{photo}</span>}
+          <div className="staff-row">
+            <button type="button" className="staff-button" aria-label="Урагшлуулах" disabled={index === 0} onClick={() => photoMove(index, -1)}>
+              <ArrowUp size={16} aria-hidden="true" />
+            </button>
+            <button type="button" className="staff-button" aria-label="Хойшлуулах" disabled={index + 1 === gallery.length} onClick={() => photoMove(index, 1)}>
+              <ArrowDown size={16} aria-hidden="true" />
+            </button>
+            <button type="button" className="staff-button" onClick={() => setGallery((photos) => photos.filter((_, i) => i !== index))}>Хасах</button>
+          </div>
+        </li>;
+      })}
     </ol>}
     <MutationNotice message={uploadError} failed />
     <MutationNotice message={mutation.message} failed={mutation.failed} />
     <div className="staff-row">
       <button type="submit" className="staff-button" disabled={mutation.pending || uploading}>Ноорог хадгалах</button>
-      {canPublish && record?.hasDraft && <button type="button" className="staff-button staff-primary" disabled={mutation.pending || uploading}
+      {record?.hasDraft && <button type="button" className="staff-button staff-primary" disabled={mutation.pending || uploading}
         onClick={() => void mutation.request(endpoint, { action: "publish", key: record.key, revision: record.revision })}>Хадгалсан ноорог нийтлэх</button>}
     </div>
   </form>;

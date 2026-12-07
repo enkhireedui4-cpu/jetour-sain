@@ -14,8 +14,8 @@ const NAV = [
   { href: "/admin/leads", label: "Хүсэлт", icon: MessageSquare },
 ];
 
-export default function AdminShell({ children, username, workspace, showLeads }: {
-  children: React.ReactNode; username: string; workspace: boolean; showLeads: boolean;
+export default function AdminShell({ children, username, workspace }: {
+  children: React.ReactNode; username: string; workspace: boolean;
 }) {
   const pathname = usePathname();
 
@@ -27,7 +27,7 @@ export default function AdminShell({ children, username, workspace, showLeads }:
           <span><strong>Sain Motors</strong><small>Jetour.mn · Админ</small></span>
         </Link>
         <nav className="workspace-navigation" aria-label="Админ цэс">
-          {NAV.filter((item) => showLeads && !workspace || item.href !== "/admin/leads").map((item) => {
+          {NAV.filter((item) => !workspace || item.href !== "/admin/leads").map((item) => {
             const active = pathname === item.href ||
               (item.href !== "/admin" && pathname.startsWith(item.href + "/")) ||
               (item.href === "/admin/drafts" && pathname.startsWith("/admin/review/"));

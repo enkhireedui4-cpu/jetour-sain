@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { LogOut } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 export function useWorkspaceMutation() {
@@ -35,9 +36,12 @@ export function MutationNotice({ message, failed }: { message: ReactNode; failed
 export function WorkspaceLogout({ className }: { className?: string }) {
   const router = useRouter();
   const change = useWorkspaceMutation();
-  return <button className={className ?? "staff-button"} type="button" disabled={change.pending} onClick={async () => {
-    if (await change.request("/api/workspace/auth", { action: "logout" })) router.replace("/workspace/login");
-  }}>Гарах</button>;
+  return <div className="staff-row">
+    {change.failed && <MutationNotice message={change.message} failed />}
+    <button className={className ?? "staff-button"} type="button" disabled={change.pending} onClick={async () => {
+      if (await change.request("/api/workspace/auth", { action: "logout" })) router.replace("/workspace/login");
+    }}><LogOut size={16} aria-hidden="true" />{change.pending ? "Гарч байна…" : "Гарах"}</button>
+  </div>;
 }
 
 export function formValues(event: FormEvent<HTMLFormElement>) {

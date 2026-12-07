@@ -2,7 +2,7 @@ import { ADMIN_IMAGE_ID } from "@/lib/admin-image";
 import { requireAdminSession } from "@/lib/admin-guard";
 import { db } from "@/lib/db";
 import { workspaceAdminContext } from "@/lib/workspace-session";
-import { hasWorkspaceAccess, workspaceSite } from "@/lib/workspace-access";
+import { workspaceSite } from "@/lib/workspace-access";
 
 const notFound = () => new Response(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
 
@@ -12,10 +12,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const visibility = await db.adminImage.findUnique({ where: { id }, select: { publishedAt: true, site: true } });
   if (!visibility) return notFound();
   if (!visibility.publishedAt) {
-    const { staff, workspace } = await workspaceAdminContext();
+    const { admin, workspace } = await workspaceAdminContext();
     if (workspace) {
       const site = workspaceSite.safeParse(visibility.site);
-      if (!staff || !site.success || !hasWorkspaceAccess(staff.grants, site.data, "edit")) return notFound();
+      if (!admin || !site.success) return notFound();
     } else if (visibility.site !== "jetour" || (await requireAdminSession()).error) {
       return notFound();
     }

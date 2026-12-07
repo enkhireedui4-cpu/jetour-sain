@@ -4,7 +4,7 @@ import "../admin/(protected)/admin.css";
 import "./workspace.css";
 
 export const metadata: Metadata = {
-  title: "Sain Motors ажлын самбар",
+  title: "Sain Motors админ самбар",
   robots: { index: false, follow: false },
 };
 

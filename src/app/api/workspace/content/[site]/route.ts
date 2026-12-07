@@ -26,27 +26,25 @@ export async function POST(request: Request, { params }: { params: Promise<{ sit
     requireWorkspaceOrigin(request);
     const site = workspaceSiteSchema.safeParse((await params).site);
     if (!site.success) throw new AdminError(404, "Сайт олдсонгүй.");
-    await requireWorkspaceSession(site.data, "edit");
+    const admin = await requireWorkspaceSession();
     const parsed = action.safeParse(await readAdminJson(request));
     if (!parsed.success) throw new AdminError(400, "Агуулгын талбарын утга, холбоос эсвэл хувилбарыг шалгана уу.");
     const input = parsed.data;
     if (input.action === "save") {
-      const staff = await requireWorkspaceSession(site.data, "edit");
       if (site.data === "sain") {
         const catalog = await readSainCatalog();
         if (catalog[input.key]?.kind !== input.entry.kind) throw new AdminError(400, "Сайтын бүртгэлд ийм ID, төрөл байхгүй байна.");
       }
-      const draft = await saveWorkspaceDraft(db, site.data, input.key, input.entry, input.revision, staff.email);
+      const draft = await saveWorkspaceDraft(db, site.data, input.key, input.entry, input.revision, admin.username);
       return Response.json({ revision: draft.revision, message: "Ноорог хадгаллаа." });
     }
-    const staff = await requireWorkspaceSession(site.data, "publish");
     if (input.action === "publish") {
       if (site.data === "sain" && !(await readSainCatalog())[input.key]) {
         throw new AdminError(400, "Сайтын бүртгэлд ийм ID байхгүй байна.");
       }
-      await publishWorkspaceDraft(db, site.data, input.key, input.revision, staff.email);
+      await publishWorkspaceDraft(db, site.data, input.key, input.revision, admin.username);
     }
-    if (input.action === "restore") await restoreWorkspaceRelease(db, site.data, input.releaseId, input.expectedVersion, staff.email);
+    if (input.action === "restore") await restoreWorkspaceRelease(db, site.data, input.releaseId, input.expectedVersion, admin.username);
     const build = await requestWorkspaceBuild(site.data);
     return Response.json({ build, message: buildMessages[build] });
   } catch (error) { return adminFailure(error); }

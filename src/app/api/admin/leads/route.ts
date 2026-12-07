@@ -5,7 +5,7 @@ import { leadFilters, listLeads } from "@/lib/admin-leads";
 import { adminFailure } from "@/lib/admin-http";
 
 export async function GET(req: Request) {
-  const { error } = await requireAdminSession("leads");
+  const { error } = await requireAdminSession();
   if (error) return error;
   try {
     const filters = leadFilters.parse(Object.fromEntries(new URL(req.url).searchParams));

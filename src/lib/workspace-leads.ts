@@ -3,8 +3,7 @@ import { db } from "./db";
 import { AdminError } from "./admin-error";
 import { readAdminBody } from "./admin-http";
 import { changeLead, leadStatus, listLeads, type AdminLead } from "./admin-leads";
-import { workspaceEmail, type WorkspaceSite } from "./workspace-access";
-import { workspaceMember } from "./workspace-session";
+import type { WorkspaceSite } from "./workspace-access";
 
 const remoteSite = z.enum(["chery", "sain"]);
 type RemoteSite = z.infer<typeof remoteSite>;
@@ -30,9 +29,9 @@ export const workspaceLeadChange = z.discriminatedUnion("action", [
   z.object({ action: z.literal("archive") }),
   z.object({ action: z.literal("restore") }),
   z.object({ action: z.literal("status"), status: leadStatus }),
-  z.object({
+  z.strictObject({
     action: z.literal("details"),
-    assignedTo: z.union([workspaceEmail, z.literal("")]), note: z.string().trim().max(2000),
+    note: z.string().trim().max(2000),
     expected: z.object({ assignedTo: z.string().nullable(), note: z.string().nullable(), revision: z.string().nullable() }),
   }),
 ]);
@@ -126,13 +125,9 @@ export async function workspaceLeads(site: WorkspaceSite, filters: LeadFilters):
 }
 
 export async function updateWorkspaceLead(site: WorkspaceSite, id: string, change: LeadChange, actor: string) {
-  if (change.action === "details" && change.assignedTo) {
-    const owner = await workspaceMember(change.assignedTo);
-    if (!owner?.grants[site] || owner.grants[site] === "editor") throw new AdminError(400, "Хариуцагчид энэ сайтын хүсэлтийн эрх байх ёстой.");
-  }
   if (site === "jetour") {
     const input = change.action === "details"
-      ? { action: change.action, assignedTo: change.assignedTo, adminNote: change.note,
+      ? { action: change.action, assignedTo: change.expected.assignedTo ?? "", adminNote: change.note,
           expected: { assignedTo: change.expected.assignedTo, adminNote: change.expected.note } }
       : change;
     return jetourView(await changeLead(db, id, input, actor));
@@ -154,7 +149,7 @@ export async function updateWorkspaceLead(site: WorkspaceSite, id: string, chang
       ...(change.action === "archive" ? { archivedAt: new Date() } : {}),
       ...(change.action === "restore" ? { archivedAt: null } : {}),
       ...(change.action === "status" ? { status: change.status } : {}),
-      ...(change.action === "details" ? { assignedTo: change.assignedTo || null, note: change.note || null } : {}),
+      ...(change.action === "details" ? { note: change.note || null } : {}),
     };
     const next = current
       ? await tx.workspaceLeadState.update({ where: { ...where, revision: current.revision }, data: values })

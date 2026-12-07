@@ -1,7 +1,9 @@
+import { ArrowUpRight, ChevronRight, FileText, Globe, Inbox } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { grantsFor, hasWorkspaceAccess, siteLabels, workspaceSite, type WorkspaceSite } from "@/lib/workspace-access";
+import { siteLabels, workspaceSite, type WorkspaceSite } from "@/lib/workspace-access";
 import { getWorkspaceSession } from "@/lib/workspace-session";
 import { workspaceLeadFilters, workspaceLeads, type LeadFilters } from "@/lib/workspace-leads";
 import { workspaceEntrySchema, type WorkspaceEntry } from "@/lib/workspace-content";
@@ -9,16 +11,14 @@ import { AdminError } from "@/lib/admin-error";
 import { readSainCatalog } from "@/lib/workspace-catalog";
 import { WorkspaceLeadPanel } from "./workspace-lead";
 import { WorkspaceLogout } from "./workspace-actions";
-import StaffForm from "./staff-form";
 import { WorkspaceContentForm, WorkspaceReleaseControls } from "./content-form";
 
 const shortDate = new Intl.DateTimeFormat("mn-MN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" });
-const publicSites = { chery: "https://chery.mn", sain: "https://sainmotors.mn" };
+const publicSites: Record<WorkspaceSite, string> = { jetour: "https://jetour.mn", chery: "https://chery.mn", sain: "https://sainmotors.mn" };
 const bundledKeys = {
   chery: "tiggo-2, tiggo-4, tiggo-7, tiggo-8, main",
   sain: "rely-r8, dolgoon-nuur, financing",
 };
-type Member = NonNullable<Awaited<ReturnType<typeof getWorkspaceSession>>>;
 type Query = Record<string, string | string[] | undefined>;
 
 function workspaceLink(site: WorkspaceSite, tab: string, filters: Partial<LeadFilters> = {}) {
@@ -34,12 +34,12 @@ async function Leads({ site, query }: { site: WorkspaceSite; query: Query }) {
     return <p role="alert" className="staff-alert staff-error">{error instanceof AdminError ? error.message : "Хүсэлт ачаалж чадсангүй."}</p>;
   }
   return <section className="staff-stack">
-    <div className="staff-row">
+    <nav className="staff-view-tabs" aria-label="Хүсэлтийн бүлэг">
       {(["active", "archive"] as const).map((view) => <Link key={view} className="staff-button"
         aria-current={view === filters.view ? "page" : undefined}
         href={workspaceLink(site, "leads", { ...filters, view, offset: 0 })}>{view === "active" ? "Идэвхтэй" : "Архив"}</Link>)}
-    </div>
-    <form className="staff-form staff-panel" action="/workspace" method="get" key={JSON.stringify(filters)}>
+    </nav>
+    <form className="staff-form staff-panel staff-filters" action="/workspace" method="get" key={JSON.stringify(filters)}>
       <input type="hidden" name="site" value={site} /><input type="hidden" name="tab" value="leads" />
       <input type="hidden" name="view" value={filters.view} />
       <div className="staff-grid">
@@ -55,7 +55,9 @@ async function Leads({ site, query }: { site: WorkspaceSite; query: Query }) {
     </form>
     {result.rows.length ? result.rows.map((lead) => <WorkspaceLeadPanel key={lead.id} site={site} lead={lead}
       date={shortDate.format(new Date(lead.createdAt))} archived={filters.view === "archive"} />) :
-      <p className="staff-panel staff-muted">Энэ хуудсанд тохирох хүсэлт алга.</p>}
+      <p className="staff-panel staff-muted">{filters.model || filters.branch || filters.from || filters.to
+        ? "Сонгосон шүүлтүүрт тохирох хүсэлт алга."
+        : filters.view === "archive" ? "Архивласан хүсэлт алга." : "Энэ хуудсанд идэвхтэй хүсэлт алга."}</p>}
     <div className="staff-row">
       {filters.offset > 0 && <Link className="staff-button" href={workspaceLink(site, "leads", { ...filters, offset: Math.max(0, filters.offset - (site === "jetour" ? 40 : 24)) })}>Өмнөх</Link>}
       {result.next !== null && <Link className="staff-button" href={workspaceLink(site, "leads", { ...filters, offset: result.next })}>Дараах</Link>}
@@ -79,9 +81,9 @@ function savedEntry(value: string | null): WorkspaceEntry | null {
   } catch { return null; }
 }
 
-async function Content({ site, member, query }: { site: WorkspaceSite; member: Member; query: Query }) {
+async function Content({ site, query }: { site: WorkspaceSite; query: Query }) {
   if (site === "jetour") return <div className="staff-panel staff-stack">
-    <p>Jetour-ийн загвар, үнэ, галерей, мэдээ болон саналыг одоогийн засварлах дэлгэцээр удирдана.</p>
+    <h2>Jetour-ийн агуулга засах</h2>
     <div className="staff-row">
       <Link className="staff-button staff-primary" href="/admin/models">Загвар ба үнэ</Link>
       <Link className="staff-button" href="/admin/news">Мэдээ</Link>
@@ -98,7 +100,6 @@ async function Content({ site, member, query }: { site: WorkspaceSite; member: M
   ]);
   const selected = typeof query.key === "string" && records.find((row) => row.key === query.key);
   const entry = selected ? savedEntry(selected.draftJson || selected.publishedJson) : null;
-  const canPublish = hasWorkspaceAccess(member.grants, site, "publish");
   return <section className="staff-stack">
     <div className="staff-panel staff-stack">
       <div className="staff-row staff-row-between">
@@ -114,50 +115,64 @@ async function Content({ site, member, query }: { site: WorkspaceSite; member: M
         {row.key}{row.draftJson ? " · Ноорог" : ""}
       </Link>)}</div>
     </div>
-    <WorkspaceContentForm key={selected ? selected.key + selected.revision : "new"} site={site} canPublish={canPublish}
+    <WorkspaceContentForm key={selected ? selected.key + selected.revision : "new"} site={site}
       catalog={Object.entries(catalog).map(([key, entry]) => ({ key, kind: entry.kind, name: entry.title.mn ?? entry.title.en ?? key }))}
       record={selected && entry ? { key: selected.key, revision: selected.revision, entry, hasDraft: Boolean(selected.draftJson) } : undefined} />
-    {canPublish && current && <WorkspaceReleaseControls site={site} releaseId={current.releaseId}
+    {current && <WorkspaceReleaseControls site={site} releaseId={current.releaseId}
       history={releases.map((release) => ({ id: release.id, label: shortDate.format(release.createdAt) + " · " + release.actor }))} />}
   </section>;
 }
 
-async function Staff({ owner }: { owner: Member }) {
-  const staff = await db.workspaceMember.findMany({ where: { email: { not: owner.email } }, orderBy: { email: "asc" }, take: 300 });
-  return <section className="staff-stack"><StaffForm />
-    {staff.map((member) => <StaffForm key={member.email} record={{
-      email: member.email, enabled: member.enabled, grants: grantsFor(JSON.parse(member.grantsJson)),
-    }} />)}
-  </section>;
-}
-
 export default async function WorkspacePage({ searchParams }: { searchParams: Promise<Query> }) {
-  const member = await getWorkspaceSession();
-  if (!member) redirect("/workspace/login");
+  if (!await getWorkspaceSession()) redirect("/workspace/login");
   const query = await searchParams;
-  const sites = workspaceSite.options.filter((site) => Boolean(member.grants[site]));
-  const site = sites.find((choice) => choice === query.site) ?? sites[0];
-  const canEdit = hasWorkspaceAccess(member.grants, site, "edit");
-  const canReadLeads = hasWorkspaceAccess(member.grants, site, "leads");
-  const tab = query.tab === "staff" && member.isOwner ? "staff" : query.tab === "content" && canEdit
-    ? "content" : canReadLeads ? "leads" : "content";
-  return <div className="staff-space">
-    <header className="staff-header"><div><strong>SAIN MOTORS</strong><p className="staff-muted">Ажлын самбар</p></div>
-      <div className="staff-row"><span className="staff-muted">{member.email}</span><WorkspaceLogout /></div>
-    </header>
-    <main className="staff-main" id="main-content">
-      <nav className="staff-tabs" aria-label="Сайт сонгох">
-        {sites.map((choice) => <Link key={choice} className="staff-button" aria-current={choice === site && tab !== "staff" ? "page" : undefined}
-          href={workspaceLink(choice, tab === "content" ? "content" : "leads")}>{siteLabels[choice]}</Link>)}
-        {member.isOwner && <Link className="staff-button" aria-current={tab === "staff" ? "page" : undefined} href={workspaceLink(site, "staff")}>Ажилтны эрх</Link>}
-      </nav>
-      <div className="staff-heading"><h1>{tab === "staff" ? "Ажилтны эрх" : siteLabels[site]}</h1></div>
-      {tab !== "staff" && <nav className="staff-tabs" aria-label="Үйлдэл сонгох">
-        {canReadLeads && <Link className="staff-button" aria-current={tab === "leads" ? "page" : undefined} href={workspaceLink(site, "leads")}>Хүсэлт</Link>}
-        {canEdit && <Link className="staff-button" aria-current={tab === "content" ? "page" : undefined} href={workspaceLink(site, "content")}>Агуулга</Link>}
-      </nav>}
-      {tab === "staff" ? <Staff owner={member} /> : tab === "content" && canEdit ? <Content site={site} member={member} query={query} /> :
-        canReadLeads ? <Leads site={site} query={query} /> : null}
-    </main>
-  </div>;
+  const selectedSite = workspaceSite.safeParse(query.site);
+  const site = selectedSite.success ? selectedSite.data : "jetour";
+  const tab = query.tab === "content" ? "content" : "leads";
+
+  return (
+    <div className="staff-space">
+      <header className="staff-header">
+        <div className="staff-header-inner">
+          <div className="staff-identity">
+            <Image className="staff-brand" src="/logos/sain-motors-black.png" alt="Sain Motors" width={760} height={199} />
+            <span>Админ самбар</span>
+          </div>
+          <WorkspaceLogout />
+        </div>
+      </header>
+      <div className="staff-workbench">
+        <nav className="staff-sites" aria-label="Сайт сонгох">
+          <p className="staff-sites-heading">Вэбсайтууд</p>
+          {workspaceSite.options.map((choice) => (
+            <Link key={choice} className="staff-site" aria-current={choice === site ? "page" : undefined}
+              href={workspaceLink(choice, tab)}>
+              <Globe size={17} aria-hidden="true" />
+              {siteLabels[choice]}
+              <ChevronRight size={16} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
+        <main id="main-content" className="staff-main">
+          <div className="staff-heading">
+            <h1>{tab === "content" ? "Сайтын агуулга" : "Борлуулалтын хүсэлт"}</h1>
+            <a className="staff-public-link" href={publicSites[site]} target="_blank" rel="noreferrer">
+              {new URL(publicSites[site]).hostname}
+              <ArrowUpRight size={15} aria-hidden="true" />
+              <span className="sr-only"> (шинэ цонхонд)</span>
+            </a>
+          </div>
+          <nav className="staff-tabs" aria-label="Самбарын хэсэг">
+            <Link className="staff-tab" aria-current={tab === "leads" ? "page" : undefined} href={workspaceLink(site, "leads")}>
+              <Inbox size={18} aria-hidden="true" /> Хүсэлт
+            </Link>
+            <Link className="staff-tab" aria-current={tab === "content" ? "page" : undefined} href={workspaceLink(site, "content")}>
+              <FileText size={18} aria-hidden="true" /> Агуулга
+            </Link>
+          </nav>
+          {tab === "content" ? <Content site={site} query={query} /> : <Leads site={site} query={query} />}
+        </main>
+      </div>
+    </div>
+  );
 }

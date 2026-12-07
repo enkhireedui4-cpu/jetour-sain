@@ -9,8 +9,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ sit
     requireWorkspaceOrigin(request);
     const site = workspaceSite.safeParse((await params).site);
     if (!site.success) throw new AdminError(404, "Сайт олдсонгүй.");
-    const actor = await requireWorkspaceSession(site.data, "edit");
-    const url = await storeAdminImage(request, actor.email, site.data);
+    const actor = await requireWorkspaceSession();
+    const url = await storeAdminImage(request, actor.username, site.data);
     return Response.json({ url }, { status: 201, headers: { "Cache-Control": "private, no-store" } });
   } catch (error) { return adminFailure(error); }
 }
