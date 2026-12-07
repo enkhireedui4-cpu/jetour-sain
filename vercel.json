@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run build:pg",
   "framework": "nextjs",
-  "regions": ["sin1"]
+  "regions": [
+    "sin1"
+  ],
+  "buildCommand": "npm run db:generate:pg && node scripts/run-authorized-lead-maintenance.mjs && npx next build && node scripts/copy-standalone-assets.mjs"
 }
