@@ -1,7 +1,7 @@
 import { ADMIN_IMAGE_ID } from "@/lib/admin-image";
 import { requireAdminSession } from "@/lib/admin-guard";
 import { db } from "@/lib/db";
-import { getWorkspaceSession, onWorkspaceHost } from "@/lib/workspace-session";
+import { workspaceAdminContext } from "@/lib/workspace-session";
 import { hasWorkspaceAccess, workspaceSite } from "@/lib/workspace-access";
 
 const notFound = () => new Response(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
@@ -12,8 +12,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const visibility = await db.adminImage.findUnique({ where: { id }, select: { publishedAt: true, site: true } });
   if (!visibility) return notFound();
   if (!visibility.publishedAt) {
-    if (await onWorkspaceHost()) {
-      const staff = await getWorkspaceSession();
+    const { staff, workspace } = await workspaceAdminContext();
+    if (workspace) {
       const site = workspaceSite.safeParse(visibility.site);
       if (!staff || !site.success || !hasWorkspaceAccess(staff.grants, site.data, "edit")) return notFound();
     } else if (visibility.site !== "jetour" || (await requireAdminSession()).error) {

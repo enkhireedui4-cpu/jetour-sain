@@ -5,9 +5,11 @@ import { z } from "zod";
 import { db } from "./db";
 import { AdminError } from "./admin-error";
 import { grantsFor, hasWorkspaceAccess, ownerGrants, workspaceEmail, type Permission, type WorkspaceSite } from "./workspace-access";
+import { workspaceAdminUsername, workspacePasswordKey } from "./workspace-password";
 
 const identity = z.object({ email: workspaceEmail, subject: z.uuid() });
 const sessionToken = identity.extend({ purpose: z.literal("workspace"), assurance: z.literal("aal2") });
+const passwordToken = z.object({ purpose: z.literal("workspace-owner-password"), key: z.string().length(64) });
 const setupToken = identity.extend({ purpose: z.literal("workspace-mfa"), accessToken: z.string().min(1), factorId: z.uuid() });
 const sessionSeconds = 3600;
 const setupSeconds = 300;
@@ -18,13 +20,25 @@ export function workspaceOrigin() {
   return new URL(configured).origin;
 }
 
+function originForHost(host: string) {
+  const primary = workspaceOrigin();
+  if (host === new URL(primary).host) return primary;
+  const alternate = process.env.WORKSPACE_FALLBACK_URL;
+  if (alternate && URL.canParse(alternate)) {
+    const parsed = new URL(alternate);
+    if (host === parsed.host && parsed.protocol === new URL(primary).protocol) return parsed.origin;
+  }
+  return null;
+}
+
 export function requireWorkspaceOrigin(request: Request) {
   const fetchSite = request.headers.get("sec-fetch-site");
-  const origin = workspaceOrigin();
-  const host = request.headers.get("host")?.toLowerCase() ?? new URL(request.url).host;
-  if (host !== new URL(origin).host || request.headers.get("origin") !== origin || (fetchSite && fetchSite !== "same-origin")) {
+  const host = (request.headers.get("host") ?? new URL(request.url).host).toLowerCase();
+  const origin = originForHost(host);
+  if (!origin || request.headers.get("origin") !== origin || (fetchSite && fetchSite !== "same-origin")) {
     throw new AdminError(403, "Үйлдлийг нэгдсэн самбараас дахин хийнэ үү.");
   }
+  return origin;
 }
 
 export async function onWorkspaceHost() {
@@ -45,11 +59,19 @@ function cookieName(key: string) {
   return (workspaceOrigin().startsWith("https://") ? "__Host-" : "") + key;
 }
 
-export async function writeWorkspaceSession(value: z.infer<typeof identity>) {
+async function startWorkspaceSession(claims: z.infer<typeof sessionToken> | z.infer<typeof passwordToken>) {
   const jar = await cookies();
-  const token = await encode({ token: { ...value, purpose: "workspace", assurance: "aal2" }, secret: sessionSecret(), maxAge: sessionSeconds });
+  const token = await encode({ token: claims, secret: sessionSecret(), maxAge: sessionSeconds });
   jar.set(cookieName("sain-workspace"), token, cookieOptions(sessionSeconds));
   jar.set(cookieName("sain-mfa"), "", cookieOptions(0));
+}
+
+export function writeWorkspaceSession(value: z.infer<typeof identity>) {
+  return startWorkspaceSession({ ...value, purpose: "workspace", assurance: "aal2" });
+}
+
+export function writeWorkspacePasswordSession(key: string) {
+  return startWorkspaceSession({ purpose: "workspace-owner-password", key });
 }
 
 export async function writeWorkspaceChallenge(value: Omit<z.infer<typeof setupToken>, "purpose">) {
@@ -100,8 +122,20 @@ export async function bindWorkspaceIdentity(email: string, subject: string) {
 }
 
 export const getWorkspaceSession = cache(async () => {
-  const session = sessionToken.safeParse(await readToken("sain-workspace"));
+  const host = (await headers()).get("host")?.toLowerCase();
+  if (!host || !originForHost(host)) return null;
+  const token = await readToken("sain-workspace");
+  const password = passwordToken.safeParse(token);
+  if (password.success && password.data.key === workspacePasswordKey()) {
+    return { email: workspaceAdminUsername, grants: ownerGrants, isOwner: true, subject: null };
+  }
+  const session = sessionToken.safeParse(token);
   return session.success ? workspaceMember(session.data.email, session.data.subject) : null;
+});
+
+export const workspaceAdminContext = cache(async () => {
+  const [staff, dedicatedHost] = await Promise.all([getWorkspaceSession(), onWorkspaceHost()]);
+  return { staff, workspace: dedicatedHost || Boolean(staff) };
 });
 
 export async function requireWorkspaceSession(site?: WorkspaceSite, permission?: Permission) {

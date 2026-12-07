@@ -4,14 +4,16 @@ import { adminFailure, readAdminJson } from "@/lib/admin-http";
 import { clientIp } from "@/lib/request-security";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { workspaceEmail } from "@/lib/workspace-access";
+import { authorizeWorkspacePassword, workspaceAdminUsername } from "@/lib/workspace-password";
 import { confirmWorkspaceFactor, registerWorkspaceAccount, requireWorkspaceEmailConfirmation, signInWorkspaceAccount, workspaceFactor } from "@/lib/workspace-auth-provider";
 import {
   bindWorkspaceIdentity, clearWorkspaceCookies, readWorkspaceChallenge, requireWorkspaceOrigin,
-  workspaceMember, workspaceOrigin, writeWorkspaceChallenge, writeWorkspaceSession,
+  workspaceMember, writeWorkspaceChallenge, writeWorkspacePasswordSession, writeWorkspaceSession,
 } from "@/lib/workspace-session";
 
 const password = z.string().min(12).max(128);
 const action = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("password"), username: z.string().trim().max(64), password: z.string().min(1).max(72) }),
   z.object({ action: z.literal("register"), email: workspaceEmail, password }),
   z.object({ action: z.literal("start"), email: workspaceEmail, password: z.string().min(1).max(128) }),
   z.object({ action: z.literal("verify"), code: z.string().regex(/^\d{6}$/) }),
@@ -21,7 +23,7 @@ const headers = { "Cache-Control": "private, no-store" };
 
 export async function POST(request: Request) {
   try {
-    requireWorkspaceOrigin(request);
+    const origin = requireWorkspaceOrigin(request);
     const result = action.safeParse(await readAdminJson(request));
     if (!result.success) throw new AdminError(400, "Нэвтрэх мэдээллээ шалгана уу.");
     const data = result.data;
@@ -31,6 +33,14 @@ export async function POST(request: Request) {
     }
     const client = await consumeRateLimit("workspace-auth-ip", clientIp(request.headers), 30, 900000);
     if (!client.allowed) throw new AdminError(429, "Хэт олон удаа оролдлоо. Түр хүлээнэ үү.");
+    if (data.action === "password") {
+      const limit = await consumeRateLimit("workspace-owner-password", workspaceAdminUsername, 15, 900000);
+      if (!limit.allowed) throw new AdminError(429, "Хэт олон удаа оролдлоо. Түр хүлээнэ үү.");
+      const key = await authorizeWorkspacePassword(data.username, data.password);
+      if (!key) throw new AdminError(401, "Нэвтрэх нэр эсвэл нууц үгээ шалгана уу.");
+      await writeWorkspacePasswordSession(key);
+      return Response.json({ ok: true }, { headers });
+    }
     if (data.action === "verify") {
       const pending = await readWorkspaceChallenge();
       const limit = await consumeRateLimit("workspace-auth-factor", pending.email, 10, 900000);
@@ -47,7 +57,7 @@ export async function POST(request: Request) {
     const member = await workspaceMember(data.email);
     if (data.action === "register") {
       if (member && !member.subject) {
-        await registerWorkspaceAccount(data.email, data.password, workspaceOrigin() + "/workspace/login");
+        await registerWorkspaceAccount(data.email, data.password, origin + "/workspace/login");
       }
       return Response.json({ ok: true }, { headers });
     }

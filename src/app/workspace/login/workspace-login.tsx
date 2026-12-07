@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 export default function WorkspaceLoginForm() {
   const router = useRouter();
-  const [stage, setStage] = useState<"start" | "register" | "verify">("start");
+  const [stage, setStage] = useState<"password" | "start" | "register" | "verify">("password");
   const [enrollment, setEnrollment] = useState<{ qrCode: string; secret: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -52,16 +52,22 @@ export default function WorkspaceLoginForm() {
         </div>}
         <label>Authenticator код<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required /></label>
       </> : <>
-        <label>Ажлын имэйл<input name="email" type="email" autoComplete="username" maxLength={254} required /></label>
+        {stage === "password"
+          ? <label>Нэвтрэх нэр<input name="username" type="text" autoComplete="username" maxLength={64} defaultValue="admin" required /></label>
+          : <label>Ажлын имэйл<input name="email" type="email" autoComplete="username" maxLength={254} required /></label>}
         <label>Нууц үг<input name="password" type="password" autoComplete={stage === "register" ? "new-password" : "current-password"}
-          minLength={stage === "register" ? 12 : 1} maxLength={128} required /></label>
+          minLength={stage === "register" ? 12 : 1} maxLength={stage === "password" ? 72 : 128} required /></label>
       </>}
       {notice && <p role="status" className="staff-alert">{notice}</p>}
       {error && <p role="alert" className="staff-alert staff-error">{error}</p>}
-      <button type="submit" className="staff-button staff-primary" disabled={busy}>{busy ? "Түр хүлээнэ үү…" : stage === "verify" ? "Баталгаажуулах" : stage === "register" ? "Бүртгүүлэх" : "Үргэлжлүүлэх"}</button>
+      <button type="submit" className="staff-button staff-primary" disabled={busy}>{busy ? "Түр хүлээнэ үү…" : stage === "verify" ? "Баталгаажуулах" : stage === "register" ? "Бүртгүүлэх" : stage === "password" ? "Нэвтрэх" : "Үргэлжлүүлэх"}</button>
     </form>
-    <button type="button" className="staff-text-button" disabled={busy} onClick={() => {
-      setError(""); setNotice(""); setEnrollment(null); setStage(stage === "start" ? "register" : "start");
-    }}>{stage === "start" ? "Анх удаа нэвтрэх" : "Нэвтрэх хэсэгт буцах"}</button>
+    <div className="staff-row">
+      <button type="button" className="staff-text-button" disabled={busy} onClick={() => {
+        setError(""); setNotice(""); setEnrollment(null); setStage(stage === "password" ? "start" : "password");
+      }}>{stage === "password" ? "Ажлын имэйлээр нэвтрэх" : "Админ нэрээр нэвтрэх"}</button>
+      {stage === "start" && <button type="button" className="staff-text-button" disabled={busy}
+        onClick={() => { setError(""); setNotice(""); setStage("register"); }}>Ажлын бүртгэл үүсгэх</button>}
+    </div>
   </div>;
 }
