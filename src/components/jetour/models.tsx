@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { CmsCarModel } from "@/lib/cms";
 import {
   modelSideImage,
@@ -409,54 +409,12 @@ export function Models({ models: allModels }: { models: M[] }) {
       aria-label="JETOUR загварууд"
     >
       <div className="mdlsel__inner">
-        {/* Толгой — зөвхөн загварын нэр ба ангилал. Хэсгийн гарчиг, үнэ, CTA
-            байхгүй: загвар өөрөө хэсгийг танилцуулна. */}
-        <div className="mdlsel__head">
-          <div className="mdlsel__lead">
-            {/* key → загвар солигдоход чиглэлийн дагуу зөөлөн орж ирнэ */}
-            <div className="mdlsel__id" key={`id-${m.id}`} data-dir={nav.dir}>
-              <h2 className="mdlsel__name">{shortName(m)}</h2>
-              <p className="mdlsel__sub">{m.tagline}</p>
-            </div>
-
-            {/* Хоёрдогч CTA — машин өөрөө үндсэн холбоос хэвээр. Товч БИШ:
-                текст + сум + доогуур нимгэн заагч. Шатлалын хамгийн сүүлд
-                орж ирнэ (§7 давхаргат шилжилт). */}
-            <Link
-              key={`cta-${m.id}`}
-              data-dir={nav.dir}
-              href={`/models/${m.id}`}
-              className="mdlsel__more"
-            >
-              <span className="mdlsel__more-text">Дэлгэрэнгүй үзэх</span>
-              <ArrowRight className="mdlsel__more-arrow" strokeWidth={1.75} aria-hidden />
-            </Link>
-          </div>
-
-          {metrics.length > 0 && (
-            /* ЧУХАЛ: энд `key` тавихгүй. Түлхүүр солигдвол `MetricNumber`
-               дахин холбогдож, өмнөх утгаа мартах тул тоолол алга болно.
-               Шилжилтийг блок нь бус, тоо бүр өөрөө хийнэ. */
-            <dl className="mdlsel__metrics">
-              {/* DOM дараалал: нэр → утга (dl семантик).
-                  Харагдац нь column-reverse-ээр эргэж, том тоо дээрээ гарна. */}
-              {metrics.map((s, i) => (
-                <div key={s.label} className="mdlsel__metric">
-                  <dt className="mdlsel__metric-label">{s.label}</dt>
-                  <dd className="mdlsel__metric-value">
-                    {/* Нэрийн ДАРАА (160мс), дараа нь багана бүр 70мс
-                        зөрүүтэй — гурван тоо нэгэн зэрэг биш, зүүнээс
-                        баруун тийш дараалан тогтоно (§7). */}
-                    <MetricNumber value={s.value} delay={160 + i * 70} />
-                    {/* Нэгжид ТУСДАА класс: `.mdlsel__metric-value span`
-                        гэсэн сонгогч нь тооны span-ыг ч барьж, түүнийг
-                        нэгжийн хэмжээ рүү (0.44em) буулгаж байсан. */}
-                    {s.unit && <span className="mdlsel__metric-unit">{s.unit}</span>}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
+        {/* Нэр нь харагдах тэмдэг (`.mdlsel__marks`) болж машины ард гарна —
+            jetourglobal шиг тусдаа текст гарчиггүй. Дэлгэц уншигч, хайлтад
+            зориулж нэр/ангилал нуугдмал хэвээр. */}
+        <div className="sr-only" aria-live="polite">
+          <h2>{shortName(m)}</h2>
+          <p>{m.tagline}</p>
         </div>
 
         {/* --- Тайз: машинууд давхарлан байрлана. Голынх нь `transform: none`,
@@ -632,6 +590,40 @@ export function Models({ models: allModels }: { models: M[] }) {
               </div>
             );
           })}
+        </div>
+
+        {/* --- Машины доор: үзүүлэлт (зүүнд) | «Дэлгэрэнгүй үзэх» (голд) ---
+            jetourglobal-ын «Explore» товчны байрлал. Товч нь загвар бүрт дахин
+            хөдлөхгүй — зөвхөн холбоос нь солигдоно. */}
+        <div className="mdlsel__info">
+          {metrics.length > 0 && (
+            /* ЧУХАЛ: энд `key` тавихгүй. Түлхүүр солигдвол `MetricNumber`
+               дахин холбогдож, өмнөх утгаа мартах тул тоолол алга болно.
+               Шилжилтийг блок нь бус, тоо бүр өөрөө хийнэ. */
+            <dl className="mdlsel__metrics">
+              {/* DOM дараалал: нэр → утга (dl семантик).
+                  Харагдац нь column-reverse-ээр эргэж, том тоо дээрээ гарна. */}
+              {metrics.map((s, i) => (
+                <div key={s.label} className="mdlsel__metric">
+                  <dt className="mdlsel__metric-label">{s.label}</dt>
+                  <dd className="mdlsel__metric-value">
+                    {/* Нэрийн ДАРАА (160мс), дараа нь багана бүр 70мс
+                        зөрүүтэй — гурван тоо нэгэн зэрэг биш, зүүнээс
+                        баруун тийш дараалан тогтоно (§7). */}
+                    <MetricNumber value={s.value} delay={160 + i * 70} />
+                    {/* Нэгжид ТУСДАА класс: `.mdlsel__metric-value span`
+                        гэсэн сонгогч нь тооны span-ыг ч барьж, түүнийг
+                        нэгжийн хэмжээ рүү (0.44em) буулгаж байсан. */}
+                    {s.unit && <span className="mdlsel__metric-unit">{s.unit}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          <Link href={`/models/${m.id}`} className="mdlsel__more">
+            Дэлгэрэнгүй үзэх
+          </Link>
         </div>
 
         {/* --- Доод сонгогч: сум | бяцхан зургууд | сум --- */}
