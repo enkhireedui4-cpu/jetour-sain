@@ -31,6 +31,7 @@ import { InteriorStory } from "@/components/jetour/interior-story";
 import { PremiumFeatures } from "@/components/jetour/premium-features";
 import { Spin360 } from "@/components/jetour/spin-360";
 import { modelInteriorPano } from "@/lib/model-interior";
+import { modelSpinFallback } from "@/lib/model-spin";
 import { SelectedPaintImage } from "@/components/jetour/selected-paint-image";
 import { ModelSections } from "@/components/jetour/model-sections";
 import { FilmStage, VideoSources } from "@/components/jetour/film-stage";
@@ -81,7 +82,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
   /* Технологийн онцлох — байвал "Онцлох боломжууд" слайдерыг ОРЛУУЛНА */
   const techHighlightRows = d.technologyHighlights ?? [];
   /* 360° эргэлт — кадр байвал л гарна */
-  const spin = d.spin360?.colors?.length ? d.spin360 : null;
+  const spin = d.spin360?.colors?.length ? d.spin360 : modelSpinFallback(model.id);
   /* Нэмэлт хэсгүүд — шаблонд `slot`-оороо орно. Байхгүй загварт юу ч нэмэгдэхгүй. */
   const extraSections = d.sections ?? [];
   const afterExteriorAll = extraSections.filter((s) => s.slot === "after-exterior");

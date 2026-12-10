@@ -3,7 +3,7 @@ import { wrapIndex } from "./spin";
 export type SpinProgress = { loaded: number; total: number; failed: number; percent: number };
 
 export function spinFrameUrl(src: string, mobile: boolean): string {
-  return mobile ? src.replace(/^(\/models\/(?:t2|t1-phev)\/spin)\/(?!mobile-v1\/)/, "$1/mobile-v1/") : src;
+  return mobile ? src.replace(/^(\/models\/(?:t2|t1-phev|g700)\/spin)\/(?!mobile-v1\/)/, "$1/mobile-v1/") : src;
 }
 
 /** LRU order is the Map insertion order. Visible/requested paints are protected. */
