@@ -24,7 +24,10 @@ try {
     const header = page.locator("header").first();
     assert.equal(await header.getByRole("link", { name: "SAIN Motors — Компанийн сайт", exact: true }).getAttribute("href"), "https://sainmotors.mn/mn/");
     assert.equal(await header.getByRole("link", { name: "JETOUR — Нүүр хуудас", exact: true }).getAttribute("href"), "/");
+    const companyLogo = header.getByRole("link", { name: "SAIN Motors — Компанийн сайт", exact: true });
+    assert.equal(await companyLogo.evaluate(logo => logo.parentElement.querySelectorAll("button").length), 0);
     const trigger = header.getByRole("button", { name: "Бусад брэндүүд", exact: true });
+    assert.equal(await trigger.locator("svg").count(), 0);
     const initialHeight = await header.evaluate(el => el.offsetHeight);
     await trigger.focus();
     await page.keyboard.press("Enter");

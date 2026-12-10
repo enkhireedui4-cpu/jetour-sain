@@ -27,6 +27,7 @@ import { EnhancedLeadForm } from "@/components/jetour/enhanced-lead-form";
 import { Navbar } from "@/components/jetour/navbar";
 import { Footer } from "@/components/jetour/contact";
 import { CinematicSlider, type CinematicSlide } from "@/components/jetour/cinematic-slider";
+import { HeroVideo } from "@/components/jetour/hero-video";
 import { InteriorStory } from "@/components/jetour/interior-story";
 import { PremiumFeatures } from "@/components/jetour/premium-features";
 import { Spin360 } from "@/components/jetour/spin-360";
@@ -35,7 +36,7 @@ import { modelSpinFallback } from "@/lib/model-spin";
 import { SelectedPaintImage } from "@/components/jetour/selected-paint-image";
 import { ModelSections } from "@/components/jetour/model-sections";
 import { FilmStage, VideoSources } from "@/components/jetour/film-stage";
-import { modelExteriorImages, modelHeroImage } from "@/lib/model-media";
+import { modelExteriorImages, modelHeroImage, modelHeroVideo } from "@/lib/model-media";
 
 
 export default function ModelDetailClient({ model, children }: { model: CmsCarModel; children?: ReactNode }) {
@@ -68,6 +69,8 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
      харьцааны оронд дэлгэцийг бүтэн эзэлнэ. Тайралт бага, толгой хагас
      харагдахгүй. Бусад загварт (9:16) харьцаа хэвээрээ. */
   const heroMobileFill = d.heroMobileAspect === "fill";
+  // Толгойн бичлэгтэй загварт зургийн слайдерын оронд бичлэг гарна
+  const heroVideo = modelHeroVideo(model.id);
   // CinematicSlider-ийн хэлбэрт хөрвүүлнэ (десктоп + утасны хос зураг).
   // Текст (headline/description/cta) өгөөгүй тул зураг цэвэр, бичиггүй харагдана.
   const heroCinematicSlides: CinematicSlide[] = useMemo(
@@ -231,7 +234,17 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
       <div className="h-16" />
 
       {/* === Vehicle Hero === */}
-      {heroSlides.length > 0 ? (
+      {heroVideo ? (
+        /* Бичлэгтэй толгой — цагаан навигацийн доор, десктопод дэлгэцийн үлдсэн
+           өндрийг дүүргэнэ. Утсан дээр 16:9 хэвээр (босоо кадрт тайрвал ихэнх
+           кадраас зөвхөн бүдэг дунд хэсэг үлддэг). */
+        <section className="relative">
+          <div className="relative aspect-video overflow-hidden bg-[#17181B] lg:aspect-auto lg:h-[calc(100svh-4rem)] lg:min-h-[520px]">
+            <HeroVideo video={heroVideo} active label={model.name} />
+          </div>
+          <h1 className="sr-only">{model.name}</h1>
+        </section>
+      ) : heroSlides.length > 0 ? (
         /* Slider — зургийг бүтнээрээ, цэвэр харуулна (текст/товч/gradient-гүй).
            Утасны 9:16 хувилбар байвал 9/16 харьцаагаар дэлгэц дүүрэн, тайралтгүй.
            Байхгүй бол хуучин 3/2 харьцаа (өргөн зургаас ~23% л тайрагдана).

@@ -67,8 +67,7 @@ export function BrandSwitcher({ open, onOpenChange, triggerRef, overHero }: {
       aria-controls="desktop-brands"
       onClick={() => onOpenChange(!open)}
     >
-      <ChevronDown size={15} aria-hidden="true" className={open ? styles.rotated : ""} />
-      <span role="tooltip" className={styles.tooltip} aria-hidden="true">Бусад брэндүүд</span>
+      Бусад брэндүүд
     </button>
     <nav
       id="desktop-brands"

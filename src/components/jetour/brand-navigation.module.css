@@ -1,18 +1,16 @@
-.logoGroup { position: relative; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.logoGroup { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .logoLink { display: inline-flex; align-items: center; min-height: 44px; }
 .divider { width: 1px; height: 28px; background: #c9ccd1; }
 .divider[data-hero="true"] { background: rgb(255 255 255 / 45%); }
-.desktop { display: none; margin-left: -8px; }
-.trigger { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #54585f; cursor: pointer; transition: background 160ms, color 160ms; }
-.trigger:hover, .trigger[aria-expanded="true"] { background: #f5f5f6; color: #17181b; }
-.trigger[data-hero="true"] { color: #fff; }
-.trigger[data-hero="true"]:hover { background: rgb(255 255 255 / 14%); }
+.desktop { display: none; position: relative; }
+.trigger { display: inline-flex; align-items: center; min-height: 44px; color: #54585f; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: color 160ms; }
+.trigger:hover, .trigger[aria-expanded="true"] { color: #17181b; }
+.trigger[data-hero="true"] { color: rgb(255 255 255 / 90%); }
+.trigger[data-hero="true"]:hover { color: #fff; }
 .trigger[data-hero="true"]:focus-visible { outline-color: #fff; }
-.trigger svg, .mobileToggle svg { transition: transform 160ms ease; }
+.mobileToggle svg { transition: transform 160ms ease; }
 .rotated { transform: rotate(180deg); }
-.tooltip { position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%); pointer-events: none; visibility: hidden; opacity: 0; white-space: nowrap; padding: 6px 10px; border-radius: 4px; background: #17181b; color: #fff; font-size: 12px; font-weight: 500; transition: opacity 160ms; }
-.trigger[aria-expanded="false"]:is(:hover, :focus-visible) .tooltip { visibility: visible; opacity: 1; }
-.panel { position: absolute; top: calc(100% + 10px); left: 0; width: min(400px, calc(100vw - 40px)); max-height: calc(100dvh - 88px); overflow-y: auto; overscroll-behavior: contain; padding: 20px 16px 0; border: 1px solid #e7e7ea; border-radius: 12px; background: #fff; color: #17181b; box-shadow: 0 16px 40px -16px rgb(23 24 27 / 26%); opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-4px); transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms; }
+.panel { position: absolute; top: calc(100% + 10px); right: 0; width: min(400px, calc(100vw - 40px)); max-height: calc(100dvh - 88px); overflow-y: auto; overscroll-behavior: contain; padding: 20px 16px 0; border: 1px solid #e7e7ea; border-radius: 12px; background: #fff; color: #17181b; box-shadow: 0 16px 40px -16px rgb(23 24 27 / 26%); opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-4px); transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms; }
 .panel[data-open="true"] { visibility: visible; opacity: 1; pointer-events: auto; transform: translateY(0); transition-delay: 0s; }
 .company { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px 17px; border-bottom: 1px solid #e7e7ea; }
 .company > span { font-size: 15px; font-weight: 650; }
@@ -43,5 +41,5 @@ a.brand:hover { background: #f5f5f6; }
 :global(body:has(#mobile-navigation) .fcta), :global(body:has(#mobile-navigation) .btt) { visibility: hidden; }
 @media (min-width: 1280px) { .desktop { display: block; } }
 @media (prefers-reduced-motion: reduce) {
-  .panel, .trigger, .trigger svg, .mobileToggle svg, .tooltip, .brand { transition: none; }
+  .panel, .trigger, .mobileToggle svg, .brand { transition: none; }
 }

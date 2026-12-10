@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, ArrowRight, ChevronDown } from "lucide-react";
 import { HeroImage } from "./hero-image";
+import { HeroVideo, type HeroSlideVideo } from "./hero-video";
 import { useDragSwipe } from "@/hooks/use-drag";
 import { cyclicOffset, slideJumped } from "@/lib/slider";
 import { openQuickLead } from "@/components/jetour/quick-lead";
@@ -14,7 +15,17 @@ import { openQuickLead } from "@/components/jetour/quick-lead";
  * тул утсан дээр 16:9 зураг өргөнөөсөө 3/4 тайрагддаг. Босоо хувилбартай
  * загварт түүнийг үзүүлнэ; байхгүй бол wide зураг л хэрэглэгдэнэ.
  */
-type Slide = { id: string; name: string; image: string; imageMobile?: string; tagline?: string };
+type Slide = {
+  id: string;
+  name: string;
+  image: string;
+  imageMobile?: string;
+  tagline?: string;
+  /** Бичлэгтэй слайд зургийн оронд бичлэг үзүүлнэ */
+  video?: HeroSlideVideo;
+  /** Слайдын үргэлжлэх хугацаа (мс). Бичлэгтэй слайдад бичлэгийн урт. */
+  ms?: number;
+};
 
 // Кино маягийн бүтэн дэлгэцийн зургууд. Зураг нь тухайн загварын хуудасны
 // толгойн зурагтай нэг — нүүр ба дэлгэрэнгүй хуудас хоорондоо тасрахгүй.
@@ -24,6 +35,13 @@ const SLIDES: Slide[] = [
     name: "JETOUR G700",
     image: "/models/g700/wide/cover.webp",
     imageMobile: "/models/g700/tall/cover.webp",
+    video: {
+      src: "/models/g700/video/hero.mp4",
+      srcMobile: "/models/g700/video/hero-mobile.mp4",
+      poster: "/models/g700/video/hero-poster.webp",
+      posterMobile: "/models/g700/video/hero-poster-mobile.webp",
+    },
+    ms: 19833,
     tagline: "Аялалд зориулсан хосолсон хөдөлгүүртэй SUV.",
   },
   {
@@ -76,8 +94,8 @@ export function Hero() {
     ) {
       return;
     }
-    const t = setInterval(next, SLIDE_MS);
-    return () => clearInterval(t);
+    const t = setTimeout(next, SLIDES[active].ms ?? SLIDE_MS);
+    return () => clearTimeout(t);
   }, [next, paused, active]);
 
   // Гарын сумаар удирдах
@@ -153,7 +171,11 @@ export function Hero() {
                   ...(frozen ? { transition: "none" } : null),
                 }}
               >
-                <HeroImage slide={s} active={off === 0} priority={i === 0} />
+                {s.video ? (
+                  <HeroVideo video={s.video} active={off === 0} label={s.name} />
+                ) : (
+                  <HeroImage slide={s} active={off === 0} priority={i === 0} />
+                )}
               </div>
             </div>
           );
@@ -251,7 +273,7 @@ export function Hero() {
                   key={`bar-${active}`}
                   initial={{ width: "0%" }}
                   animate={{ width: "100%" }}
-                  transition={{ duration: SLIDE_MS / 1000, ease: "linear" }}
+                  transition={{ duration: (s.ms ?? SLIDE_MS) / 1000, ease: "linear" }}
                   className="absolute inset-y-0 left-0 bg-[#E20A17]"
                 />
               ) : i === active ? (

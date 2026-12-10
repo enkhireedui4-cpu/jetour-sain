@@ -117,6 +117,24 @@ export const bundledModelVideos: readonly BundledVideo[] = [
   },
 ];
 
+/**
+ * id → загварын хуудасны толгойн бичлэг. Байвал `heroSlides`-ийн зургийн
+ * слайдерын оронд гарна. Утас (720p) ба десктоп (1080p) тусдаа файлтай,
+ * `.mp4` бүрийн хажууд `.webm` байна.
+ */
+const MODEL_HERO_VIDEO: Record<string, { src: string; srcMobile: string; poster: string; posterMobile: string }> = {
+  g700: {
+    src: "/models/g700/video/page.mp4",
+    srcMobile: "/models/g700/video/page-mobile.mp4",
+    poster: "/models/g700/video/page-poster.webp",
+    posterMobile: "/models/g700/video/page-poster-mobile.webp",
+  },
+};
+
+export function modelHeroVideo(id: string) {
+  return MODEL_HERO_VIDEO[id] ?? null;
+}
+
 /** Цэс/showcase-д тавих зураг. Тусгай асет байхгүй бол hero рүү унана. */
 export function modelCutout(m: MediaModel): string {
   return MODEL_CUTOUT[m.id] ?? m.heroImage;

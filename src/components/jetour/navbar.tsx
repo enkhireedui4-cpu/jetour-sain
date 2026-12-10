@@ -182,8 +182,6 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
           <a href={COMPANY_HOME} className={brandStyles.logoLink} aria-label="SAIN Motors — Компанийн сайт">
             <img src={overHero ? "/logos/sain-motors-logo.png" : "/logos/sain-motors-black.png"} alt="SAIN Motors" width={760} height={199} className="h-[26px] w-auto" />
           </a>
-          {/* The hidden desktop disclosure must not handle mobile pointerdowns. */}
-          <BrandSwitcher open={!open && openMenu === BRANDS_MENU} onOpenChange={value => setOpenMenu(value ? BRANDS_MENU : null)} triggerRef={brandTriggerRef} overHero={overHero} />
         </div>
 
         {/* Desktop nav */}
@@ -314,6 +312,7 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
               </div>
             )
           )}
+          <BrandSwitcher open={!open && openMenu === BRANDS_MENU} onOpenChange={value => setOpenMenu(value ? BRANDS_MENU : null)} triggerRef={brandTriggerRef} overHero={overHero} />
         </nav>
 
         {/* Desktop CTA — хурдан хүсэлтийн цонх нээнэ. Бүтэн маягт
