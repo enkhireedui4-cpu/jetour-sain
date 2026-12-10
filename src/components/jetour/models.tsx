@@ -341,15 +341,21 @@ export function Models({ models: allModels }: { models: M[] }) {
     const max = rail.scrollWidth - rail.clientWidth;
     if (max <= 0) return; // гүйх зайгүй (ширээний өргөн) — хөндөхгүй
 
-    const left = Math.max(
+    /* jetourglobal-ын thumbs swiper шиг ЗӨВХӨН бүтэн зүйлээр: эгнээнд
+       `perView` (5 / утсанд 3) зүйл багтана; идэвхтэйг аль болох голд нь,
+       гэхдээ хэзээ ч хагас машин харагдахгүй (алхам бүр бүтэн өргөнөөр). */
+    const w = el.offsetWidth;
+    const perView = Math.max(1, Math.round(rail.clientWidth / w));
+    const first = Math.max(
       0,
-      Math.min(el.offsetLeft - (rail.clientWidth - el.offsetWidth) / 2, max)
+      Math.min(safeActive - Math.floor(perView / 2), models.length - perView)
     );
+    const left = Math.min(first * w, max);
     if (Math.abs(left - rail.scrollLeft) < 2) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     rail.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
-  }, [safeActive]);
+  }, [safeActive, models.length]);
 
   /* --- Чирэх явцын хөдөлгөөн ------------------------------------------
      Машин хуруу дагаж 1:1 хөдөлж, дугуй нь явсан замынхаа хэрээр өнхөрнө.

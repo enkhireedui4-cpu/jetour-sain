@@ -2049,11 +2049,15 @@ input[type="range"].range-jetour::-moz-range-thumb {
   cursor: default;
 }
 
+/* Нэг дэлгэцэнд ЯГ 5 бүтэн загвар (jetourglobal: slides-per-view 5, утсанд
+   3). Гараар гүйлгэхэд ч `mandatory` snap нь бүтэн зүйл дээр зогсооно —
+   ирмэг дээр хагас машин хэзээ ч үлдэхгүй. */
 .mdlsel__thumbs {
+  --per-view: 5;
   display: flex;
   align-items: flex-start;
   overflow-x: auto;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x mandatory;
 }
 
 /* Багтвал голлоно, багтахгүй бол эхнээсээ гүйнэ (`justify-content: center`
@@ -2067,8 +2071,8 @@ input[type="range"].range-jetour::-moz-range-thumb {
 }
 
 .mdlsel__thumb {
-  flex: 0 0 auto;
-  width: clamp(118px, 13.2vw, 260px);
+  flex: 0 0 calc(100% / var(--per-view));
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2077,13 +2081,13 @@ input[type="range"].range-jetour::-moz-range-thumb {
   border: 0;
   background: transparent;
   cursor: pointer;
-  scroll-snap-align: center;
+  scroll-snap-align: start;
 }
 
 .mdlsel__thumb-img {
   position: relative;
   display: block;
-  width: clamp(92px, 8.4vw, 170px);
+  width: min(clamp(92px, 8.4vw, 170px), 84%);
   aspect-ratio: 2.55;
   opacity: 0.5;
   transition: opacity 500ms ease;
@@ -2245,8 +2249,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
 
   .mdlsel__thumbs {
     grid-area: thumbs;
-    /* Идэвхтэйг голлуулах үед хоёр захын элемент ч гол хүртэл гүйж чадна */
-    scroll-padding-inline: 50%;
+    --per-view: 3;
   }
 
   .mdlsel__arrow:first-child {
@@ -2265,7 +2268,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 
   .mdlsel__thumb {
-    width: calc((100vw - 2 * var(--mdl-pad)) / 3);
     gap: 10px;
   }
 
