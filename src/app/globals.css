@@ -3608,6 +3608,182 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
+/* ============================================================
+   360° — «Гадна тал / Салон» горим (салоны панорамтай загварт)
+   ============================================================
+   CHERY сайтын 360° хэсгийн бүтэц: гарчиг нүдэнд харагдахгүй, баруун
+   дээд буланд таб + «Үзүүлэлт». Салон горимд панорам хэсгийг бүтнээр
+   эзэлж, бичвэр цагаан болно. Гадна талын тайз зайгаа хадгална
+   (visibility) — горим солиход хэсгийн өндөр үсрэхгүй. */
+.spin--modes {
+  --spin-fg: var(--spin-ink);
+  --spin-dim: var(--spin-muted);
+  --spin-rule: rgba(23, 24, 27, 0.16);
+}
+.spin--modes[data-mode="interior"] {
+  --spin-fg: #fff;
+  --spin-dim: rgba(255, 255, 255, 0.74);
+  --spin-rule: rgba(255, 255, 255, 0.34);
+}
+
+.spin__ext {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.spin--modes[data-mode="interior"] .spin__ext { visibility: hidden; }
+
+.spin__top {
+  position: absolute;
+  z-index: 4;
+  top: clamp(28px, 5svh, 64px);
+  left: 50%;
+  width: min(1280px, 94vw, 100vw - 40px);
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.spin__controls {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 22px;
+  width: clamp(200px, 14vw, 240px);
+  pointer-events: auto;
+}
+.spin__modes {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--spin-rule);
+}
+.spin__mode {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0 8px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: clamp(18px, 1.4vw, 26px);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  color: var(--spin-dim);
+  transition: color 240ms ease;
+}
+.spin__mode::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--spin-fg);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.spin__mode:hover { color: var(--spin-fg); }
+.spin__mode[aria-selected="true"] { color: var(--spin-fg); font-weight: 600; }
+.spin__mode[aria-selected="true"]::after { transform: scaleX(1); }
+.spin__spec {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 12px 20px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--spin-fg);
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.spin__spec[hidden] { display: none; }
+.spin__spec:hover { background: var(--spin-fg); color: #fff; }
+.spin__mode:focus-visible,
+.spin__spec:focus-visible {
+  outline: 2px solid var(--spin-fg);
+  outline-offset: 2px;
+}
+
+/* --- Салон: панорам хэсгийг бүтнээр эзэлнэ --- */
+.spin__cabin {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  background: #0E0E10;
+}
+/* Зургийн дээд, доод захыг бараатгана — цагаан таб, сэжүүр цонхны
+   гэгээн (тэнгэр) дээр ч уншигдана. */
+.spin__cabin::before,
+.spin__cabin::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.spin__cabin::before {
+  top: 0;
+  height: 200px;
+  background: linear-gradient(180deg, rgba(14, 14, 16, 0.62), rgba(14, 14, 16, 0));
+}
+.spin__cabin::after {
+  bottom: 0;
+  height: 160px;
+  background: linear-gradient(0deg, rgba(14, 14, 16, 0.55), rgba(14, 14, 16, 0));
+}
+.spin__cabin-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 360ms ease;
+}
+.spin__cabin-canvas.is-ready { opacity: 1; }
+.spin__cabin-canvas[data-dragging] { cursor: grabbing; }
+.spin__hint--cabin {
+  z-index: 2;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin__mode,
+  .spin__mode::after,
+  .spin__cabin-canvas { transition: none; }
+}
+
+@media (max-width: 767.98px) {
+  /* Утас: таб ба «Үзүүлэлт» нэг мөрөнд, тайз түүний доороос эхэлнэ. */
+  .spin--modes { padding-top: 84px; }
+  .spin__top { top: 20px; width: 100%; padding-inline: 20px; }
+  .spin__controls {
+    width: 100%;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .spin__modes { gap: 20px; }
+  .spin__mode { flex: none; font-size: 15px; padding-bottom: 7px; }
+  .spin__spec { min-height: 40px; padding: 8px 12px; font-size: 14px; }
+}
+
 /* utas-v111 */
 /* ============================================================
    Загварын хуудасны УТАСНЫ харагдац

@@ -30,6 +30,7 @@ import { CinematicSlider, type CinematicSlide } from "@/components/jetour/cinema
 import { InteriorStory } from "@/components/jetour/interior-story";
 import { PremiumFeatures } from "@/components/jetour/premium-features";
 import { Spin360 } from "@/components/jetour/spin-360";
+import { modelInteriorPano } from "@/lib/model-interior";
 import { SelectedPaintImage } from "@/components/jetour/selected-paint-image";
 import { ModelSections } from "@/components/jetour/model-sections";
 import { FilmStage, VideoSources } from "@/components/jetour/film-stage";
@@ -582,6 +583,8 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
             heading={spin.title ?? "Гадна төрх"}
             headingEn={spin.titleEn}
             startFrame={spin.startFrame ?? 0}
+            interior={modelInteriorPano(model.id)}
+            specsHref={primarySpecs.length > 0 ? "#specs" : undefined}
           />
         </section>
       )}

@@ -1,18 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { wrapIndex, framesToAdvance, pxPerFrameFor } from "@/lib/spin";
 import { loadSpinFrames, pruneSpinCache, spinFrameUrl, type SpinProgress } from "@/lib/spin-loader";
 import { ViewerLoading } from "./viewer-loading";
+import { CabinPano } from "./cabin-pano";
+import type { InteriorPano } from "@/lib/model-interior";
 
 export type SpinColor = { id: string; name: string; nameEn?: string; hex: string; frames: string[] };
 type Paint = { images: (HTMLImageElement | null)[]; bytes: number; ready: boolean };
 const PAINT_MS = 240;
 
 /** Only the selected paint is fetched; the previous vehicle stays visible until decode completes. */
-export function Spin360({ colors, alt, heading, headingEn, startFrame = 0, className = "" }: {
+export function Spin360({ colors, alt, heading, headingEn, startFrame = 0, className = "", interior, specsHref }: {
   colors: SpinColor[]; alt: string; heading?: string; headingEn?: string; startFrame?: number; className?: string;
+  /** Салоны панорам — байвал «Гадна тал / Салон» таб гарна (CHERY-ийн 360° хэсэгтэй ижил). */
+  interior?: InteriorPano | null;
+  /** «Үзүүлэлт» товчны холбоос — гадна тал горимд таб доор гарна. */
+  specsHref?: string;
 }) {
+  const uid = useId();
+  const [mode, setMode] = useState<"exterior" | "interior">("exterior");
+  /** Салоныг анх нээхэд л панорам татагдана; дараа нь буцаж ирэхэд дахин татахгүй. */
+  const [cabinOpened, setCabinOpened] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
   const cache = useRef(new Map<string, Paint>());
   const [colorIdx, setColorIdx] = useState(0);
@@ -153,8 +163,7 @@ export function Spin360({ colors, alt, heading, headingEn, startFrame = 0, class
   if (!shown || !total) return null;
   const labelOf = (c: SpinColor) => c.nameEn ? `${c.name} (${c.nameEn})` : c.name;
   const frameOf = (ci: number) => spinFrameUrl(colors[ci].frames[wrapIndex(index, colors[ci].frames.length)], mobile === true);
-  return <div className={`spin ${className}`}>
-    {heading && <div className="spin__id"><h2 className="spin__model">{heading}</h2>{headingEn && <p className="spin__model-en">{headingEn}</p>}</div>}
+  const exteriorView = <>
     <div ref={hostRef} className={`spin__stage ${ready ? "is-ready" : ""}`} tabIndex={0}
       role="group" aria-roledescription="360°" aria-label={`${alt}, ${labelOf(requested ?? shown)} — Зүүн, баруун сумны товчлуураар эргүүлнэ`}
       aria-busy={near && status === "loading"}
@@ -170,5 +179,45 @@ export function Spin360({ colors, alt, heading, headingEn, startFrame = 0, class
       {colors.map((c, i) => <button key={c.id} type="button" className="spin__swatch" aria-label={labelOf(c)} aria-pressed={i === colorIdx}
         onClick={() => { if (i !== colorIdx) { drag.current.active = false; setStatus("loading"); setProgress({ loaded: 0, failed: 0, total: c.frames.length, percent: 1 }); setColorIdx(i); } }}><span className="spin__chip" style={{ background: c.hex }} /></button>)}
     </div><p className={`spin__colorname ${!ready ? "is-pending" : ""}`}>{requested?.name ?? shown.name}</p></div>
+  </>;
+
+  if (!interior) return <div className={`spin ${className}`}>
+    {heading && <div className="spin__id"><h2 className="spin__model">{heading}</h2>{headingEn && <p className="spin__model-en">{headingEn}</p>}</div>}
+    {exteriorView}
+  </div>;
+
+  /* Салонтой загвар: CHERY-ийн 360° хэсгийн бүтэц — гарчиг нүдэнд харагдахгүй,
+     баруун дээд буланд «Гадна тал / Салон» таб, доор нь «Үзүүлэлт». */
+  const modes = [["exterior", "Гадна тал"], ["interior", "Салон"]] as const;
+  const select = (next: "exterior" | "interior") => {
+    drag.current.active = false;
+    if (next === "interior") setCabinOpened(true);
+    setMode(next);
+  };
+  return <div className={`spin spin--modes ${className}`} data-mode={mode}>
+    <h2 className="sr-only">{heading ? `${heading} — ${alt}` : alt}</h2>
+    <div className="spin__top">
+      <div className="spin__controls">
+        <div className="spin__modes" role="tablist" aria-label="Харагдац сонгох"
+          onKeyDown={e => {
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+            e.preventDefault();
+            const next = e.key === "Home" ? "exterior" : e.key === "End" ? "interior" : mode === "exterior" ? "interior" : "exterior";
+            select(next);
+            e.currentTarget.querySelector<HTMLButtonElement>(`[data-tab="${next}"]`)?.focus();
+          }}>
+          {modes.map(([m, label]) => <button key={m} type="button" role="tab" className="spin__mode" data-tab={m}
+            id={`${uid}-${m}-tab`} aria-controls={`${uid}-${m}`} aria-selected={mode === m} tabIndex={mode === m ? 0 : -1}
+            onClick={() => select(m)}>{label}</button>)}
+        </div>
+        {specsHref && <a className="spin__spec" href={specsHref} hidden={mode !== "exterior"}>Үзүүлэлт</a>}
+      </div>
+    </div>
+    <div className="spin__ext" id={`${uid}-exterior`} role="tabpanel" aria-labelledby={`${uid}-exterior-tab`} inert={mode !== "exterior"}>
+      {exteriorView}
+    </div>
+    <div className="spin__cabin" id={`${uid}-interior`} role="tabpanel" aria-labelledby={`${uid}-interior-tab`} hidden={mode !== "interior"}>
+      {cabinOpened && <CabinPano pano={interior} alt={`${alt} — салон, 360°`} active={mode === "interior"} />}
+    </div>
   </div>;
 }
