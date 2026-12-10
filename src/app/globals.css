@@ -1653,12 +1653,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
       var(--mdl-rail) 93%,
       var(--mdl-rail) 100%
     );
-  /* ХЭМЖСЭН: 1440×900 дээр секц 862px, боломжит өндөр 836px — 26px хэтэрч,
-     нэг дэлгэцэнд багтахаа больсон («Дэлгэрэнгүй үзэх» толгойд ~45px нэмсэн).
-     Тэр 26px-ийг МАШИНААС биш, ХҮРЭЭНЭЭС буцааж авна: 3.6vw → 2.8vw нь
-     1440px дээр дээд/доод тус бүрээс 11.5px (нийт 23px) чөлөөлнө. Машин
-     84vw хэвээр — секцийн гол баатар бага болох ёсгүй. */
-  padding-block: clamp(1.75rem, 2.8vw, 3rem);
+  padding-block: clamp(1.25rem, 2.15vw, 2.5rem);
   overflow: hidden;
 
   /* Машины хайрцгийн өргөн — гурван хязгаарын хамгийн бага нь: дээд хэмжээ,
@@ -1676,7 +1671,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
   --mark-cap: 0.088;
   --mark-lift: 0.06;
   --mark-k: 0.03;
-  --car-w: min(1280px, 84vw, max(320px, (100svh - 26rem) / (1 / 2.55 + var(--mark-k))));
+  --car-w: min(1280px, 84vw, max(320px, (100svh - 28rem) / (1 / 2.55 + var(--mark-k))));
   /* Бүх хажуу зургийн хамгийн НАРИЙН харьцаа 2.571 (G700 / T1 PHEV). Түүнээс
      нарийн байхад `contain` дээр машин БҮР өргөнөөрөө дүүрч, ижил уртад
      харагдана — загвар солиход хэмжээ нь үсрэхгүй. */
@@ -1688,32 +1683,13 @@ input[type="range"].range-jetour::-moz-range-thumb {
   width: min(1280px, 94vw, 100vw - 40px);
 }
 
-/* --- Машины доорх мөр: үзүүлэлт | «Дэлгэрэнгүй үзэх» ---
-   jetourglobal-д машины доор голлосон «Explore» товч л байдаг. Манайд
-   үзүүлэлт нь түүний ЗҮҮН талд; гурван баганын сүлжээ (1fr | auto | 1fr)
-   товчийг яг голд нь барина. */
-.mdlsel__info {
-  margin-top: clamp(14px, 3.4svh, 36px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: clamp(24px, 3vw, 48px);
-}
-.mdlsel__info .mdlsel__metrics {
-  grid-column: 1;
-  justify-self: start;
-  margin-top: 0;
-}
-
-/* «Explore» товч (jetourglobal `mode="transparentWhite"`): тунгалаг дэвсгэр,
-   нимгэн хүрээ, 5px булан; дээгүүр аваачихад дүүрнэ. Тэнд бараан зураг дээр
-   цагаан — манай цайвар дэвсгэр дээр бараан. Сум, том үсэг байхгүй. */
 .mdlsel__more {
-  grid-column: 2;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  min-width: clamp(176px, 14.4vw, 276px);
+  width: fit-content;
+  min-width: min(100%, clamp(176px, 14.4vw, 276px));
+  margin: clamp(12px, 1.8svh, 20px) auto 0;
   height: clamp(46px, 3.4vw, 60px);
   padding: 0 24px;
   border: 1.5px solid var(--mdl-text);
@@ -1739,23 +1715,16 @@ input[type="range"].range-jetour::-moz-range-thumb {
   outline-offset: 3px;
 }
 
-/* --- Хэмжээст үзүүлэлт — хүрээ/сүүдэргүй, зөвхөн typography --- */
-/* Гурван ТЭНЦҮҮ багана. Урт шошгыг үг таслах замаар богиносгохын оронд
-   баганы өргөнөөр шийдэв — албан ёсны нэршил бүтнээрээ үлдэнэ. */
+/* Тоо, шошго тус бүр нэг шугамд тэгширнэ. */
 .mdlsel__metrics {
-  margin: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  /* Хоёр мөр: 1-т тоо, 2-т шошго. Багана бүр subgrid-ээр эдгээр мөрийг
-     ХУВААЛЦАНА — иймд шошго 1 ч бай 2 мөр ч бай, гурван тоо ҮРГЭЛЖ нэг
-     шугам дээр зогсоно (өмнө нь урт шошго тоогоо дээш түлхдэг байв). */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   grid-template-rows: auto auto;
-  column-gap: clamp(16px, 2.4vw, 34px);
-  row-gap: 0;
-  width: min(100%, 460px);
-  /* Нэрийн cap-өндөртэй харьцуулахад тоонууд хэт дээр суудаг байсан —
-     нэрний оптик шугам руу бага зэрэг доошлуулав */
-  margin-top: clamp(2px, 0.6vw, 9px);
+  column-gap: clamp(16px, 4.2vw, 68px);
+  width: min(100%, 720px);
+  margin: clamp(12px, 2.4svh, 24px) auto 0;
+  text-align: center;
 }
 
 /* DOM нь нэр → утга (dl семантик); харагдац нь эргэж, том тоо дээрээ гарна */
@@ -1777,7 +1746,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
 
 .mdlsel__metric-value {
   margin: 0;
-  font-size: clamp(22px, 2.1vw, 32px);
+  font-size: clamp(26px, 2.5vw, 40px);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -1808,7 +1777,8 @@ input[type="range"].range-jetour::-moz-range-thumb {
   margin: 9px 0 0;
   padding-top: 9px;
   border-top: 1px solid var(--mdl-line);
-  font-size: clamp(11px, 0.72vw, 11.5px);
+  font-size: clamp(11.5px, 0.85vw, 14px);
+  white-space: pre-line;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: 0.09em;
@@ -2011,7 +1981,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
    13.2%, машин 8.4%, бөөрөнхий сум 3.3%, машин ↔ нэр ~2.1%. Хүрээ, доогуур
    зураас байхгүй — идэвхгүй нь бүдэг, идэвхтэй нь бүрэн тод. */
 .mdlsel__rail {
-  margin-top: clamp(18px, 5.2svh, 60px);
+  margin-top: clamp(16px, 2.6svh, 30px);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -2116,30 +2086,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: var(--mdl-text);
 }
 
-/* --- Таблет: үзүүлэлт нэрийн доор бүтэн мөр болно --- */
 @media (max-width: 900px) {
-  .mdlsel__metrics {
-    width: 100%;
-    gap: 16px;
-    margin-top: 0;
-  }
-
-  /* Үзүүлэлт бүтэн мөр, товч нь доор нь голдоо */
-  .mdlsel__info {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    row-gap: 22px;
-  }
-
-  .mdlsel__info .mdlsel__metrics,
-  .mdlsel__more {
-    grid-column: 1;
-  }
-
-  .mdlsel__info .mdlsel__metrics {
-    justify-self: stretch;
-  }
-
   /* `--car-ar`-ыг энд СОЛИХГҮЙ: 2.55-аас өргөн болмогц G700 / T1 PHEV
      (2.571) өндрөөрөө багтаж, бусдаасаа богино харагдана. */
   .mdlsel {
@@ -2172,7 +2119,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
 
     --car-w: 94vw;
     /* Нэг дэлгэцэнд багтаах svh хязгаарыг утсанд ХЭРЭГЛЭХГҮЙ (§4, §20) */
-    padding-block: 28px;
+    padding-block: 22px 24px;
     position: relative;
   }
 
@@ -2195,10 +2142,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
     padding-inline: var(--mdl-pad);
   }
 
-  .mdlsel__info {
-    margin-top: 8px;
-  }
-
   .mdlsel__more {
     min-width: min(100%, 220px);
     height: 48px;
@@ -2206,9 +2149,12 @@ input[type="range"].range-jetour::-moz-range-thumb {
 
   /* --- Үзүүлэлт: гурван тэнцүү багана, уншигдахуйц (§9) --- */
   .mdlsel__metrics {
-    width: 100%;
-    column-gap: 14px;
-    margin-top: 0;
+    column-gap: 12px;
+    margin-top: 8px;
+  }
+
+  .mdlsel__metrics:has(> :nth-child(3)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
   }
 
   .mdlsel__metric-value {
@@ -2220,8 +2166,9 @@ input[type="range"].range-jetour::-moz-range-thumb {
     padding-top: 9px;
     /* Шошго нь §9-ийн дагуу олон мөр болж болно — жижигрүүлж нэг мөрт
        шахахгүй. subgrid тул гурван тоо нэг шугам дээр зогссон хэвээр. */
-    font-size: 11px;
-    letter-spacing: 0.07em;
+    font-size: clamp(9px, 2.82vw, 11px);
+    letter-spacing: 0.02em;
+    text-transform: none;
   }
 
   /* --- Тайз: машиндаа зориулсан уужим орон зай (§6) --- */
@@ -2238,7 +2185,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
   /* --- Сонгогч: jetourglobal-ын утасны хувилбар — нэг дэлгэцэнд 3 загвар,
      сумнууд нь ДООР нь голдоо (хажуудаа биш). --- */
   .mdlsel__rail {
-    margin-top: 32px;
+    margin-top: 20px;
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
       "thumbs thumbs"
@@ -2293,7 +2240,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 
   .mdlsel__metrics {
-    column-gap: 11px;
+    column-gap: 8px;
   }
 }
 
@@ -2304,11 +2251,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
     --mdl-stage-air: 72px;
     --mdl-stage-floor: 38px;
     --car-w: 90vw;
-    padding-block: 36px;
-  }
-
-  .mdlsel__rail {
-    margin-top: 36px;
+    padding-block: 26px;
   }
 }
 .vcard {

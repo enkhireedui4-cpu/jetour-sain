@@ -177,8 +177,8 @@ function splitUnit(raw?: string): { value: string; unit: string } | null {
  */
 export function modelMetrics(m: SpecsModel): ModelMetric[] {
   const rows: { label: string; raw?: string }[] = [
-    { label: "Урт", raw: m.specs.length },
-    { label: "Тэнхлэг хоорондын зай", raw: m.specs.wheelbase },
+    { label: "Урт (мм)", raw: m.specs.length },
+    { label: "Тэнхлэг хоорондын\nзай (мм)", raw: m.specs.wheelbase },
     { label: "Газраас тэнхлэг хүртэлх зай (мм)", raw: m.specs.groundClearance },
   ];
   return rows

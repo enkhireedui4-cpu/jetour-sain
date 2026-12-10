@@ -598,39 +598,28 @@ export function Models({ models: allModels }: { models: M[] }) {
           })}
         </div>
 
-        {/* --- Машины доор: үзүүлэлт (зүүнд) | «Дэлгэрэнгүй үзэх» (голд) ---
-            jetourglobal-ын «Explore» товчны байрлал. Товч нь загвар бүрт дахин
-            хөдлөхгүй — зөвхөн холбоос нь солигдоно. */}
-        <div className="mdlsel__info">
-          {metrics.length > 0 && (
-            /* ЧУХАЛ: энд `key` тавихгүй. Түлхүүр солигдвол `MetricNumber`
-               дахин холбогдож, өмнөх утгаа мартах тул тоолол алга болно.
-               Шилжилтийг блок нь бус, тоо бүр өөрөө хийнэ. */
-            <dl className="mdlsel__metrics">
-              {/* DOM дараалал: нэр → утга (dl семантик).
-                  Харагдац нь column-reverse-ээр эргэж, том тоо дээрээ гарна. */}
-              {metrics.map((s, i) => (
-                <div key={s.label} className="mdlsel__metric">
-                  <dt className="mdlsel__metric-label">{s.label}</dt>
-                  <dd className="mdlsel__metric-value">
-                    {/* Нэрийн ДАРАА (160мс), дараа нь багана бүр 70мс
-                        зөрүүтэй — гурван тоо нэгэн зэрэг биш, зүүнээс
-                        баруун тийш дараалан тогтоно (§7). */}
-                    <MetricNumber value={s.value} delay={160 + i * 70} />
-                    {/* Нэгжид ТУСДАА класс: `.mdlsel__metric-value span`
-                        гэсэн сонгогч нь тооны span-ыг ч барьж, түүнийг
-                        нэгжийн хэмжээ рүү (0.44em) буулгаж байсан. */}
-                    {s.unit && <span className="mdlsel__metric-unit">{s.unit}</span>}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-
-          <Link href={`/models/${m.id}`} className="mdlsel__more">
-            Дэлгэрэнгүй үзэх
-          </Link>
-        </div>
+        {metrics.length > 0 && (
+          /* ЧУХАЛ: энд `key` тавихгүй. Түлхүүр солигдвол `MetricNumber`
+             дахин холбогдож, өмнөх утгаа мартах тул тоолол алга болно.
+             Шилжилтийг блок нь бус, тоо бүр өөрөө хийнэ. */
+          <dl className="mdlsel__metrics">
+            {metrics.map((s, i) => (
+              <div key={s.label} className="mdlsel__metric">
+                <dt className="mdlsel__metric-label">{s.label}</dt>
+                <dd className="mdlsel__metric-value">
+                  {/* Нэрийн ДАРАА (160мс), дараа нь багана бүр 70мс
+                      зөрүүтэй — гурван тоо нэгэн зэрэг биш, зүүнээс
+                      баруун тийш дараалан тогтоно (§7). */}
+                  <MetricNumber value={s.value} delay={160 + i * 70} />
+                  {/* Нэгжид ТУСДАА класс: `.mdlsel__metric-value span`
+                      гэсэн сонгогч нь тооны span-ыг ч барьж, түүнийг
+                      нэгжийн хэмжээ рүү (0.44em) буулгаж байсан. */}
+                  {s.unit && <span className="mdlsel__metric-unit">{s.unit}</span>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
 
         {/* --- Доод сонгогч: сум | бяцхан зургууд | сум --- */}
         <div className="mdlsel__rail">
@@ -709,6 +698,10 @@ export function Models({ models: allModels }: { models: M[] }) {
             <ChevronRight strokeWidth={1.75} aria-hidden />
           </button>
         </div>
+
+        <Link href={`/models/${m.id}`} className="mdlsel__more">
+          Дэлгэрэнгүй үзэх
+        </Link>
       </div>
     </section>
   );
