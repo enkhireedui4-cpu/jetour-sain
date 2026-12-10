@@ -490,7 +490,6 @@ export function Models({ models: allModels }: { models: M[] }) {
                   draggable={false}
                   className="mdlsel__mark"
                   data-state={state}
-                  data-size={wm.compact ? "compact" : undefined}
                   style={{ "--mark-ar": wm.ar, "--roof": wm.roof } as React.CSSProperties}
                 />
               );

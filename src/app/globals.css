@@ -1674,11 +1674,14 @@ input[type="range"].range-jetour::-moz-range-thumb {
      78vw → 84vw (≈+8%): машин бол энэ хэсгийн гол баатар, түүнийг томруулах
      нь хамгийн шууд арга. Босоо нөөцийг 24rem → 25rem болгов — толгойд
      «Дэлгэрэнгүй үзэх» нэмэгдсэн тул. */
-  /* Нэрийн тэмдэг (`.mdlsel__marks`): том үсгийн өндөр = машины өргөний
-     16%, дээд ирмэг нь дээврээс 5%-ийн ДЭЭР (jetourglobal-ын харьцаа).
+  /* Нэрийн тэмдэг (`.mdlsel__marks`): БҮХ загварт ИЖИЛ өндөр — машины
+     өргөний 8.8%. Хамгийн урт X70 PLUS (10.8:1) утсанд ч 94vw-д багтах
+     дээд хэмжээ нь энэ (0.94 / 10.8 ≈ 0.087). Дээд ирмэг нь дээврээс
+     6%-ийн ДЭЭР тул доод ~1/3-ийг дээвэр халхална (jetourglobal зарчим).
      Тайзанд дээр нь `--mark-k` (3%) амьсгал нэмнэ. */
-  --mark-cap: 0.16;
-  --mark-k: 0.05;
+  --mark-cap: 0.088;
+  --mark-lift: 0.06;
+  --mark-k: 0.03;
   --car-w: min(1280px, 84vw, max(320px, (100svh - 25rem) / (1 / 2.55 + var(--mark-k))));
   /* Бүх хажуу зургийн хамгийн НАРИЙН харьцаа 2.571 (G700 / T1 PHEV). Түүнээс
      нарийн байхад `contain` дээр машин БҮР өргөнөөрөө дүүрч, ижил уртад
@@ -1924,17 +1927,9 @@ input[type="range"].range-jetour::-moz-range-thumb {
   pointer-events: none;
 }
 .mdlsel__mark {
-  /* `--mark-scale` / `--mark-lift`: T1, T2 нь jetourglobal-ын яг харьцаа
-     (1 / 0.05). Бусад нь арай жижиг, дээвэр дээгүүр илүү цухуйна. */
-  --mark-scale: 1;
-  --mark-lift: 0.05;
-  /* Өргөн нь машинаас (0.95×) хэтрэхгүй — X70 PLUS (10.8:1) өөрөөр бол
-     дэлгэц дүүрэн томордог байв. Утсанд мөн 94vw-д багтана. */
-  --mark-h: min(
-    calc(var(--car-w) * var(--mark-cap) * var(--mark-scale)),
-    calc(var(--car-w) * 0.95 / var(--mark-ar)),
-    calc(94vw / var(--mark-ar))
-  );
+  /* Хамгаалалт: ямар ч дэлгэцэнд 94vw-ээс өргөн болохгүй (ердийн үед
+     `--mark-cap` л үйлчилнэ — бүгд ижил өндөр). */
+  --mark-h: min(calc(var(--car-w) * var(--mark-cap)), calc(94vw / var(--mark-ar)));
   position: absolute;
   left: 0;
   right: 0;
@@ -1949,10 +1944,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   transform-origin: 50% 0;
   user-select: none;
   -webkit-user-drag: none;
-}
-.mdlsel__mark[data-size="compact"] {
-  --mark-scale: 0.8;
-  --mark-lift: 0.085;
 }
 .mdlsel[data-revealed] .mdlsel__mark[data-state="in"] {
   opacity: var(--mark-op, 1);
