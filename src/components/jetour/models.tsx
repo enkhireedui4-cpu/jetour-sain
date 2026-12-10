@@ -20,6 +20,18 @@ type M = CmsCarModel;
 
 const shortName = (m: M) => m.name.replace(/^JETOUR\s+/i, "");
 
+/**
+ * Нүүрний сонгогчийн дараалал — jetourglobal.com шиг G700-аар эхэлж,
+ * T цуврал, дараа нь X цуврал. Зөвхөн ЭНЭ хэсэгт: цэс болон загварын
+ * хуудас DB-ийн `order`-оороо хэвээр. Жагсаалтад байхгүй шинэ загвар
+ * DB-ийн дарааллаараа араас нь орно.
+ */
+const HOME_ORDER = ["g700", "t1", "t1-phev", "t2", "t2-phev", "x70-plus", "x50", "x1"];
+const homeRank = (m: M) => {
+  const i = HOME_ORDER.indexOf(m.id);
+  return i === -1 ? HOME_ORDER.length : i;
+};
+
 /* --- Хөдөлгөөний тогтмолууд --------------------------------------------- */
 
 /**
@@ -144,8 +156,11 @@ export function Models({ models: allModels }: { models: M[] }) {
   /* Зөвхөн хажуу талын зурагтай загварууд — дутуу/өөр маягийн зураг эгнээг
      эвдэнэ. Одоогоор бүх загвар зурагтай. Шинэ загвар нэмэхэд `MODEL_SIDE`-д
      нэг мөр бичихэд л энэ хэсэгт орж ирнэ.
-     Дараалал нь өгөгдлийнхөө дарааллаар хэвээр (filter эрэмбийг хөндөхгүй). */
-  const models = allModels.filter(hasModelSideImage);
+     Дараалал — `HOME_ORDER` (sort нь тогтвортой: жагсаалтад байхгүй
+     загварууд DB-ийн дарааллаа хадгална). */
+  const models = allModels
+    .filter(hasModelSideImage)
+    .sort((a, b) => homeRank(a) - homeRank(b));
 
   const [nav, setNav] = useState<Nav>({ active: 0, outgoing: -1, dir: 1, from: 0 });
   const carRefs = useRef<(HTMLDivElement | null)[]>([]);

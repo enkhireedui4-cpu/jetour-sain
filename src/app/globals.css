@@ -1928,7 +1928,13 @@ input[type="range"].range-jetour::-moz-range-thumb {
      (1 / 0.05). Бусад нь арай жижиг, дээвэр дээгүүр илүү цухуйна. */
   --mark-scale: 1;
   --mark-lift: 0.05;
-  --mark-h: min(calc(var(--car-w) * var(--mark-cap) * var(--mark-scale)), calc(94vw / var(--mark-ar)));
+  /* Өргөн нь машинаас (0.95×) хэтрэхгүй — X70 PLUS (10.8:1) өөрөөр бол
+     дэлгэц дүүрэн томордог байв. Утсанд мөн 94vw-д багтана. */
+  --mark-h: min(
+    calc(var(--car-w) * var(--mark-cap) * var(--mark-scale)),
+    calc(var(--car-w) * 0.95 / var(--mark-ar)),
+    calc(94vw / var(--mark-ar))
+  );
   position: absolute;
   left: 0;
   right: 0;
