@@ -14,6 +14,7 @@ import { MetricNumber } from "@/components/jetour/metric-number";
 import { useDragSwipe } from "@/hooks/use-drag";
 import { WHEEL_ANCHORS, CAR_IMAGE_RATIO } from "@/lib/wheel-anchors";
 import { arrowKeyNav } from "@/lib/slider";
+import { modelWordmark } from "@/lib/model-wordmark";
 
 type M = CmsCarModel;
 
@@ -267,6 +268,7 @@ export function Models({ models: allModels }: { models: M[] }) {
     // Хөдөлгөөн багасгасан бол ердөө л «үзсэн» гэж тэмдэглээд гарна
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       revealedRef.current = true;
+      sec.dataset.revealed = "";
       return;
     }
 
@@ -282,6 +284,9 @@ export function Models({ models: allModels }: { models: M[] }) {
         if (!entry.isIntersecting || revealedRef.current) return;
         revealedRef.current = true;
         io.disconnect();
+        /* Нэрийн тэмдэг машинтай ЗЭРЭГ томорч гарна (CSS: `[data-revealed]`).
+           React-ийн төлөв биш — нэг удаагийн DOM тэмдэг, дахин рендерлэхгүй. */
+        sec.dataset.revealed = "";
 
         const el = carRefs.current[activeRef.current];
         if (!el) return;
@@ -450,6 +455,32 @@ export function Models({ models: allModels }: { models: M[] }) {
           {...(total > 1 ? swipe.handlers : {})}
           onPointerDownCapture={onStagePressStart}
         >
+          {/* Нэрийн тэмдэг — машины АРД (DOM-д машинаас өмнө). Гулсахгүй:
+              байрандаа томорч орж ирээд (zoom-in), гарч яваа нь жижгэрч
+              алга болно — jetourglobal.com-ын загвар сонгогчийн зарчим. */}
+          <div className="mdlsel__marks" aria-hidden>
+            {models.map((mm, i) => {
+              const wm = modelWordmark(mm.id);
+              if (!wm) return null;
+              const state = i === safeActive ? "in" : i === nav.outgoing ? "out" : undefined;
+              return (
+                <Image
+                  key={mm.id}
+                  src={wm.src}
+                  alt=""
+                  width={wm.w}
+                  height={wm.h}
+                  unoptimized
+                  loading={state ? "eager" : "lazy"}
+                  draggable={false}
+                  className="mdlsel__mark"
+                  data-state={state}
+                  style={{ "--mark-ar": wm.ar, "--roof": wm.roof } as React.CSSProperties}
+                />
+              );
+            })}
+          </div>
+
           {models.map((mm, i) => {
             const isActive = i === safeActive;
             /* Зэргэлдээ загваруудыг урьдчилан ачаална — гулсалт хоосон гарахгүй */
@@ -514,6 +545,20 @@ export function Models({ models: allModels }: { models: M[] }) {
                           "--gw": `${wheels.rear.xPct - wheels.front.xPct + wheels.wPct * 1.6}%`,
                           "--gh": `${wheels.hPct * 0.38}%`,
                         } as React.CSSProperties
+                      }
+                      aria-hidden
+                    />
+                  )}
+
+                  {/* Шилний ард нэрийн тэмдэг харагдахгүй: хажуу зургийн цонх
+                      тунгалаг тул машины нүхгүй дүрсийг (`matte.webp`, 1КБ)
+                      дэвсгэрийн өнгөөр доор нь тавина. jetourglobal-ын
+                      car.png-ийн шил тунгалаг биш — үр дүн нь ижил. */}
+                  {modelWordmark(mm.id) && (
+                    <span
+                      className="mdlsel__matte"
+                      style={
+                        { "--matte": `url(/models/${mm.id}/matte.webp)` } as React.CSSProperties
                       }
                       aria-hidden
                     />

@@ -1674,7 +1674,12 @@ input[type="range"].range-jetour::-moz-range-thumb {
      78vw → 84vw (≈+8%): машин бол энэ хэсгийн гол баатар, түүнийг томруулах
      нь хамгийн шууд арга. Босоо нөөцийг 24rem → 25rem болгов — толгойд
      «Дэлгэрэнгүй үзэх» нэмэгдсэн тул. */
-  --car-w: min(1280px, 84vw, max(320px, (100svh - 25rem) * 2.55));
+  /* Нэрийн тэмдэг (`.mdlsel__marks`): том үсгийн өндөр = машины өргөний
+     16%, дээд ирмэг нь дээврээс 5%-ийн ДЭЭР (jetourglobal-ын харьцаа).
+     Тайзанд дээр нь `--mark-k` (3%) амьсгал нэмнэ. */
+  --mark-cap: 0.16;
+  --mark-k: 0.03;
+  --car-w: min(1280px, 84vw, max(320px, (100svh - 25rem) / (1 / 2.55 + var(--mark-k))));
   /* Бүх хажуу зургийн хамгийн НАРИЙН харьцаа 2.571 (G700 / T1 PHEV). Түүнээс
      нарийн байхад `contain` дээр машин БҮР өргөнөөрөө дүүрч, ижил уртад
      харагдана — загвар солиход хэмжээ нь үсрэхгүй. */
@@ -1901,8 +1906,82 @@ input[type="range"].range-jetour::-moz-range-thumb {
   /* Бүтэн өргөн — эцэг контейнерээс мулталж, цонхны хоёр ирмэг хүртэл */
   width: 100vw;
   margin-inline: calc(50% - 50vw);
-  height: calc(var(--car-w) / var(--car-ar));
+  height: calc(var(--car-w) / var(--car-ar) + var(--car-w) * var(--mark-k));
   overflow: hidden;
+}
+
+/* --- Нэрийн тэмдэг — машины АРД ---
+   jetourglobal.com-ын нүүрний загвар сонгогчийг задалж авсан зарчим:
+     · тэмдэг бүр давхарлан байрлана; идэвхтэй нь animate.css-ийн `zoomIn`
+       (0.3 → 1, хагаст нь бүрэн тод), гарч яваа нь `zoomOut`, 1с;
+     · `transform-origin: top` — дээд ирмэгээсээ томорно;
+     · машин DOM-д ДАРАА нь тул тэмдгийн доод хагасыг дээвэр нь халхална.
+   Тэнд цагаан 60%-ийн тунгалаг PNG; манайд саарал дэвсгэр хэвээр, тэмдэг
+   нь хар (`--mark-op`). Урт нэр (X70 PLUS) дэлгэцийн 94%-д багтана. */
+.mdlsel__marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mdlsel__mark {
+  --mark-h: min(calc(var(--car-w) * var(--mark-cap)), calc(94vw / var(--mark-ar)));
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* Дээд ирмэг = дээвэр − 0.05×өргөн. Машин тайзны ёроолд (утсанд
+     `--mdl-stage-floor`-ын дээр) зогсдог тул доороос тооцно. */
+  top: calc(100% - var(--mdl-stage-floor, 0px) - var(--car-w) * (var(--roof) + 0.05));
+  height: var(--mark-h);
+  width: auto;
+  max-width: none;
+  margin-inline: auto;
+  opacity: 0;
+  transform-origin: 50% 0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.mdlsel[data-revealed] .mdlsel__mark[data-state="in"] {
+  opacity: var(--mark-op, 1);
+  animation: mdlsel-mark-in 1s both;
+}
+.mdlsel[data-revealed] .mdlsel__mark[data-state="out"] {
+  animation: mdlsel-mark-out 1s both;
+}
+/* Машины нүхгүй дүрс — шилээр тэмдэг нэвт харагдахаас сэргийлнэ.
+   Өнгө нь машины түвшний дэвсгэр (`--mdl-studio-mid`) тул тунгалаг шил
+   урьдынх шигээ харагдана. Ирмэг нь 2px хумигдсан — машинаас цухуйхгүй. */
+.mdlsel__matte {
+  position: absolute;
+  inset: 0;
+  background: var(--mdl-studio-mid);
+  -webkit-mask: var(--matte) center bottom / contain no-repeat;
+  mask: var(--matte) center bottom / contain no-repeat;
+  pointer-events: none;
+}
+@keyframes mdlsel-mark-in {
+  from { opacity: 0; transform: scale3d(0.3, 0.3, 0.3); }
+  50% { opacity: var(--mark-op, 1); }
+  to { opacity: var(--mark-op, 1); transform: none; }
+}
+@keyframes mdlsel-mark-out {
+  from { opacity: var(--mark-op, 1); transform: none; }
+  50% { opacity: 0; transform: scale3d(0.3, 0.3, 0.3); }
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mdlsel .mdlsel__mark[data-state="in"] { opacity: var(--mark-op, 1); animation: none !important; transform: none; }
+  .mdlsel .mdlsel__mark[data-state="out"] { animation: none !important; opacity: 0; }
+}
+
+/* Ширээний дэлгэц: хэсэг цэсний доорх бүтэн дэлгэцийг эзэлж, агуулгаа
+   босоо голлуулна (jetourglobal-д `h-svh`). */
+@media (min-width: 768px) {
+  .mdlsel {
+    min-height: calc(100svh - 4rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
 }
 
 .mdlsel__car {
@@ -2355,7 +2434,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
   /* --- Тайз: машиндаа зориулсан уужим орон зай (§6) --- */
   .mdlsel__stage {
     margin-top: 26px;
-    height: calc(var(--car-w) / var(--car-ar) + var(--mdl-stage-air));
+    height: calc(var(--car-w) / var(--car-ar) + var(--mdl-stage-air) + var(--car-w) * var(--mark-k));
   }
 
   /* Машин тайзныхаа доод хэсэгт, гэхдээ шалан дээр наалдалгүй зогсоно */
