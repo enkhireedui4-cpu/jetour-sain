@@ -6,8 +6,8 @@
    мэт сан нэмэхгүй (CLAUDE.md: dependency нэмэхгүй).
 
    · Зөвхөн өөрчлөгдөхөд зурна (байнгын rAF гогцоо БИШ).
-   · Хүрэлцэх дэлгэц: `touch-action: pan-y` — хэвтээ шудрахад эргэнэ,
-     босоо нь хуудсыг гүйлгэнэ. Хулгана: дээш/доош ч харна.
+   · Хүрэлцэх дэлгэц: энгийн горимд босоо шудралт хуудсыг гүйлгэнэ.
+     Түгжээтэй салонд босоо болон хэвтээ чиглэлд панорамыг эргүүлнэ.
    · WebGL байхгүй бол зургийг хавтгайгаар, хэвтээ гүйлгэж харуулна.
    ══════════════════════════════════════════════════════════════ */
 
@@ -26,6 +26,8 @@ type Opts = {
   onError?(): void;
   onDrag?(): void;
   reduced: boolean;
+  touchTilt?: boolean;
+  initialPitch?: number;
 };
 
 const VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
@@ -71,7 +73,7 @@ const PITCH_REST = -0.06;
 
 export function createPano(canvas: HTMLCanvasElement, opts: Opts): Pano {
   let yaw = 0;
-  let pitch = PITCH_REST;
+  let pitch = opts.initialPitch === undefined ? PITCH_REST : opts.initialPitch * RAD;
   let raf = 0;
   let spin = 0;
   let img: HTMLImageElement | null = null;
@@ -185,7 +187,7 @@ export function createPano(canvas: HTMLCanvasElement, opts: Opts): Pano {
     const dt = Math.max(1, e.timeStamp - lt);
     /* Зургийг «барьж» чирнэ: баруун тийш чирэхэд зүүн тал харагдана. */
     yaw -= dx * perPx();
-    if (e.pointerType !== "touch") {
+    if (e.pointerType !== "touch" || opts.touchTilt) {
       pitch = Math.min(PITCH_MAX, Math.max(-PITCH_MAX, pitch + (e.clientY - ly) * perPx()));
     }
     v = v * 0.7 + (-dx * perPx() / dt) * 0.3;

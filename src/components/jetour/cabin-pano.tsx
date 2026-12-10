@@ -13,7 +13,12 @@ import type { InteriorPano, InteriorTrim } from "@/lib/model-interior";
  * хулгана + ≥8192 текстур → эх хэмжээ. Обивк солиход WebGL контекст, харах
  * чиглэл хэвээр — зөвхөн текстур солигдоно.
  */
-export function CabinPano({ pano: data, alt, active }: { pano: InteriorPano; alt: string; active: boolean }) {
+export function CabinPano({ pano: data, alt, active, touchTilt = false }: {
+  pano: InteriorPano;
+  alt: string;
+  active: boolean;
+  touchTilt?: boolean;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pano = useRef<Pano | null>(null);
   const [trim, setTrim] = useState(0);
@@ -29,12 +34,15 @@ export function CabinPano({ pano: data, alt, active }: { pano: InteriorPano; alt
     const cv = canvasRef.current;
     if (!cv) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mobile = window.matchMedia("(max-width: 767.98px)").matches;
     const view = createPano(cv, {
       onReady: () => { setReady(true); setPercent(100); },
       onProgress: setPercent,
       onError: () => setError(true),
       onDrag: () => setHinted(true),
       reduced,
+      touchTilt,
+      initialPitch: touchTilt && mobile ? -24 : undefined,
     });
     pano.current = view;
     const fit = () => {
@@ -49,7 +57,7 @@ export function CabinPano({ pano: data, alt, active }: { pano: InteriorPano; alt
     const ro = new ResizeObserver(fit);
     ro.observe(cv);
     return () => { ro.disconnect(); view.destroy(); pano.current = null; };
-  }, [retry]);
+  }, [retry, touchTilt]);
 
   useEffect(() => {
     const cv = canvasRef.current, view = pano.current;

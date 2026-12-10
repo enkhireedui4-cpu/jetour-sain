@@ -12,12 +12,13 @@ type Paint = { images: (HTMLImageElement | null)[]; bytes: number; ready: boolea
 const PAINT_MS = 240;
 
 /** Only the selected paint is fetched; the previous vehicle stays visible until decode completes. */
-export function Spin360({ colors, alt, heading, headingEn, startFrame = 0, className = "", interior, specsHref }: {
+export function Spin360({ colors, alt, heading, headingEn, startFrame = 0, className = "", interior, specsHref, lockScrollInCabin = false }: {
   colors: SpinColor[]; alt: string; heading?: string; headingEn?: string; startFrame?: number; className?: string;
   /** Салоны панорам — байвал «Гадна тал / Салон» таб гарна (CHERY-ийн 360° хэсэгтэй ижил). */
   interior?: InteriorPano | null;
   /** «Үзүүлэлт» товчны холбоос — гадна тал горимд таб доор гарна. */
   specsHref?: string;
+  lockScrollInCabin?: boolean;
 }) {
   const uid = useId();
   const [mode, setMode] = useState<"exterior" | "interior">("exterior");
@@ -191,10 +192,17 @@ export function Spin360({ colors, alt, heading, headingEn, startFrame = 0, class
   const modes = [["exterior", "Гадна тал"], ["interior", "Салон"]] as const;
   const select = (next: "exterior" | "interior") => {
     drag.current.active = false;
-    if (next === "interior") setCabinOpened(true);
+    if (next === mode) return;
+    if (next === "interior") {
+      if (lockScrollInCabin) {
+        hostRef.current?.closest("section")?.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+      setCabinOpened(true);
+    }
     setMode(next);
   };
-  return <div className={`spin spin--modes ${className}`} data-mode={mode}>
+  return <div className={`spin spin--modes ${className}`} data-mode={mode}
+    data-interior-scroll-lock={mode === "interior" && lockScrollInCabin ? "" : undefined}>
     <h2 className="sr-only">{heading ? `${heading} — ${alt}` : alt}</h2>
     <div className="spin__top">
       <div className="spin__controls">
@@ -217,7 +225,7 @@ export function Spin360({ colors, alt, heading, headingEn, startFrame = 0, class
       {exteriorView}
     </div>
     <div className="spin__cabin" id={`${uid}-interior`} role="tabpanel" aria-labelledby={`${uid}-interior-tab`} hidden={mode !== "interior"}>
-      {cabinOpened && <CabinPano pano={interior} alt={`${alt} — салон, 360°`} active={mode === "interior"} />}
+      {cabinOpened && <CabinPano pano={interior} alt={`${alt} — салон, 360°`} active={mode === "interior"} touchTilt={lockScrollInCabin} />}
     </div>
   </div>;
 }

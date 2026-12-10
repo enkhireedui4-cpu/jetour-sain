@@ -15,6 +15,18 @@ const frames = (model: string, color: string, n = 36) =>
   Array.from({ length: n }, (_, i) => `/models/${model}/spin/${color}/${String(i).padStart(2, "0")}.webp`);
 
 const SPIN: Record<string, Spin> = {
+  t1: {
+    startFrame: 33,
+    colors: [
+      { id: "green", name: "Ногоон", hex: "#8BB3BC", frames: frames("t1", "green") },
+      { id: "white", name: "Цагаан", hex: "#E9E9E7", frames: frames("t1", "white") },
+      { id: "silver1", name: "Мөнгөлөг", hex: "#A7B3BB", frames: frames("t1", "silver1") },
+      { id: "silver2", name: "Цэнхэр саарал", hex: "#6689AA", frames: frames("t1", "silver2") },
+      { id: "gold", name: "Алтлаг", hex: "#BEB6A0", frames: frames("t1", "gold") },
+      { id: "black", name: "Хар", hex: "#242426", frames: frames("t1", "black") },
+      { id: "blue", name: "Хөх", hex: "#52699A", frames: frames("t1", "blue") },
+    ],
+  },
   g700: {
     // 00 — урд зүүн 3/4 өнцөг (jetourglobal-ын эхний харагдацтай ижил)
     startFrame: 0,

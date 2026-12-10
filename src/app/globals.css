@@ -3401,6 +3401,15 @@ input[type="range"].range-jetour::-moz-range-thumb {
 }
 .spin--modes[data-mode="interior"] .spin__ext { visibility: hidden; }
 
+html:has([data-interior-scroll-lock]),
+body:has([data-interior-scroll-lock]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
+[data-interior-scroll-lock] .spin__cabin-canvas { touch-action: none; }
+
 .spin__top {
   position: absolute;
   z-index: 4;
@@ -3587,6 +3596,97 @@ input[type="range"].range-jetour::-moz-range-thumb {
   /* 7 өнгөтэй загвар (G700): 44px товчийг хадгалж завсрыг багасгана —
      390px дэлгэцэнд эхний/сүүлийн өнгө ирмэгээс гарч тайрагдаж байв. */
   .spin__swatches:has(> .spin__swatch:nth-child(7)) { gap: 4px; }
+}
+
+[data-model="t1"] .spin__mode[aria-selected="true"]::after {
+  background: #E20A17;
+}
+
+[data-model="t1"] .spin__spec:is(:hover, :active) {
+  border-color: #E20A17;
+  background: #E20A17;
+  color: #FFFFFF;
+}
+
+[data-model="t1"] .spin__floor { display: none; }
+
+@media (max-width: 767.98px) {
+  :is([data-model="t1"], [data-model="g700"]) .spin--modes {
+    --spin-mobile-gutter: clamp(12px, 6.4vw, 32px);
+    --spin-mobile-palette-bottom: calc(clamp(44px, 9.8svh, 104px) + env(safe-area-inset-bottom, 0px));
+    padding-block: 0;
+  }
+
+  :is([data-model="t1"], [data-model="g700"]) .spin__top {
+    top: clamp(16px, calc(12.3svh - 64px), 72px);
+    padding-inline: var(--spin-mobile-gutter);
+  }
+
+  :is([data-model="t1"], [data-model="g700"]) .spin__stage {
+    position: absolute;
+    inset: 0 0 min(64px, 10svh);
+    overflow: clip;
+  }
+
+  :is([data-model="t1"], [data-model="g700"]) .spin__frame {
+    inset-inline: calc((100% - var(--spin-mobile-frame-width)) / 2);
+    width: var(--spin-mobile-frame-width);
+    max-width: none;
+  }
+
+  [data-model="t1"] .spin--modes { --spin-mobile-frame-width: 138%; }
+  [data-model="g700"] .spin--modes { --spin-mobile-frame-width: 134%; }
+  :is([data-model="t1"], [data-model="g700"]) .spin__floor { display: none; }
+  :is([data-model="t1"], [data-model="g700"]) .spin__spec { min-height: 44px; }
+  :is([data-model="t1"], [data-model="g700"]) .spin__stage .spin__hint {
+    bottom: calc(var(--spin-mobile-palette-bottom) + 14px);
+  }
+
+  :is([data-model="t1"], [data-model="g700"]) .spin__colors {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--spin-mobile-palette-bottom) - 24px);
+    gap: 5px;
+    margin-top: 0;
+  }
+
+  :is([data-model="t1"], [data-model="g700"]) .spin__colors .spin__swatches {
+    max-width: calc(100% - 8px);
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 2px;
+    border-radius: 28px;
+    background: rgba(23, 24, 27, 0.045);
+  }
+
+  :is([data-model="t1"], [data-model="g700"]) .spin__trims {
+    inset-inline: var(--spin-mobile-gutter);
+    bottom: calc(var(--spin-mobile-palette-bottom) - 24px);
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  :is([data-model="t1"], [data-model="g700"]) .spin__trims .spin__swatches {
+    gap: 0;
+    padding-inline: 7px;
+  }
+
+  :is([data-model="t1"], [data-model="g700"]) .spin__trims .spin__colorname {
+    align-self: flex-start;
+    margin-inline: 8px;
+  }
+
+  [data-model="g700"] .spin__mode[aria-selected="true"]::after { background: #E20A17; }
+  [data-model="g700"] .spin__spec:active {
+    border-color: #E20A17;
+    background: #E20A17;
+    color: #FFFFFF;
+  }
+}
+
+@media (max-width: 360px) {
+  :is([data-model="t1"], [data-model="g700"]) .spin__controls { gap: 10px; }
 }
 
 /* utas-v111 */

@@ -46,9 +46,8 @@ export default function ModelDetailClient({ model, children }: { model: CmsCarMo
 
 function ModelDetailContent({ model, children }: { model: CmsCarModel; children?: ReactNode }) {
   const d = model.details;
-  // Бодит өнгөний зураг (Color Configurator)
-  // G700-ийн өнгийг 360° үзүүлэн дотроос сонгоно.
-  const colorImages = model.id === "g700" ? [] : (d.colorImages ?? []);
+  // T1 болон G700-ийн өнгийг 360° үзүүлэн дотроос сонгоно.
+  const colorImages = model.id === "t1" || model.id === "g700" ? [] : (d.colorImages ?? []);
   const [colorIdx, setColorIdx] = useState(0);
   const activeColor = colorImages[colorIdx];
   const studioTone = colorTone(activeColor?.hex);
@@ -591,7 +590,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
              эргүүлж, өнгийг нь сонгож "танилцаад", дараа нь бэлтгэсэн
              editorial зургуудыг үзэх нь илүү жамаараа. === */}
       {spin && (
-        <section id="configurator" className="scroll-mt-16">
+        <section id={model.id === "t1" ? "colors" : "configurator"} className="scroll-mt-16">
           <Spin360
             colors={spin.colors}
             alt={model.name}
@@ -600,6 +599,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
             startFrame={spin.startFrame ?? 0}
             interior={modelInteriorPano(model.id)}
             specsHref={primarySpecs.length > 0 ? "#specs" : undefined}
+            lockScrollInCabin={model.id === "t1" || model.id === "g700"}
           />
         </section>
       )}

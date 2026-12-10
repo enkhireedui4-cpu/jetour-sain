@@ -34,7 +34,22 @@ const g700 = (id: string, name: string, accent: string): InteriorTrim => ({
   large: `/models/g700/interior/pano/${id}-6144.webp`,
 });
 
+const t1 = (id: string, name: string, accent: string): InteriorTrim => ({
+  id,
+  name,
+  swatch: `linear-gradient(135deg, #101112 50%, ${accent} 50%)`,
+  small: `/models/t1/interior/pano/${id}-2048.webp`,
+  base: `/models/t1/interior/pano/${id}-4096.webp`,
+});
+
 const INTERIOR: Record<string, InteriorPano> = {
+  t1: {
+    trims: [
+      t1("black_green", "Хар / ногоон", "#647C6D"),
+      t1("black_grey", "Хар / саарал", "#A0A3A7"),
+      t1("black_orange", "Хар / улбар шар", "#C16A38"),
+    ],
+  },
   t2: {
     trims: [{
       id: "black",
