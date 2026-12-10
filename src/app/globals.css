@@ -1678,7 +1678,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
      16%, дээд ирмэг нь дээврээс 5%-ийн ДЭЭР (jetourglobal-ын харьцаа).
      Тайзанд дээр нь `--mark-k` (3%) амьсгал нэмнэ. */
   --mark-cap: 0.16;
-  --mark-k: 0.03;
+  --mark-k: 0.05;
   --car-w: min(1280px, 84vw, max(320px, (100svh - 25rem) / (1 / 2.55 + var(--mark-k))));
   /* Бүх хажуу зургийн хамгийн НАРИЙН харьцаа 2.571 (G700 / T1 PHEV). Түүнээс
      нарийн байхад `contain` дээр машин БҮР өргөнөөрөө дүүрч, ижил уртад
@@ -1924,13 +1924,17 @@ input[type="range"].range-jetour::-moz-range-thumb {
   pointer-events: none;
 }
 .mdlsel__mark {
-  --mark-h: min(calc(var(--car-w) * var(--mark-cap)), calc(94vw / var(--mark-ar)));
+  /* `--mark-scale` / `--mark-lift`: T1, T2 нь jetourglobal-ын яг харьцаа
+     (1 / 0.05). Бусад нь арай жижиг, дээвэр дээгүүр илүү цухуйна. */
+  --mark-scale: 1;
+  --mark-lift: 0.05;
+  --mark-h: min(calc(var(--car-w) * var(--mark-cap) * var(--mark-scale)), calc(94vw / var(--mark-ar)));
   position: absolute;
   left: 0;
   right: 0;
   /* Дээд ирмэг = дээвэр − 0.05×өргөн. Машин тайзны ёроолд (утсанд
      `--mdl-stage-floor`-ын дээр) зогсдог тул доороос тооцно. */
-  top: calc(100% - var(--mdl-stage-floor, 0px) - var(--car-w) * (var(--roof) + 0.05));
+  top: calc(100% - var(--mdl-stage-floor, 0px) - var(--car-w) * (var(--roof) + var(--mark-lift)));
   height: var(--mark-h);
   width: auto;
   max-width: none;
@@ -1939,6 +1943,10 @@ input[type="range"].range-jetour::-moz-range-thumb {
   transform-origin: 50% 0;
   user-select: none;
   -webkit-user-drag: none;
+}
+.mdlsel__mark[data-size="compact"] {
+  --mark-scale: 0.8;
+  --mark-lift: 0.085;
 }
 .mdlsel[data-revealed] .mdlsel__mark[data-state="in"] {
   opacity: var(--mark-op, 1);
