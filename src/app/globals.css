@@ -1700,14 +1700,13 @@ input[type="range"].range-jetour::-moz-range-thumb {
   line-height: 1;
   white-space: nowrap;
   color: var(--mdl-text);
-  transition: background-color 300ms ease, color 300ms ease;
+  transition: background-color 300ms ease, border-color 300ms ease, color 300ms ease;
 }
 
-@media (hover: hover) {
-  .mdlsel__more:hover {
-    background: var(--mdl-text);
-    color: #FFFFFF;
-  }
+.mdlsel__more:is(:hover, :active, :focus-visible) {
+  border-color: #E20A17;
+  background: #E20A17;
+  color: #FFFFFF;
 }
 
 .mdlsel__more:focus-visible {
@@ -2094,63 +2093,46 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
-/* ============================================================
-   УТАС — тусдаа зохиомж (ширээний хувилбарыг шахсан хэлбэр БИШ)
-   ============================================================
-   Хэмжилтээс гарсан гол дүгнэлт: хажуу талын зураг 2.55 харьцаатай тул
-   390px өргөнтэй утсанд машин ердөө ~147px өндөр болно. Өргөнөөр нь цаашид
-   томруулах орон зай алга (аль хэдийн 94vw). Иймд машиныг "том" мэдрүүлэх
-   ганц бодит зам бол ТҮҮНИЙ ЭРГЭН ТОЙРНЫГ чөлөөлж, өрсөлдөгч элементүүдийг
-   тайван болгох — өөрөөр хэлбэл зохиомж, хэмжээ биш.
-
-   Секцийг нэг дэлгэцэнд шахахаа больж, 750–950px өндөр рүү тавьж өгнө (§4).
-   ============================================================ */
-/* Хязгаарыг `.98`-аар өгсний шалтгаан: `devicePixelRatio` бутархай (жишээ нь
-   2.00000003) үед цонхны CSS өргөн 390.00001px болж, `max-width: 390px` ЯГ
-   390px-ийн төхөөрөмж дээр ТААРАХГҮЙ. Хөтчийн zoom дээр ч мөн адил. */
+/* Утсан дээр загвар сонгогч толгойн цэсний доорх дэлгэцийг дүүргэнэ. */
 @media (max-width: 767.98px) {
   .mdlsel {
-    /* Хажуугийн зай — §21-ийн шатлалын суурь утга */
-    --mdl-pad: 22px;
-    /* Машины эргэн тойрны амьсгал: тайз = машины өндөр + энэ зай */
-    --mdl-stage-air: 58px;
-    /* Машин шалнаас дээш хөвөх зай — доогуураа ч зай үлдэнэ (§11) */
-    --mdl-stage-floor: 32px;
-
-    --car-w: 94vw;
-    /* Нэг дэлгэцэнд багтаах svh хязгаарыг утсанд ХЭРЭГЛЭХГҮЙ (§4, §20) */
-    padding-block: 22px 24px;
+    --mdl-pad: clamp(16px, 5.12vw, 24px);
+    --mdl-stage-air: clamp(36px, 6.5svh, 74px);
+    --mdl-stage-floor: clamp(12px, 2.5svh, 24px);
+    --car-w: min(94vw, max(15rem, (100svh - 27rem) / (1 / var(--car-ar) + var(--mark-k))));
+    min-height: calc(100svh - 4rem);
+    display: grid;
+    align-content: center;
+    padding-block: clamp(12px, 2.3svh, 24px);
     position: relative;
   }
 
-  /* §24 — дараагийн секц рүү зөөлөн шилжилт.
-     Models нь #DCE0E6-ээр төгсөж, News нь цагаан тул огцом шат үүсдэг.
-     Заагч зураас нэмэхийн оронд сүүлийн 40px-ийг цагаан руу уусгана. */
   .mdlsel::after {
     content: "";
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: auto 0 0;
     height: 40px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #FFFFFF 100%);
+    background: linear-gradient(180deg, transparent, #FFFFFF);
     pointer-events: none;
   }
 
   .mdlsel__inner {
     width: 100%;
     padding-inline: var(--mdl-pad);
+    min-width: 0;
   }
 
-  .mdlsel__more {
-    min-width: min(100%, 220px);
-    height: 48px;
+  .mdlsel__stage {
+    height: calc(var(--car-w) / var(--car-ar) + var(--mdl-stage-air) + var(--car-w) * var(--mark-k));
   }
 
-  /* --- Үзүүлэлт: гурван тэнцүү багана, уншигдахуйц (§9) --- */
+  .mdlsel__car {
+    bottom: var(--mdl-stage-floor);
+  }
+
   .mdlsel__metrics {
-    column-gap: 12px;
-    margin-top: 8px;
+    column-gap: clamp(8px, 2.8vw, 12px);
+    margin-top: clamp(6px, 1.25svh, 12px);
   }
 
   .mdlsel__metrics:has(> :nth-child(3)) {
@@ -2162,36 +2144,20 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 
   .mdlsel__metric-label {
-    margin-top: 9px;
-    padding-top: 9px;
-    /* Шошго нь §9-ийн дагуу олон мөр болж болно — жижигрүүлж нэг мөрт
-       шахахгүй. subgrid тул гурван тоо нэг шугам дээр зогссон хэвээр. */
+    margin-top: 8px;
+    padding-top: 8px;
     font-size: clamp(9px, 2.82vw, 11px);
     letter-spacing: 0.02em;
     text-transform: none;
   }
 
-  /* --- Тайз: машиндаа зориулсан уужим орон зай (§6) --- */
-  .mdlsel__stage {
-    margin-top: 0;
-    height: calc(var(--car-w) / var(--car-ar) + var(--mdl-stage-air) + var(--car-w) * var(--mark-k));
-  }
-
-  /* Машин тайзныхаа доод хэсэгт, гэхдээ шалан дээр наалдалгүй зогсоно */
-  .mdlsel__car {
-    bottom: var(--mdl-stage-floor);
-  }
-
-  /* --- Сонгогч: jetourglobal-ын утасны хувилбар — нэг дэлгэцэнд 3 загвар,
-     сумнууд нь ДООР нь голдоо (хажуудаа биш). --- */
   .mdlsel__rail {
-    margin-top: 20px;
+    margin-top: clamp(12px, calc(12svh - 60px), 38px);
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
       "thumbs thumbs"
       "prev next";
-    row-gap: 18px;
-    column-gap: 14px;
+    gap: 10px 14px;
   }
 
   .mdlsel__thumbs {
@@ -2210,50 +2176,47 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 
   .mdlsel__arrow {
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
   }
 
   .mdlsel__thumb {
-    gap: 10px;
+    gap: 8px;
   }
 
   .mdlsel__thumb-img {
-    width: 84%;
+    width: min(84%, 7.5rem);
   }
 
   .mdlsel__thumb-name {
     font-size: 14px;
   }
-}
 
-/* §21 — нарийн утас: зөвхөн ХЭВТЭЭ зайг хумина.
-   Босоо амьсгалыг эндээс хасахгүй: §22-ын "бүгдийг жижигрүүл" алдаа руу
-   орох бөгөөд яг тэр нь шахагдсан харагдацыг үүсгэдэг. */
-@media (max-width: 390.98px) {
-  .mdlsel {
-    --mdl-pad: 20px;
-    --mdl-stage-air: 52px;
-    /* 96vw дээр машин дэлгэцийн ирмэгээс ердөө ~7px зайтай болж, тайрагдсан
-       мэт харагдана. 93vw нь §5-ийн 85–95% мужид, ирмэг нь ч тодорхой. */
-    --car-w: 93vw;
-  }
-
-  .mdlsel__metrics {
-    column-gap: 8px;
+  .mdlsel__more {
+    width: clamp(9.5rem, 100vw - 10.5rem, 13.75rem);
+    min-width: 0;
+    height: 48px;
+    margin-top: clamp(10px, calc(9svh - 48px), 28px);
+    padding-inline: 12px;
   }
 }
 
-/* §21 — том утас / жижиг таблет: илүү уужим, машин арай том */
-@media (min-width: 431px) and (max-width: 767.98px) {
-  .mdlsel {
-    --mdl-pad: 24px;
-    --mdl-stage-air: 72px;
-    --mdl-stage-floor: 38px;
-    --car-w: 90vw;
-    padding-block: 26px;
+@media (max-width: 480px) and (min-height: 760px) {
+  .mdlsel__rail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "prev"
+      "thumbs"
+      "next";
+    row-gap: clamp(12px, 2.4svh, 26px);
+  }
+
+  .mdlsel__arrow:first-child,
+  .mdlsel__arrow:last-child {
+    justify-self: center;
   }
 }
+
 .vcard {
   position: relative;
   display: flex;
