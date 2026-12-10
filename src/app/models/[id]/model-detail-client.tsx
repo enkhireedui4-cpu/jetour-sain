@@ -47,7 +47,8 @@ export default function ModelDetailClient({ model, children }: { model: CmsCarMo
 function ModelDetailContent({ model, children }: { model: CmsCarModel; children?: ReactNode }) {
   const d = model.details;
   // Бодит өнгөний зураг (Color Configurator)
-  const colorImages = d.colorImages ?? [];
+  // G700-ийн өнгийг 360° үзүүлэн дотроос сонгоно.
+  const colorImages = model.id === "g700" ? [] : (d.colorImages ?? []);
   const [colorIdx, setColorIdx] = useState(0);
   const activeColor = colorImages[colorIdx];
   const studioTone = colorTone(activeColor?.hex);
