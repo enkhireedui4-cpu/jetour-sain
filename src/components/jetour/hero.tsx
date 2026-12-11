@@ -27,8 +27,7 @@ type Slide = {
   ms?: number;
 };
 
-// Кино маягийн бүтэн дэлгэцийн зургууд. Зураг нь тухайн загварын хуудасны
-// толгойн зурагтай нэг — нүүр ба дэлгэрэнгүй хуудас хоорондоо тасрахгүй.
+// Нүүр хуудасны бүтэн дэлгэцийн слайдууд.
 const SLIDES: Slide[] = [
   {
     id: "g700",
@@ -45,16 +44,23 @@ const SLIDES: Slide[] = [
     tagline: "Аялалд зориулсан хосолсон хөдөлгүүртэй SUV.",
   },
   {
-    id: "t2-phev",
-    name: "JETOUR T2 PHEV",
-    image: "/models-hero/t2/1.jpg",
-    imageMobile: "/models-hero/t2/1-hero.webp",
-    tagline: "Хотод цахилгаанаар, урт замд хосолсон хөтлөгчөөр.",
+    id: "t2",
+    name: "JETOUR T2",
+    image: "/models/t2/video/hero-poster.webp",
+    imageMobile: "/models/t2/video/hero-poster-mobile.webp",
+    video: {
+      src: "/models/t2/video/hero.mp4",
+      srcMobile: "/models/t2/video/hero-mobile.mp4",
+      poster: "/models/t2/video/hero-poster.webp",
+      posterMobile: "/models/t2/video/hero-poster-mobile.webp",
+    },
+    ms: 19967,
+    tagline: "Хотоос бартаат зам хүртэл.",
   },
-  { id: "x70-plus", name: "JETOUR X70 Plus", image: "/models-hero/x70-plus-hero.webp" },
 ];
 
 const SLIDE_MS = 6000;
+const HAS_TWO_SLIDES = SLIDES.length === 2;
 
 export function Hero() {
   /** Одоогийн ба өмнөх слайд — өмнөхийг циклийн "үсрэлт"-ийг илрүүлэхэд хэрэглэнэ */
@@ -122,7 +128,10 @@ export function Hero() {
     threshold: 60,
     onStart: () => setPaused(true),
     onEnd: () => setPaused(false),
-    onMove: setDragDx,
+    onMove: (dx) => {
+      if (HAS_TWO_SLIDES) dx = active === 0 ? Math.min(dx, 0) : Math.max(dx, 0);
+      setDragDx(dx);
+    },
   });
 
   return (
@@ -147,10 +156,11 @@ export function Hero() {
           `transition` эргэж асаад ойрын слайд руу зөөлөн суудаг. */}
       <div className="hero__track">
         {SLIDES.map((s, i) => {
-          const off = cyclicOffset(i, active, SLIDES.length);
+          // Хоёр слайдыг зэрэгцүүлснээр тэд ижил тал руу шилжиж, дэлгэц хоосрохгүй.
+          const off = HAS_TWO_SLIDES ? i - active : cyclicOffset(i, active, SLIDES.length);
           /* Циклээр эргэхэд нэг слайд нөгөө тал руу "гүйж" гарахыг зогсооно:
              цаагуур үсэрсэн слайд чимээгүй байрлалаа авна. */
-          const frozen = dragging || slideJumped(i, from, active, SLIDES.length);
+          const frozen = dragging || (!HAS_TWO_SLIDES && slideJumped(i, from, active, SLIDES.length));
 
           return (
             <div

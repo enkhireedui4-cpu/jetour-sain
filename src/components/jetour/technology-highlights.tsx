@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BLUR_DATA_URL } from "@/lib/image";
 import { useDragSwipe } from "@/hooks/use-drag";
@@ -12,6 +12,7 @@ export type TechnologyHighlight = {
   title: string;
   description: string;
   image: string;
+  imageMobile?: string;
   alt: string;
   /**
    * Сонгогч дээр харагдах БОГИНО шошго. Аль нэг зүйлд байвал зурвас нь
@@ -50,6 +51,7 @@ export function TechnologyHighlights({
   aspect,
   layout,
   items,
+  originalArt,
 }: {
   /** Хэсгийн `id` — нэг хуудсанд хоёр слайдер байвал давхардуулахгүйн тулд. */
   id?: string;
@@ -66,8 +68,9 @@ export function TechnologyHighlights({
    * Харагдацын хувилбар. `"editorial"` — техникийн танилцуулга: зураг 68%,
    * баруунд «01 / 03» → нэр → үзүүлэлт гэсэн шатлал, зурвас нам гүй.
    */
-  layout?: "editorial";
+  layout?: "editorial" | "overlay";
   items: TechnologyHighlight[];
+  originalArt?: boolean;
 }) {
   const total = items.length;
   /** Одоогийн ба өмнөх слайд — өмнөхийг циклийн "үсрэлт"-ийг илрүүлэхэд хэрэглэнэ */
@@ -95,7 +98,10 @@ export function TechnologyHighlights({
   const preloaded = useRef(new Set<string>());
   useEffect(() => {
     if (total < 2) return;
-    const upcoming = items[(active + 1) % total]?.image;
+    const nextItem = items[(active + 1) % total];
+    const upcoming = window.matchMedia("(max-width: 599px)").matches
+      ? nextItem?.imageMobile ?? nextItem?.image
+      : nextItem?.image;
     if (!upcoming || preloaded.current.has(upcoming)) return;
     preloaded.current.add(upcoming);
     const img = new window.Image();
@@ -108,11 +114,12 @@ export function TechnologyHighlights({
   /** Аль нэг зүйлд богино шошго байвал зурвас нь нэртэй сонгогч болно */
   const labelled = items.some((f) => Boolean(f.label));
   const editorial = layout === "editorial";
+  const overlay = layout === "overlay";
 
   return (
     <section
       id={id}
-      className={`x50tech scroll-mt-16${editorial ? " x50tech--editorial" : ""}`}
+      className={`x50tech scroll-mt-16${layout ? ` x50tech--${layout}` : ""}${originalArt ? " x50tech--original-art" : ""}`}
       aria-label={title}
       style={aspect ? ({ "--tech-aspect": String(aspect) } as React.CSSProperties) : undefined}
     >
@@ -139,11 +146,23 @@ export function TechnologyHighlights({
             /* Циклийн цаагуур үсэрсэн слайд — харагдахгүй газраа шууд
                байрлалаа авна, эс тэгвээс дэлгэцийг хөндлөн гарна. */
             const frozen = dragging || slideJumped(i, from, active, total);
+            const photo = {
+              src: f.image,
+              alt: f.alt,
+              fill: true,
+              loading: "lazy",
+              draggable: false,
+              unoptimized: originalArt,
+              sizes: overlay ? "100vw" : "(max-width: 1023px) 100vw, 62vw",
+              className: "x50tech__img",
+            } as const;
+            const mobile = f.imageMobile && getImageProps({ ...photo, src: f.imageMobile, sizes: "100vw" }).props;
 
             return (
               <article
                 key={f.id}
                 className={`x50tech__row${isActive ? " is-active" : ""}`}
+                data-image={overlay ? f.image : undefined}
                 aria-hidden={!isActive}
                 style={{
                   transform: `translateX(calc(${off * 100}% + ${dragDx}px))`,
@@ -154,23 +173,24 @@ export function TechnologyHighlights({
                   {/* Гүний давхарга — зураг слайдаасаа 8% удаан хөдөлнө */}
                   <div
                     className="x50tech__parallax"
-                    style={{
+                    style={overlay ? undefined : {
                       transform: `translateX(calc(${off * 8}% - ${dragDx * 0.08}px))`,
                       ...(frozen ? { transition: "none" } : null),
                     }}
                   >
-                    <Image
-                      src={f.image}
-                      alt={f.alt}
-                      fill
-                      /* Хэсэг нь эхний дэлгэцээс доор тул урьдчилж ачаалахгүй */
-                      loading="lazy"
-                      placeholder="blur"
-                      blurDataURL={BLUR_DATA_URL}
-                      draggable={false}
-                      sizes="(max-width: 1023px) 100vw, 62vw"
-                      className="x50tech__img"
-                    />
+                    {mobile ? (
+                      <picture>
+                        <source media="(max-width: 599px)" srcSet={mobile.srcSet} sizes={mobile.sizes} />
+                        <img {...getImageProps(photo).props} alt={f.alt} />
+                      </picture>
+                    ) : (
+                      <Image
+                        {...photo}
+                        alt={f.alt}
+                        placeholder={originalArt ? "empty" : "blur"}
+                        blurDataURL={originalArt ? undefined : BLUR_DATA_URL}
+                      />
+                    )}
                   </div>
                 </div>
 
@@ -238,7 +258,7 @@ export function TechnologyHighlights({
 
         {/* Байрлалын жижиг тоолуур — зөвхөн нэртэй сонгогчтой хувилбарт.
             Хэсгийн хамгийн тод элемент болохгүйн тулд маш нам гүм. */}
-        {labelled && total > 1 && (
+        {!overlay && labelled && total > 1 && (
           <p className="x50tech__counter" aria-hidden>
             <span className="x50tech__counter-now">
               {String(active + 1).padStart(2, "0")}

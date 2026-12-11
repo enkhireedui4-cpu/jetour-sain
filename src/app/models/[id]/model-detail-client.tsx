@@ -28,11 +28,12 @@ import { Navbar } from "@/components/jetour/navbar";
 import { Footer } from "@/components/jetour/contact";
 import { CinematicSlider, type CinematicSlide } from "@/components/jetour/cinematic-slider";
 import { HeroVideo } from "@/components/jetour/hero-video";
+import { G700Hero } from "@/components/jetour/g700-hero";
 import { InteriorStory } from "@/components/jetour/interior-story";
 import { PremiumFeatures } from "@/components/jetour/premium-features";
 import { Spin360 } from "@/components/jetour/spin-360";
 import { modelInteriorPano } from "@/lib/model-interior";
-import { modelSpinFallback } from "@/lib/model-spin";
+import { modelSpin } from "@/lib/model-spin";
 import { SelectedPaintImage } from "@/components/jetour/selected-paint-image";
 import { ModelSections } from "@/components/jetour/model-sections";
 import { FilmStage, VideoSources } from "@/components/jetour/film-stage";
@@ -46,8 +47,11 @@ export default function ModelDetailClient({ model, children }: { model: CmsCarMo
 
 function ModelDetailContent({ model, children }: { model: CmsCarModel; children?: ReactNode }) {
   const d = model.details;
-  // T1 болон G700-ийн өнгийг 360° үзүүлэн дотроос сонгоно.
-  const colorImages = model.id === "t1" || model.id === "g700" ? [] : (d.colorImages ?? []);
+  const spin = modelSpin(model.id, d.spin360);
+  const cabin = modelInteriorPano(model.id);
+  const hasShowroom = Boolean(spin && cabin);
+  const viewerId = model.id === "t1" || model.id === "t2-phev" ? "colors" : "configurator";
+  const colorImages = hasShowroom ? [] : (d.colorImages ?? []);
   const [colorIdx, setColorIdx] = useState(0);
   const activeColor = colorImages[colorIdx];
   const studioTone = colorTone(activeColor?.hex);
@@ -84,10 +88,26 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
   const interiorHi = d.interiorHighlights ?? [];
   /* Технологийн онцлох — байвал "Онцлох боломжууд" слайдерыг ОРЛУУЛНА */
   const techHighlightRows = d.technologyHighlights ?? [];
-  /* 360° эргэлт — кадр байвал л гарна */
-  const spin = d.spin360?.colors?.length ? d.spin360 : modelSpinFallback(model.id);
   /* Нэмэлт хэсгүүд — шаблонд `slot`-оороо орно. Байхгүй загварт юу ч нэмэгдэхгүй. */
-  const extraSections = d.sections ?? [];
+  const t1Phev = model.id === "t1-phev";
+  const g700 = model.id === "g700";
+  const sectionLayouts = t1Phev
+    ? { comfort: "overlay", power: "original-overlay" } as const
+    : g700 ? { power: "original-peek" } as const : undefined;
+  const extraSections = (d.sections ?? []).map((section) => {
+    if (!t1Phev || section.id !== "comfort") return section;
+    return {
+      ...section,
+      items: section.items.map((item) => ({
+        ...item,
+        imageMobile: item.imageMobile ?? (
+          /^\/models\/t1-phev\/comfort\/wide\/0[1-3]\.webp$/.test(item.image)
+            ? item.image.replace("/wide/", "/tall/")
+            : undefined
+        ),
+      })),
+    };
+  });
   const afterExteriorAll = extraSections.filter((s) => s.slot === "after-exterior");
   /* "Гадна үзэмж"-ийг өөрөө өгүүлдэг хэсэг (id="exterior") хүртэлхийг салгана —
      бичлэг (`film`) яг түүний ДООР орохын тулд. Тийм хэсэггүй загварт хоосон. */
@@ -104,7 +124,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
     [
       { label: "Хөдөлгүүр", value: model.specs.engine },
       /* Нэршил нь АЛБАН ЁСНЫ БРОШЮРЫН "Техник үзүүлэлт" хүснэгтээр.
-         Эталон нь X50-ийн брошюр (хамгийн дэлгэрэнгүй, бүрэн тоноглолын
+         Нэршлийн үндэс нь X50-ийн брошюр (дэлгэрэнгүй тоноглолын
          жагсаалттай). ТЭМДЭГЛЭЛ: T2 PHEV-ийн брошюр ижил үзүүлэлтийг өөрөөр
          нэрлэдэг ("Мушгих хүч", "Хөдөлгүүрийн хүчин чадал") — сайт нэг
          жигд байхын тулд X50-ийнхийг баримталсан.
@@ -234,7 +254,9 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
       <div className="h-16" />
 
       {/* === Vehicle Hero === */}
-      {heroVideo ? (
+      {heroVideo && model.id === "g700" ? (
+        <G700Hero model={model} video={heroVideo} />
+      ) : heroVideo ? (
         /* Бичлэгтэй толгой — цагаан навигацийн доор, десктопод дэлгэцийн үлдсэн
            өндрийг дүүргэнэ. Утсан дээр 16:9 хэвээр (босоо кадрт тайрвал ихэнх
            кадраас зөвхөн бүдэг дунд хэсэг үлддэг). */
@@ -572,8 +594,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
                 {activeColor && <SelectedPaintImage src={activeColor.image} alt={`${model.name} — ${activeColor.name}`} sizes="100vw" />}
               </div>
 
-              {/* Баруун зах дагуу босоо өнгөний нэр (эталон конфигураторын
-                  тэмдэг). Swatch-ийн доор ижил нэр байгаа тул дэлгэц
+              {/* Баруун зах дагуу босоо өнгөний нэр. Swatch-ийн доор ижил нэр байгаа тул дэлгэц
                   уншигчид давхардуулахгүй — зөвхөн харааны элемент. */}
               {studioPro && activeColor && (
                 <p className="color-studio__vname" aria-hidden>
@@ -590,16 +611,17 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
              эргүүлж, өнгийг нь сонгож "танилцаад", дараа нь бэлтгэсэн
              editorial зургуудыг үзэх нь илүү жамаараа. === */}
       {spin && (
-        <section id={model.id === "t1" ? "colors" : "configurator"} className="scroll-mt-16">
+        <section id={viewerId} className="scroll-mt-16">
           <Spin360
             colors={spin.colors}
             alt={model.name}
             heading={spin.title ?? "Гадна төрх"}
             headingEn={spin.titleEn}
             startFrame={spin.startFrame ?? 0}
-            interior={modelInteriorPano(model.id)}
+            className={hasShowroom ? "spin--showroom" : undefined}
+            interior={cabin}
             specsHref={primarySpecs.length > 0 ? "#specs" : undefined}
-            lockScrollInCabin={model.id === "t1" || model.id === "g700"}
+            lockScrollInCabin={hasShowroom}
           />
         </section>
       )}
@@ -657,7 +679,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
       {/* Гадна үзэмжийн ДАРАА орох нэмэлт хэсгүүд (жишээ нь нарийн
           дэлгэрэнгүй — гэрэл / түлхүүр / бариул, дараа нь орон зай). */}
       {afterExterior.length > 0 && (
-        <ModelSections sections={afterExterior} alt={model.name} />
+        <ModelSections sections={afterExterior} alt={model.name} sectionLayouts={sectionLayouts} />
       )}
 
       {/* === Дотор салон ===
@@ -741,7 +763,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
       {/* Салоны ДАРАА орох нэмэлт хэсгүүд (тав тухын шийдэл, хүчин чадал,
           аюулгүй байдал). */}
       {afterInterior.length > 0 && (
-        <ModelSections sections={afterInterior} alt={model.name} />
+        <ModelSections sections={afterInterior} alt={model.name} sectionLayouts={sectionLayouts} />
       )}
 
       {/* === Бичлэг — "Дотор салон"-ы дараа. Дарж тоглуулна. === */}
@@ -1308,7 +1330,7 @@ function ResponsiveSlideImage({
 }
 
 /**
- * Дэлгэц дүүрэн, гүйж (translateX) солигддог том слайдер — global сайтын маяг.
+ * Дэлгэц дүүрэн, translateX шилжилттэй зургийн слайдер.
  * Сум дарахад дараагийн зураг урсаж орж ирнэ; 5 сек тутам автоматаар солигдоно.
  */
 function ShowcaseSlider({
@@ -1462,9 +1484,8 @@ function ShowcaseSlider({
             })}
           </div>
 
-          {/* Утасны сумнууд — зургийн хоёр захад, босоо голдоо.
-              Албан ёсны JETOUR сайтууд утсан дээр яг ийм байрлалтай: хуруу
-              зургаас гаралгүй шилжүүлнэ. Десктоп дээр эдгээр далд болж,
+          {/* Утасны сумнууд зургийн хоёр захад, босоо голдоо байрлана.
+              Десктоп дээр эдгээр далд болж,
               доорх толгойн сумнууд ажиллана (нэг л хувилбар хүртээмжийн
               модонд байна — давхардал үүсэхгүй). */}
           {slides.length > 1 && (

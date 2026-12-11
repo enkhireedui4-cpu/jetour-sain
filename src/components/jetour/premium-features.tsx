@@ -40,6 +40,7 @@ export function PremiumFeatures({
   subtitle,
   features,
   autoplay = true,
+  originalArt = false,
 }: {
   /** Хэсгийн `id`. Анхдагч `"interior"` — салоны слотод байрлах үед. Салон
    *  биш агуулгад (жишээ нь T1-ийн "Бартаат чадвар") өөр `id` дамжуулна. */
@@ -51,6 +52,7 @@ export function PremiumFeatures({
   subtitle?: string;
   features: PremiumFeature[];
   autoplay?: boolean;
+  originalArt?: boolean;
 }) {
   const total = features.length;
   /** Одоогийн ба өмнөх слайд — өмнөхийг циклийн "үсрэлт"-ийг илрүүлэхэд хэрэглэнэ */
@@ -118,7 +120,7 @@ export function PremiumFeatures({
   return (
     <section
       id={id}
-      className="x50pf scroll-mt-16"
+      className={`x50pf scroll-mt-16${originalArt ? " x50pf--original-art" : ""}`}
       aria-labelledby={headingId}
     >
       {/* --- Толгой --- */}
@@ -187,15 +189,16 @@ export function PremiumFeatures({
                     alt={f.alt}
                     fill
                     sizes="(max-width: 639px) 88vw, (max-width: 1023px) 79vw, (max-width: 1279px) 70vw, min(63vw, 1050px)"
-                    placeholder="blur"
-                    blurDataURL={BLUR_DATA_URL}
-                    priority={i === 0}
-                    loading={i === 0 ? undefined : "lazy"}
+                    unoptimized={originalArt}
+                    placeholder={originalArt ? "empty" : "blur"}
+                    blurDataURL={originalArt ? undefined : BLUR_DATA_URL}
+                    priority={!originalArt && i === 0}
+                    loading={originalArt || i > 0 ? "lazy" : undefined}
                     draggable={false}
-                    style={{ objectPosition: f.objectPosition ?? "center" }}
+                    style={f.objectPosition ? { objectPosition: f.objectPosition } : undefined}
                     className="x50pf__img"
                   />
-                  <div className="x50pf__scrim" aria-hidden />
+                  {!originalArt && <div className="x50pf__scrim" aria-hidden />}
                 </div>
 
                 <div className="x50pf__copy">

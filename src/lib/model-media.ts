@@ -9,6 +9,18 @@
  * харагддаг тул configurator маягийн үзүүлэлтэд тохиромжтой.
  */
 
+const MODEL_DISPLAY_ORDER = ["g700", "t1", "t1-phev", "t2", "t2-phev", "x70-plus", "x50", "x1"];
+
+function modelDisplayRank(id: string): number {
+  const rank = MODEL_DISPLAY_ORDER.indexOf(id);
+  return rank === -1 ? MODEL_DISPLAY_ORDER.length : rank;
+}
+
+/** Нүүрийн сонгогч болон дээд цэсний дараалал. Шинэ загварууд араас нь орно. */
+export function compareModelDisplayOrder(a: { id: string }, b: { id: string }): number {
+  return modelDisplayRank(a.id) - modelDisplayRank(b.id);
+}
+
 /** id → тунгалаг cutout зураг */
 const MODEL_CUTOUT: Record<string, string> = {
   "x70-plus": "/menu/x70-plus.webp",

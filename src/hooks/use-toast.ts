@@ -1,6 +1,6 @@
 "use client"
 
-// Inspired by react-hot-toast library
+// Нэг зэрэг харагдах toast болон хаалтын хугацааг удирдана.
 import * as React from "react"
 
 import type {

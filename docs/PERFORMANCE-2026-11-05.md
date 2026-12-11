@@ -10,10 +10,6 @@
 - Both static colour selector layouts now request only the selected responsive Next image near the viewport. Byte progress is shown when the response supplies a length; otherwise it stays at 1% until the image is decoded. A two-image/48 MiB estimated decoded cache supports instant return. Previous images remain visible during transfer, failure and retry; stale responses cannot replace the current selection.
 - Paint transitions take 240ms and respect reduced-motion preferences. Existing specifications, forms, database content, authentication and analytics were not changed.
 
-## Reference
-
-The public [Jetour Global T2 viewer](https://jetourglobal.com/T2/) was inspected during the preceding CHERY work using the reverse-engineer-anything skill. The selected-angle priority, selected-only colour requests, cached return and compact percentage mask inform these changes. This implementation counts successful decodes and exposes errors rather than copying the reference's error-counting behaviour. No backend behaviour was inferred.
-
 ## Verification
 
 - 360 generated assets verified for 640px width, WebP format and transparency (`node scripts/prepare-spin-mobile.mjs --verify`).

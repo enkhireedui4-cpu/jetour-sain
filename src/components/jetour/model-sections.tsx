@@ -15,8 +15,7 @@ import type { ModelSection, ModelSectionItem } from "@/lib/cms";
 /**
  * Загварын хуудасны нэмэлт хэсгүүд — таван хэв.
  *
- * Тав нь албан ёсны JETOUR хуудсуудын жинхэнэ зохиомжоос авсан бөгөөд
- * АГУУЛГЫН ХЭЛБЭРЭЭР сонгогдоно, гоёл биш:
+ * Агуулгын хэлбэрт тохируулан дараах зохиомжуудаас сонгоно:
  *
  *  · `stage`  — ДЭЛГЭЦ ДҮҮРЭН кино кадар: гарчиг зургийн дээд талд голлож,
  *    тайлбар доод зүүн хэсэгт, сум кадрын хоёр захад. Нэг том сэдвийг
@@ -31,20 +30,30 @@ import type { ModelSection, ModelSectionItem } from "@/lib/cms";
  *
  * `stage` ба `peek` хоёрыг СОЛИН хэрэглэвэл хуудсанд хэмнэл гарна.
  */
-export function ModelSections({ sections, alt }: { sections: ModelSection[]; alt: string }) {
+export function ModelSections({ sections, alt, sectionLayouts }: {
+  sections: ModelSection[];
+  alt: string;
+  sectionLayouts?: Readonly<Partial<Record<string, "overlay" | "original-overlay" | "original-peek">>>;
+}) {
   return (
     <>
       {sections.map((s) => {
-        if (s.kind === "spread") return <ModelSpread key={s.id} section={s} alt={alt} />;
-        if (s.kind === "band") return <ModelBand key={s.id} section={s} alt={alt} />;
-        if (s.kind === "stage") return <ModelStage key={s.id} section={s} alt={alt} />;
-        if (s.kind === "peek")
+        const layout = sectionLayouts?.[s.id];
+        const overlay = layout === "overlay" || layout === "original-overlay";
+        const originalPeek = layout === "original-peek";
+        const kind = originalPeek ? "peek" : overlay ? "strip" : s.kind;
+        if (kind === "spread") return <ModelSpread key={s.id} section={s} alt={alt} />;
+        if (kind === "band") return <ModelBand key={s.id} section={s} alt={alt} />;
+        if (kind === "stage") return <ModelStage key={s.id} section={s} alt={alt} />;
+        if (kind === "peek")
           return (
             <PremiumFeatures
               key={s.id}
               id={s.id}
               title={s.title ?? ""}
               subtitle={s.subtitle}
+              originalArt={originalPeek}
+              autoplay={!originalPeek}
               features={s.items.map((it, i) => ({
                 id: `${s.id}-${i}`,
                 title: it.title ?? "",
@@ -61,12 +70,14 @@ export function ModelSections({ sections, alt }: { sections: ModelSection[]; alt
             title={s.title ?? ""}
             subtitle={s.subtitle}
             aspect={s.aspect?.wide}
-            layout={s.stripLayout}
+            layout={overlay ? "overlay" : s.stripLayout}
+            originalArt={layout === "original-overlay"}
             items={s.items.map((it, i) => ({
               id: `${s.id}-${i}`,
               title: it.title ?? "",
               description: it.text ?? "",
               image: it.image,
+              imageMobile: overlay ? it.imageMobile : undefined,
               alt: it.alt ?? `${alt} — ${it.title ?? ""}`,
               label: it.label,
             }))}
@@ -238,22 +249,10 @@ function SpreadCaption({ item, slot }: { item: ModelSectionItem; slot: "a" | "m"
    ============================================================ */
 
 /**
- * Загварын нэг том сэдвийг гурав хүртэл кадраар өгүүлэх блок.
- *
- * Эталон: албан ёсны JETOUR хуудасны "PIONEERING CROSSOVER DESIGN" — гарчиг
- * зургийн ДЭЭД ТАЛД голлож, тайлбар доод зүүн хэсэгт, сум нь кадрын хоёр
- * зах дээр. Дараах гурван зүйлээр САЙЖРУУЛСАН:
- *
- *  1. Хүрэлцээ — эталон нь цайвар тэнгэр дээр цагаан гарчиг тавьдаг тул
- *     бараг уншигдахгүй. Энд дээд ба доод хөшгийн хүчийг эх зургийн жинхэнэ
- *     пикселээс хэмжиж (4.5:1) сонгосон.
- *  2. Багцын хэмжээ — эталонд хэдэн кадр байгаа нь мэдэгдэхгүй. Энд доор
- *     сегментчилсэн зурвас: аль нь хэд дэх нь харагдана.
- *  3. Чирэлт — зураг хуруу дагаж 1:1 хөдөлж, цикл эргэлт нь ХАМГИЙН ДӨТ
- *     талаас орж ирнэ (`cyclicOffset`) — бүх кадраар ухарч буцахгүй.
- *
- * Хүртээмж: сум нь жинхэнэ товч, гарын сум ажиллана, одоогийн кадрыг
- * `role="status"`-аар мэдэгдэнэ, хөдөлгөөн мэдрэмтгий үед эффект унтарна.
+ * Нэг сэдвийн зургуудыг бүтэн өргөнөөр харуулах слайдер.
+ * Гарчиг дээд хэсэгт, тайлбар доод зүүн талд байрлана.
+ * Чирэлт, гарын сум, байрлалын зурвасаар удирдана.
+ * Одоогийн кадрыг `role="status"`-аар мэдэгдэнэ.
  */
 function ModelStage({ section, alt }: { section: ModelSection; alt: string }) {
   const items = section.items;
@@ -318,10 +317,7 @@ function ModelStage({ section, alt }: { section: ModelSection; alt: string }) {
           );
         })}
 
-        {/* Текст зурган ДЭЭР, хайрцаг ба хөшиггүй.
-            Эталонтой ижил байрлал: гарчиг дээд талд голлож, тайлбар доод
-            зүүн хэсэгт. Уншигдац нь сайтад аль хэдийн туршсан НЯГТ ГЛИФ
-            СҮҮДРЭЭР (`.vhero__name`-тэй ижил) — зургийг бүрхэхгүй. */}
+        {/* Гарчиг дээд талд голлож, тайлбар доод зүүн хэсэгт байрлана. */}
         {section.title && <h2 className="xstage__title">{section.title}</h2>}
 
         <div className="xstage__copy" key={cur.image}>
@@ -392,8 +388,7 @@ function ModelStage({ section, alt }: { section: ModelSection; alt: string }) {
  * хайрцгийг 56%-аар хязгаарласан.
  *
  * Утас — 233px өндөр кадарт дөрвөн мөр текст давхарлах нь уншигдахгүй тул
- * тайлбар зургийн ДООР, хэсгийн өөрийн бараан дэвсгэр дээр гарна (эталон
- * сайтын утасны хувилбар ч ийм).
+ * тайлбар зургийн доор, хэсгийн өөрийн бараан дэвсгэр дээр гарна.
  */
 function ModelBand({ section, alt }: { section: ModelSection; alt: string }) {
   const item = section.items[0];

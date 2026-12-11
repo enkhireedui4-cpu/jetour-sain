@@ -1,0 +1,168 @@
+.hero {
+  --metrics-bottom: max(5.25rem, 8svh);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: max(31rem, calc(100svh - 4rem));
+  overflow: hidden;
+  background: #17181b;
+  color: #fff;
+}
+
+.heading {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: max(2.75rem, calc(18.5svh - 4rem));
+  inset-inline: 0.625rem;
+  text-align: center;
+}
+
+.heading h1 {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1;
+}
+
+.wordmark {
+  display: block;
+  width: clamp(10rem, 56vw, 19rem);
+  height: auto;
+  margin-inline: auto;
+  filter: brightness(0) invert(1);
+}
+
+.subtitle {
+  margin: clamp(1rem, 4.8vw, 1.5rem) auto 0;
+  font-size: clamp(0.7rem, 3.65vw, 1rem);
+  line-height: 1.35;
+}
+
+.powertrain {
+  margin: 0.85rem auto 0;
+}
+
+.powertrainBadge {
+  display: block;
+  width: min(100%, var(--badge-width, 9rem));
+  height: auto;
+  margin-inline: auto;
+}
+
+.metrics {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  width: min(30rem, calc(100% - 2rem));
+  margin: 0 auto calc(var(--metrics-bottom) + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+
+.metrics > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.metrics dt {
+  font-size: clamp(0.7rem, 1.1vw, 1rem);
+  line-height: 1.3;
+  color: rgb(255 255 255 / 87%);
+}
+
+.metrics dd {
+  margin: 0;
+  font-size: clamp(1.25rem, 5.6vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.playback {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: 1rem;
+  inset-block-end: calc(var(--metrics-bottom) + 4.25rem + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgb(255 255 255 / 72%);
+  border-radius: 50%;
+  background: rgb(14 14 16 / 26%);
+  color: #fff;
+  cursor: pointer;
+}
+
+.playback:hover {
+  background: rgb(14 14 16 / 58%);
+}
+
+.playback:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+@media (width < 1024px) {
+  .metrics > .desktopMetric {
+    display: none;
+  }
+
+  .metrics > div + div {
+    border-inline-start: 1px solid rgb(255 255 255 / 22%);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    --metrics-bottom: max(5.25rem, 9svh);
+    --playback-edge: clamp(1.5rem, 3.1vw, 4rem);
+    --playback-size: clamp(3rem, 3.5vw, 3.5rem);
+    min-height: max(32.5rem, calc(100svh - 4rem));
+  }
+
+  .heading {
+    inset-block-start: max(5.25rem, calc(28.5svh - 4rem));
+  }
+
+  .wordmark {
+    width: clamp(15rem, 22.5vw, 36rem);
+  }
+
+  .subtitle {
+    margin-block-start: clamp(1.25rem, 2vw, 2.75rem);
+    font-size: clamp(1rem, 1.38vw, 1.75rem);
+  }
+
+  .powertrain {
+    --badge-width: clamp(8.75rem, 13.5vw, 13rem);
+  }
+
+  .metrics {
+    grid-template-columns: 1fr 1.5fr 1fr;
+    width: min(85rem, calc(100% - 2 * (var(--playback-edge) + var(--playback-size) + 0.75rem)));
+  }
+
+  .metrics > div {
+    gap: 0.65rem;
+    padding-inline: 0.7rem;
+  }
+
+  .metrics > div + div {
+    border-inline-start: 1px solid rgb(255 255 255 / 26%);
+  }
+
+  .metrics dd {
+    font-size: clamp(1.35rem, 2.42vw, 3.2rem);
+  }
+
+  .playback {
+    inset-inline-end: var(--playback-edge);
+    inset-block-end: calc(var(--metrics-bottom) + 0.25rem);
+    width: var(--playback-size);
+    height: var(--playback-size);
+  }
+}

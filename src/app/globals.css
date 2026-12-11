@@ -2772,18 +2772,98 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
+.x50pf--original-art {
+  padding-block: clamp(2.75rem, 5vw, 5.5rem);
+}
 
-/* ============================================================
-   ТЕХНОЛОГИЙН ОНЦЛОХ — тайван editorial блок (каталог биш)
-   ============================================================
-   Зарчим: зураг давамгайлна, текст цөөн. Слайдер/товч/badge байхгүй тул
-   хуудсанд нэмэлт харилцан үйлдэл, JS ачаалал үүсгэхгүй. Хуудасны бусад
-   хэсэгтэй ижил цагаан суурь — шинэ визуал сэдэв нэмэхгүй.
-   ============================================================ */
+.x50pf--original-art .x50pf__stage {
+  display: grid;
+  grid-template: auto / minmax(0, 1fr);
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.x50pf--original-art .x50pf__slide {
+  position: relative;
+  inset-block: auto;
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template: auto / minmax(0, 1fr);
+}
+
+.x50pf--original-art .x50pf__slide.is-near {
+  opacity: 1;
+}
+
+.x50pf--original-art .x50pf__slide.is-active {
+  transform: translateX(var(--pf-drag, 0px));
+}
+
+.x50pf--original-art .x50pf__media {
+  grid-area: 1 / 1;
+  aspect-ratio: 16 / 9;
+  background: #96B2CD;
+  box-shadow: none;
+}
+
+.x50pf--original-art .x50pf__img {
+  object-fit: contain;
+}
+
+.x50pf--original-art .x50pf__copy {
+  --pf-ink: #FFF;
+  --pf-body: #F0F1F3;
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  inset: auto;
+  z-index: 2;
+  padding: clamp(1.25rem, 2.5vw, 2.5rem);
+  background: transparent;
+  transform: none;
+  pointer-events: none;
+}
+
+.x50pf--original-art .x50pf__feature-title {
+  font-size: clamp(1.25rem, 2.1vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.x50pf--original-art .x50pf__text {
+  margin-top: 0.5rem;
+  max-width: 60ch;
+  font-size: clamp(0.875rem, 1.1vw, 1rem);
+  line-height: 1.5;
+}
+
+.x50pf--original-art .x50pf__slide.is-active :is(.x50pf__feature-title, .x50pf__text) {
+  animation: none;
+}
+
+.x50pf--original-art .x50pf__nav {
+  grid-area: 1 / 1 / 2 / 2;
+  top: 50%;
+}
+
+@media (max-width: 639px) {
+  .x50pf--original-art .x50pf__media {
+    aspect-ratio: 4 / 5;
+  }
+
+  .x50pf--original-art .x50pf__img {
+    object-position: center 22%;
+  }
+
+  .x50pf--original-art .x50pf__nav {
+    top: 35%;
+  }
+}
+
+
 /* ============================================================
    ТЕХНОЛОГИ — слайдер (десктоп ба утас нэг зохиомжтой)
 
-   Эталон: албан ёсны JETOUR сайтын "INTELLIGENT DRIVING" блок.
     • Толгой ГОЛЛОНО: том том үсэг, ХӨНГӨН жин (400), доор нэг мөр тайлбар.
     • Десктоп — зүүнд том зураг, баруунд нэр ба өгүүлбэр (тэнхлэгээр голлоно).
     • Утас — зургийн карт, доор нь голлосон нэр/өгүүлбэр.
@@ -2828,7 +2908,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
      фонтоор тооцогдоно).  нь голлуулна. */
   margin: 0 auto;
   max-width: 22ch;
-  /* Хөнгөн жин + тэгш мөрийн зай = агаартай, тайван (эталонтой ижил) */
+  /* Гарчгийн хөнгөн жин, тогтмол мөрийн зай. */
   font-size: clamp(28px, 4.6vw, 52px);
   font-weight: 400;
   line-height: 1.02;
@@ -3598,51 +3678,54 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   .spin__swatches:has(> .spin__swatch:nth-child(7)) { gap: 4px; }
 }
 
-[data-model="t1"] .spin__mode[aria-selected="true"]::after {
+:is([data-model="t1"], [data-model="t1-phev"], [data-model="t2"], [data-model="t2-phev"]) .spin--showroom .spin__mode[aria-selected="true"]::after {
   background: #E20A17;
 }
 
-[data-model="t1"] .spin__spec:is(:hover, :active) {
+:is([data-model="t1"], [data-model="t1-phev"], [data-model="t2"], [data-model="t2-phev"]) .spin--showroom .spin__spec:is(:hover, :active) {
   border-color: #E20A17;
   background: #E20A17;
   color: #FFFFFF;
 }
 
-[data-model="t1"] .spin__floor { display: none; }
+:is([data-model="t1"], [data-model="t1-phev"], [data-model="t2"], [data-model="t2-phev"]) .spin--showroom .spin__floor { display: none; }
 
+/* Гадна тал ба салон утасны дэлгэцийг ижил өндрөөр эзэлнэ. */
 @media (max-width: 767.98px) {
-  :is([data-model="t1"], [data-model="g700"]) .spin--modes {
+  .spin--showroom {
+    --spin-mobile-frame-width: 128%;
     --spin-mobile-gutter: clamp(12px, 6.4vw, 32px);
     --spin-mobile-palette-bottom: calc(clamp(44px, 9.8svh, 104px) + env(safe-area-inset-bottom, 0px));
     padding-block: 0;
   }
 
-  :is([data-model="t1"], [data-model="g700"]) .spin__top {
+  .spin--showroom .spin__top {
     top: clamp(16px, calc(12.3svh - 64px), 72px);
     padding-inline: var(--spin-mobile-gutter);
   }
 
-  :is([data-model="t1"], [data-model="g700"]) .spin__stage {
+  .spin--showroom .spin__stage {
     position: absolute;
     inset: 0 0 min(64px, 10svh);
     overflow: clip;
   }
 
-  :is([data-model="t1"], [data-model="g700"]) .spin__frame {
+  .spin--showroom .spin__frame {
     inset-inline: calc((100% - var(--spin-mobile-frame-width)) / 2);
     width: var(--spin-mobile-frame-width);
     max-width: none;
   }
 
-  [data-model="t1"] .spin--modes { --spin-mobile-frame-width: 138%; }
-  [data-model="g700"] .spin--modes { --spin-mobile-frame-width: 134%; }
-  :is([data-model="t1"], [data-model="g700"]) .spin__floor { display: none; }
-  :is([data-model="t1"], [data-model="g700"]) .spin__spec { min-height: 44px; }
-  :is([data-model="t1"], [data-model="g700"]) .spin__stage .spin__hint {
+  [data-model="t1"] .spin--showroom { --spin-mobile-frame-width: 138%; }
+  [data-model="t1-phev"] .spin--showroom { --spin-mobile-frame-width: 130%; }
+  [data-model="g700"] .spin--showroom { --spin-mobile-frame-width: 134%; }
+  .spin--showroom .spin__floor { display: none; }
+  .spin--showroom .spin__spec { min-height: 44px; }
+  .spin--showroom .spin__stage .spin__hint {
     bottom: calc(var(--spin-mobile-palette-bottom) + 14px);
   }
 
-  :is([data-model="t1"], [data-model="g700"]) .spin__colors {
+  .spin--showroom .spin__colors {
     position: absolute;
     inset-inline: 0;
     bottom: calc(var(--spin-mobile-palette-bottom) - 24px);
@@ -3650,7 +3733,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     margin-top: 0;
   }
 
-  :is([data-model="t1"], [data-model="g700"]) .spin__colors .spin__swatches {
+  .spin--showroom .spin__colors .spin__swatches {
     max-width: calc(100% - 8px);
     justify-content: center;
     flex-wrap: wrap;
@@ -3660,19 +3743,19 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     background: rgba(23, 24, 27, 0.045);
   }
 
-  :is([data-model="t1"], [data-model="g700"]) .spin__trims {
+  .spin--showroom .spin__trims {
     inset-inline: var(--spin-mobile-gutter);
     bottom: calc(var(--spin-mobile-palette-bottom) - 24px);
     align-items: flex-start;
     gap: 5px;
   }
 
-  :is([data-model="t1"], [data-model="g700"]) .spin__trims .spin__swatches {
+  .spin--showroom .spin__trims .spin__swatches {
     gap: 0;
     padding-inline: 7px;
   }
 
-  :is([data-model="t1"], [data-model="g700"]) .spin__trims .spin__colorname {
+  .spin--showroom .spin__trims .spin__colorname {
     align-self: flex-start;
     margin-inline: 8px;
   }
@@ -3686,7 +3769,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
 }
 
 @media (max-width: 360px) {
-  :is([data-model="t1"], [data-model="g700"]) .spin__controls { gap: 10px; }
+  .spin--showroom .spin__controls { gap: 10px; }
 }
 
 /* utas-v111 */
@@ -3792,7 +3875,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
 
    2 баганат тор нь 160px нарийн болж, монгол шошгууд ("Газраас тэнхлэг
    хүртэлх зай") хоёр мөр болж тасардаг байв. Бүтэн өргөний мөр нь шошго
-   зүүн, утга баруун — албан ёсны техникийн хуудасны маяг.
+   зүүн талд, утга баруун талд байрлана.
    ============================================================ */
 @media (max-width: 639.98px) {
   [data-model="t2"] .spec-grid {
@@ -3832,7 +3915,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
 /* ============================================================
    Showcase — УТАСНЫ тухтай харагдац
 
-   Албан ёсны JETOUR сайтуудын утасны хэв маяг:
+   Утасны зохиомж:
     • Гарчиг том, ГОЛЛОСОН, дараа нь нэг мөр дэд гарчиг.
     • Зургийн хоёр захад дөрвөлжин сум (босоо голдоо) — хуруу зургаас
       гаралгүй шилжүүлнэ.
@@ -4159,8 +4242,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
    НЭМЭЛТ ХЭСГҮҮД — spread / band
    (`ModelSections`, `src/components/jetour/model-sections.tsx`)
 
-   Эталон: албан ёсны JETOUR загварын хуудсуудын гурван зохиомж.
-   Гурвуулаа АГУУЛГЫН хэлбэрээр сонгогддог, гоёл биш — доорх тайлбарыг үз.
+   Агуулгын хэлбэрт тохирсон зохиомжийг `ModelSections` сонгоно.
    ============================================================ */
 
 /* ------------------------------------------------------------
@@ -4460,10 +4542,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
 
 /* ------------------------------------------------------------
    STAGE — дэлгэц дүүрэн кино кадар, текст нь зурган ДЭЭР
-   (`ModelStage`; эталон: JETOUR-ын "PIONEERING CROSSOVER DESIGN" /
-   "INTELLIGENT CABIN FOR SEAMLESS COMFORT")
-
-   Байрлал нь эталонтой ижил: гарчиг дээд талд голлож, тайлбар доод зүүн.
+   `ModelStage`: гарчиг дээд талд голлож, тайлбар доод зүүн талд байрлана.
 
    УНШИГДАЦ — хайрцаг ба хөшиггүйгээр.
    Эдгээр 14 кадрын гэрэлтэлтийг canvas-аар хэмжсэн: дээд зурвасын хамгийн
@@ -4753,15 +4832,15 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
 /* ------------------------------------------------------------
    ӨНГӨНИЙ СТУДИ — ДЭЛГЭРЭНГҮЙ хувилбар (`.color-studio--pro`)
 
-   Эталон: албан ёсны JETOUR конфигуратор — зүүн талд гурван гол үзүүлэлт
-   нимгэн зураастай, голд машин, баруун зах дагуу өнгөний нэр босоо.
+   Зүүн талд гурван гол үзүүлэлт, голд машин,
+   баруун зах дагуу өнгөний нэр босоо байрлана.
 
-   Гурван ЗАСВАР эталонтой харьцуулбал:
+   Харагдацын зарчим:
     1. Машин БҮТНЭЭР. Эх render 952×476 (2.00) байхад тайз 2.58 харьцаатай
        `object-cover`-той байсан тул өндрийн 22% тайрагдаж дугуй хоёулаа
        хасагдаж байв. Тайзыг эх харьцаанд нь тааруулж `contain` болгов.
     2. Тоо нь ЗУРАГТАЙ ЗЭРЭГ харагдана — өнгө сонгож байхдаа "юу авч байгаа"
-       гэдэг нь мэдэгдэнэ (эталонд ч ийм, гэхдээ бидэнд брошюрын баталсан тоо).
+       гэдэг нь мэдэгдэнэ. Үзүүлэлтийг брошюрын өгөгдлөөс авна.
     3. Дэвсгэр нь сонгосон будгийн тонд ЗӨӨЛӨН орно (өмнөх кодоос) — өнгө
        сонгоход бүтэн танхим өнгө авах мэдрэмж.
    ------------------------------------------------------------ */
@@ -4907,7 +4986,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
    мэдрэмж өгнө. Тиймээс сүүдэр ч хэрэггүй.
 
    Танилцуулга нь ДЕСКТОПТ ч гарна: тусгайлсан загварын хуудсанд машины нэр
-   ба төрөл нь толгой дээр байх нь албан ёсны автомашины сайтын хэм. */
+   ба төрөл нь толгой дээр харагдана. */
 [data-model="t1-phev"] .vhero__overlay {
   position: absolute;
   inset-inline: 0;
@@ -5067,8 +5146,8 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
    `strip` — НЭРТЭЙ сонгогч (зүйлд `label` байвал)
    ============================================================
    Анхдагч зурвас нь зүгээр нимгэн зам: тухайн зүйл юу болохыг зөвхөн зураг
-   сольсны дараа мэднэ. Шошго өгвөл сонгогч нь эталон автомашины сайтуудын
-   хэвээр НЭРТЭЙ болно — хэрэглэгч дарахаасаа өмнө юу харахаа мэднэ.
+   сольсны дараа мэднэ. Шошготой сонгогч нь слайдын агуулгыг
+   зураг солихоос өмнө харуулна.
 
    Хайрцаг, хүрээ, сүүдэр НЭМЭХГҮЙ: зөвхөн 2px зам + бичвэр. Улаан нь
    зөвхөн идэвхтэй замд (өмнөхтэй ижил). */
@@ -5297,44 +5376,269 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   line-height: 1.5;
 }
 
-/* --- T1 PHEV · 360° тайз: машинд илүү зай --------------------------------
-   Хэсэг нь `100svh - 64px` тул тайзны өндөр = үлдсэн зай. Толгой, өнгөний
-   сонголт, дээд/доод зайг нягтруулснаар тайз ~42px өндөрсөж, машин
-   тайралтгүйгээр (`contain`) томорно. Хоосон зайг БҮРЭН устгахгүй — зөвхөн
-   элементүүдийн хоорондын хэмнэлийг зорилготой болгов.
-
-   Зөвхөн T1 PHEV: T2 ч ижил компонент хэрэглэдэг тул түүний батлагдсан
-   харагдац хөндөгдөхгүй. */
-[data-model="t1-phev"] .spin {
-  padding-block: clamp(18px, 1.8vw, 28px) clamp(18px, 1.8vw, 28px);
+/* Full-width carousels with copy and controls over the image. */
+.x50tech--overlay {
+  --tech-ink: #FFF;
+  --tech-muted: #E4E7EB;
+  --tech-line: rgb(255 255 255 / 46%);
+  /* 64 px navigation bar plus its bottom border. */
+  --overlay-nav-height: calc(4rem + 1px);
+  --overlay-inset: clamp(1.25rem, 3.4vw, 5rem);
+  --overlay-dock-inset: max(var(--overlay-inset), calc(5.5rem + env(safe-area-inset-right, 0px)));
+  --overlay-controls: 7rem;
+  --overlay-footer: 3.4rem;
+  padding-block: 0;
+  scroll-margin-top: var(--overlay-nav-height);
 }
 
-[data-model="t1-phev"] .spin__id {
-  margin-bottom: clamp(8px, 1vw, 14px);
+.x50tech--overlay:has(.x50tech__progress--named) {
+  --overlay-footer: 4.75rem;
 }
 
-[data-model="t1-phev"] .spin__colors {
-  margin-top: clamp(14px, 1.8vw, 24px);
+.x50tech--overlay > .container-page {
+  display: grid;
+  width: 100%;
+  isolation: isolate;
 }
 
-/* --- T1 PHEV · утас: тайзны хоосон зайг нягтруулав ---------------------
-   `.spin` нь `100svh - 64px` тул тайз үлдсэн зайг бүхэлд эзэлдэг (568px),
-   гэвч зураг 1073×610 харьцаагаар 375px өргөнд ердөө 213px өндөр — тайз
-   дотор 355px хоосон зай үүсч, машин том зайн дунд бага харагддаг байв.
+.x50tech--overlay :is(.x50tech__head, .x50tech__list, .x50tech__progress) {
+  grid-area: 1 / 1;
+}
 
-   Тайзыг зургийн харьцаанд тааруулж (амьсгалтай), хэсгийн албадсан бүтэн
-   өндрийг утсанд суллав: машин 67.5% өргөнөөр хэвээр, зай нь зорилготой
-   болно. Десктоп ба T2 хөндөгдөхгүй. */
-@media (max-width: 767.98px) {
-  [data-model="t1-phev"] .spin {
-    min-height: 0;
+.x50tech.x50tech--overlay .x50tech__head {
+  align-self: start;
+  z-index: 1;
+  margin: 0;
+  padding: var(--overlay-inset);
+  text-align: start;
+  pointer-events: none;
+}
+
+.x50tech--overlay .x50tech__title {
+  margin: 0;
+  max-width: none;
+  font-size: clamp(1.8rem, 3.9vw, 3.85rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-transform: none;
+  text-shadow: 0 2px 12px rgb(8 12 18 / 65%);
+}
+
+.x50tech--overlay .x50tech__sub {
+  margin: 0.6rem 0 0;
+  font-size: clamp(0.875rem, 1.2vw, 1.0625rem);
+}
+
+.x50tech--overlay .x50tech__list {
+  min-height: 0;
+  height: calc(100vh - var(--overlay-nav-height));
+  height: calc(100dvh - var(--overlay-nav-height));
+  background: #12161D;
+}
+
+.x50tech--overlay .x50tech__list:focus-visible {
+  outline: 2px solid #E2231A;
+  outline-offset: -3px;
+}
+
+.x50tech--overlay .x50tech__row {
+  display: grid;
+  align-items: stretch;
+  gap: 0;
+}
+
+.x50tech--overlay :is(.x50tech__media, .x50tech__copy) {
+  grid-area: 1 / 1;
+}
+
+.x50tech.x50tech--overlay .x50tech__media {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  aspect-ratio: auto;
+  background: #12161D;
+}
+
+.x50tech--overlay .x50tech__parallax {
+  inset: 0;
+  width: 100%;
+}
+
+.x50tech--overlay .x50tech__media::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(8 12 18 / 79%), transparent 33%),
+    linear-gradient(0deg, rgb(8 12 18 / 96%), rgb(8 12 18 / 78%) 21%, transparent 54%);
+}
+
+.x50tech--overlay .x50tech__copy {
+  position: relative;
+  align-self: end;
+  padding: 0 var(--overlay-inset) calc(var(--overlay-inset) + var(--overlay-footer));
+  text-align: start;
+}
+
+.x50tech.x50tech--overlay .x50tech__name {
+  max-width: 28ch;
+  font-size: clamp(1.3rem, 2.5vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.x50tech--overlay .x50tech__text {
+  margin-top: 0.5rem;
+  max-width: 48ch;
+}
+
+.x50tech--overlay .x50tech__edge {
+  top: auto;
+  bottom: var(--overlay-inset);
+  left: auto;
+  width: 44px;
+  height: 44px;
+  transform: none;
+  border-color: rgb(255 255 255 / 50%);
+  border-radius: 50%;
+  background: rgb(18 22 29 / 60%);
+  color: #FFF;
+}
+
+.x50tech--overlay .x50tech__edge:hover {
+  background: #FFF;
+  color: #12161D;
+}
+
+.x50tech--overlay .x50tech__edge--prev {
+  right: calc(var(--overlay-dock-inset) + 3.25rem);
+}
+
+.x50tech--overlay .x50tech__edge--next {
+  right: var(--overlay-dock-inset);
+}
+
+.x50tech--overlay .x50tech__progress {
+  z-index: 1;
+  align-self: end;
+  width: auto;
+  gap: clamp(0.45rem, 1.4vw, 1.25rem);
+  margin: 0 calc(var(--overlay-dock-inset) + var(--overlay-controls)) var(--overlay-inset) var(--overlay-inset);
+}
+
+.x50tech--overlay .x50tech__seg {
+  min-width: 0;
+}
+
+.x50tech--overlay .x50tech__progress--named .x50tech__seg {
+  align-items: stretch;
+  gap: 0.45rem;
+  padding: 0;
+}
+
+.x50tech.x50tech--overlay .x50tech__seg-label {
+  font-size: clamp(0.6875rem, 1.1vw, 0.9375rem);
+  overflow-wrap: anywhere;
+}
+
+.x50tech--overlay .x50tech__seg:focus-visible {
+  outline: 2px solid #FFF;
+  outline-offset: 4px;
+}
+
+.x50tech--overlay#power .x50tech__media {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  background: radial-gradient(ellipse at center, #27303C, #12161D 75%);
+}
+
+.x50tech--overlay#power .x50tech__parallax {
+  position: relative;
+  inset: auto;
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: var(--tech-aspect);
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+
+#power.x50tech--original-art :is(.x50tech__list, .x50tech__media) {
+  background: var(--overlay-art-bg, #222630);
+}
+
+.x50tech--original-art .x50tech__media::after {
+  content: none;
+}
+
+.x50tech--original-art .x50tech__title {
+  text-shadow: none;
+}
+
+.x50tech--original-art .x50tech__edge {
+  color: var(--tech-ink);
+  background: transparent;
+  border-color: currentColor;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.x50tech--original-art#power .x50tech__parallax {
+  max-width: calc((100vh - var(--overlay-nav-height)) * var(--tech-aspect) * var(--overlay-art-height, 1));
+  max-width: calc((100dvh - var(--overlay-nav-height)) * var(--tech-aspect) * var(--overlay-art-height, 1));
+  mask-image: none;
+}
+
+.x50tech--original-art#power .x50tech__img {
+  object-fit: contain;
+}
+
+[data-model="t1-phev"] #power.x50tech--original-art {
+  --overlay-art-height: 0.78;
+}
+
+[data-model="t1-phev"] #power.x50tech--original-art :is(
+  [data-image="/models/t1-phev/power/02.webp"],
+  [data-image="/models/t1-phev/power/03.webp"]
+) {
+  --overlay-art-bg: #6E7074;
+}
+
+@media (max-width: 599px) {
+  .x50tech--overlay {
+    --overlay-inset: clamp(1rem, 5vw, 1.5rem);
+    --overlay-controls: 0px;
   }
 
-  [data-model="t1-phev"] .spin__stage {
-    flex: 0 0 auto;
-    /* Зургийн харьцаа 1.759 + доорх hint-д зай */
-    min-height: 0;
-    aspect-ratio: 1.48;
+  .x50tech--overlay .x50tech__edge {
+    top: 48%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+
+  .x50tech--overlay .x50tech__edge--prev {
+    right: auto;
+    left: var(--overlay-inset);
+  }
+
+  .x50tech--overlay .x50tech__edge--next {
+    right: var(--overlay-inset);
+  }
+}
+
+@media (max-height: 460px) {
+  .x50tech--overlay {
+    --overlay-inset: 1rem;
+  }
+
+  .x50tech--overlay .x50tech__title {
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+  }
+
+  .x50tech.x50tech--overlay .x50tech__name {
+    font-size: clamp(1.125rem, 2.5vw, 1.625rem);
   }
 }
 

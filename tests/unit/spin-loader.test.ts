@@ -80,6 +80,7 @@ describe("selected spin loading", () => {
   it("uses versioned mobile frames only for supported local spin assets", () => {
     expect(spinFrameUrl("/models/t2/spin/sand/23.webp", true)).toBe("/models/t2/spin/mobile-v1/sand/23.webp");
     expect(spinFrameUrl("/models/t2/spin/sand/23.webp", false)).toBe("/models/t2/spin/sand/23.webp");
+    expect(spinFrameUrl("/models/t2-phev/spin/snow_white/23.webp", true)).toBe("/models/t2-phev/spin/mobile-v1/snow_white/23.webp");
     expect(spinFrameUrl("/models/t1/spin/green/03.webp", true)).toBe("/models/t1/spin/mobile-v1/green/03.webp");
     expect(spinFrameUrl("/models/t1/spin/green/03.webp", false)).toBe("/models/t1/spin/green/03.webp");
     expect(spinFrameUrl("https://example.com/a.webp", true)).toBe("https://example.com/a.webp");

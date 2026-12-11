@@ -7,8 +7,6 @@ User request: apply the CHERY loading improvements to Jetour and push this repos
 3. Replace eagerly mounted static colour images with a selected-only image loader. Preserve the last decoded image until the requested image is ready. Show actual transfer/decode status, support retries, and ignore stale responses.
 4. Verify queue behaviour with deterministic tests and browser interactions (initial load, colour change, cached return, rapid changes, failed frame/retry, mobile scrolling and drag). Run available lint/type/build checks, perform a fresh review, commit only these changes and push main.
 
-Reference: public Jetour Global T2 viewer inspected during the CHERY work. Its compact 60×30px percentage badge, selected-angle priority and selected-only colour loading inform this work. Failed frames must not be counted as successful, unlike the reference.
-
 Baseline: main 1f9f9ea. Existing unrelated edit in src/components/jetour/contact.tsx is excluded.
 
 Execution notes:

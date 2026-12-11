@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, ChevronDown, ArrowRight } from "lucide-react";
-import { modelMenuImage } from "@/lib/model-media";
+import { compareModelDisplayOrder, modelMenuImage } from "@/lib/model-media";
 import { openQuickLead } from "@/components/jetour/quick-lead";
 import { BrandSwitcher, MobileBrands } from "./brand-navigation";
 import { COMPANY_HOME } from "@/lib/brand-navigation";
@@ -85,7 +85,7 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
     fetch("/api/public/models")
       .then((r) => r.json())
       .then((d) => {
-        if (d?.ok) setNavModels(d.models);
+        if (d?.ok) setNavModels([...d.models].sort(compareModelDisplayOrder));
       })
       .catch(() => {});
   }, []);

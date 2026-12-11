@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { notFound } from "next/navigation";
-import { getAllCarModels, getCarModelById, type CmsCarModel } from "@/lib/cms";
+import { getAllCarModels, getCarModelById, type CmsCarModel, type ModelSectionItem } from "@/lib/cms";
 import { vehicleSchema, breadcrumbList } from "@/lib/schema";
 import { modelSeo } from "@/lib/model-seo";
 import { JsonLd } from "@/components/jetour/json-ld";
@@ -22,6 +22,33 @@ function withExistingBrochure(model: CmsCarModel): CmsCarModel {
   if (!brochure?.startsWith("/")) return model;
   if (existsSync(join(process.cwd(), "public", brochure))) return model;
   return { ...model, details: { ...model.details, brochure: undefined } };
+}
+
+// JETOUR Global G700, Magnetic Ride Control + Air Suspension.
+const g700Suspension: ModelSectionItem = {
+  image: "/models/g700/tech/suspension.webp",
+  label: "Түдгэлзүүлэлт",
+  title: "MRC амортизатор ба агаарын түдгэлзүүлэлт",
+  text: "Энэ тоноглолтой хувилбарт кузовын өндөр болон амортизаторын хатуулгийг тохируулах боломжтой.",
+  alt: "JETOUR G700 — агаарын түдгэлзүүлэлт болон явах эд ангийн бүтэц",
+};
+
+function withG700Suspension(model: CmsCarModel): CmsCarModel {
+  const sections = model.details.sections;
+  if (model.id !== "g700" || !sections) return model;
+
+  return {
+    ...model,
+    details: {
+      ...model.details,
+      sections: sections.map((section) =>
+        section.id === "power" && section.kind === "strip" &&
+          !section.items.some((item) => item.image === g700Suspension.image)
+          ? { ...section, items: [...section.items, g700Suspension] }
+          : section,
+      ),
+    },
+  };
 }
 
 type Props = { params: Promise<{ id: string }> };
@@ -75,7 +102,7 @@ export default async function ModelDetailPage({ params }: Props) {
           { name: model.name, path: `/models/${model.id}` },
         ])}
       />
-      <ModelDetailClient model={withExistingBrochure(model)}>
+      <ModelDetailClient model={withG700Suspension(withExistingBrochure(model))}>
         <PhevFaq model={model} />
       </ModelDetailClient>
     </>
