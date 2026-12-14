@@ -147,7 +147,7 @@ const MODEL_HERO: Record<string, ModelHero> = {
     shade: 0.3,
   },
   t2: {
-    still: { src: "/models-hero/t2/1.jpg", srcMobile: "/models-hero/t2/1-hero.webp" },
+    still: { src: "/models/t2/hero/river.webp", srcMobile: "/models/t2/hero/river-m.webp" },
     subtitle: "Бартаат замд зориулсан SUV",
     metrics: [POWER, TORQUE, CLEARANCE],
     shade: 0.3,
