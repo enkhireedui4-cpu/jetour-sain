@@ -109,8 +109,11 @@ export type HeroMetric = {
 };
 
 export type ModelHero = {
-  video: { src: string; srcMobile: string; poster: string; posterMobile: string };
+  video?: { src: string; srcMobile: string; poster: string; posterMobile: string };
+  /** A still background for models without a hero film. */
+  still?: { src: string; srcMobile: string };
   subtitle: string;
+  phev?: boolean;
   metrics: HeroMetric[];
   shade?: number;
 };
@@ -122,29 +125,71 @@ const heroVideo = (id: string) => ({
   posterMobile: `/models/${id}/video/page-poster-mobile.webp`,
 });
 
+const POWER: HeroMetric = { label: "Морины хүч", source: "power" };
+const TORQUE: HeroMetric = { label: "Дээд зүтгэх хүч (Нм)", source: "torque", wide: true };
+const CLEARANCE: HeroMetric = { label: "Газрын клиренс (мм)", source: "groundClearance" };
 const DIMENSIONS: HeroMetric = { label: "Урт × өргөн × өндөр (мм)", source: "Урт × өргөн × өндөр", wide: true };
 const WHEELBASE: HeroMetric = { label: "Тэнхлэг хоорондын зай (мм)", source: "wheelbase" };
 
 const MODEL_HERO: Record<string, ModelHero> = {
+  "x70-plus": {
+    video: {
+      src: "/models/x70-plus/video/film-desktop.mp4",
+      srcMobile: "/models/x70-plus/video/film-mobile.mp4",
+      poster: "/models/x70-plus/video/film-desktop-poster.webp",
+      posterMobile: "/models/x70-plus/video/film-mobile-poster.webp",
+    },
+    subtitle: "Долоон суудалтай гэр бүлийн SUV",
+    metrics: [POWER, TORQUE, WHEELBASE],
+    shade: 0.3,
+  },
+  x50: {
+    still: { src: "/models/x50/hero-banner.webp", srcMobile: "/models/x50/hero-banner-m.webp" },
+    subtitle: "Өргөн зайтай гэр бүлийн SUV",
+    metrics: [POWER, DIMENSIONS, WHEELBASE],
+    shade: 0.3,
+  },
+  x1: {
+    video: {
+      src: "/models/x1/video/film.mp4",
+      srcMobile: "/models/x1/video/film.mp4",
+      poster: "/models/x1/video/film-poster.webp",
+      posterMobile: "/models/x1/video/film-poster.webp",
+    },
+    subtitle: "Хотын хэрэглээнд зориулсан SUV",
+    metrics: [POWER, TORQUE, WHEELBASE],
+    shade: 0.3,
+  },
+  t1: {
+    still: { src: "/models/t1/wide/lake-road.webp", srcMobile: "/models/t1/tall/lake-road.webp" },
+    subtitle: "Дөрвөн дугуйн хөтлөгчтэй аяллын SUV",
+    metrics: [POWER, TORQUE, WHEELBASE],
+    shade: 0.3,
+  },
+  t2: {
+    still: { src: "/models-hero/t2/1.jpg", srcMobile: "/models-hero/t2/1-hero.webp" },
+    subtitle: "Бартаат замд зориулсан SUV",
+    metrics: [POWER, TORQUE, CLEARANCE],
+    shade: 0.3,
+  },
   g700: {
+    phev: true,
     video: heroVideo("g700"),
     subtitle: "Бартаат замд зориулсан хосолсон хөдөлгүүрт SUV",
-    metrics: [{ label: "Морины хүч", source: "power" }, DIMENSIONS, WHEELBASE],
+    metrics: [POWER, DIMENSIONS, WHEELBASE],
   },
   "t1-phev": {
+    phev: true,
     video: heroVideo("t1-phev"),
     subtitle: "Аялалд зориулсан хосолсон хөдөлгүүрт SUV",
     metrics: [{ label: "Моторын чадал (кВт)", source: "Моторын чадал" }, DIMENSIONS, WHEELBASE],
     shade: 0.5,
   },
   "t2-phev": {
+    phev: true,
     video: heroVideo("t2-phev"),
     subtitle: "Хүчирхэг, бат бөх хосолсон хөдөлгүүрт SUV",
-    metrics: [
-      { label: "Морины хүч", source: "power" },
-      { label: "Дээд зүтгэх хүч (Нм)", source: "torque", wide: true },
-      WHEELBASE,
-    ],
+    metrics: [POWER, TORQUE, WHEELBASE],
     shade: 0.3,
   },
 };

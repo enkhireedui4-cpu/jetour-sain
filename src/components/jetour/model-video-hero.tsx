@@ -5,7 +5,7 @@ import { modelWordmark } from "@/lib/model-wordmark";
 import { HeroVideo } from "./hero-video";
 import styles from "./model-video-hero.module.css";
 
-const bare = (value: string) => value.replace(/\s*\(.*$/u, "").replace(/\s*(мм|м\.х\.|кВт|Н·?м)$/iu, "").trim();
+const bare = (value: string) => value.replace(/(\d),(\d{3})/g, "$1$2").replace(/\s*\(.*$/u, "").replace(/\s*(мм|м\.х\.|кВт|Н·?м)$/iu, "").trim();
 
 export function ModelVideoHero({ model, hero }: { model: CmsCarModel; hero: ModelHero }) {
   const wordmark = modelWordmark(model.id);
@@ -22,7 +22,14 @@ export function ModelVideoHero({ model, hero }: { model: CmsCarModel; hero: Mode
       aria-labelledby="model-hero-title"
       style={hero.shade ? ({ "--shade": hero.shade } as React.CSSProperties) : undefined}
     >
-      <HeroVideo video={hero.video} active label={model.name} playbackClassName={styles.playback} />
+      {hero.video ? (
+        <HeroVideo video={hero.video} active label={model.name} playbackClassName={styles.playback} />
+      ) : hero.still ? (
+        <>
+          <Image src={hero.still.srcMobile} alt="" fill priority sizes="(min-width: 1024px) 1px, 100vw" className="object-cover lg:hidden" />
+          <Image src={hero.still.src} alt="" fill priority sizes="(min-width: 1024px) 100vw, 1px" className="hidden object-cover lg:block" />
+        </>
+      ) : null}
       {hero.shade ? <div className={styles.shade} aria-hidden /> : null}
 
       <div className={styles.heading}>
@@ -43,16 +50,18 @@ export function ModelVideoHero({ model, hero }: { model: CmsCarModel; hero: Mode
           ) : model.name}
         </h1>
         <p className={styles.subtitle}>{hero.subtitle}</p>
-        <div className={styles.powertrain}>
-          <Image
-            src="/models/phev.png"
-            alt="Plug-in Hybrid"
-            width={3543}
-            height={500}
-            unoptimized
-            className={styles.powertrainBadge}
-          />
-        </div>
+        {hero.phev ? (
+          <div className={styles.powertrain}>
+            <Image
+              src="/models/phev.png"
+              alt="Plug-in Hybrid"
+              width={3543}
+              height={500}
+              unoptimized
+              className={styles.powertrainBadge}
+            />
+          </div>
+        ) : null}
       </div>
 
       <dl className={styles.metrics}>

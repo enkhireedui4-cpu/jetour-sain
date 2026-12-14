@@ -31,10 +31,13 @@
   line-height: 1;
 }
 
+/* Wide marks fill the width; short ones (T1, T2, X1) stop at the T1 PHEV mark's height. */
 .wordmark {
   display: block;
-  width: clamp(10rem, 56vw, 19rem);
+  width: auto;
+  max-width: clamp(10rem, 56vw, 19rem);
   height: auto;
+  max-height: clamp(1.75rem, 9.8vw, 3.32rem);
   margin-inline: auto;
   filter: brightness(0) invert(1);
 }
@@ -137,7 +140,8 @@
   }
 
   .wordmark {
-    width: clamp(15rem, 22.5vw, 36rem);
+    max-width: clamp(15rem, 22.5vw, 36rem);
+    max-height: clamp(2.62rem, 3.93vw, 6.29rem);
   }
 
   .subtitle {
