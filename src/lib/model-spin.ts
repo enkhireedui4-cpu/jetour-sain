@@ -44,6 +44,7 @@ const SPIN: Record<string, Spin> = {
 
 const FIRST_PAINT: Record<string, string> = {
   g700: "black",
+  t1: "black",
   "t1-phev": "black",
   t2: "night_black",
   "t2-phev": "carbon_black",
