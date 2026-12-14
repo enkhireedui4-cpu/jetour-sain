@@ -7,7 +7,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 const base = process.env.BASE_URL || "http://127.0.0.1:3211";
 const browser = await chromium.launch({ headless: true, channel: process.env.BROWSER_CHANNEL || "chrome" });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-const screenshots = "docs/review/2026-11-11-brand-navigation";
+const screenshots = "test-results/brand-navigation";
 await mkdir(screenshots, { recursive: true });
 const names = ["JETOUR", "SOUEAST", "CHERY", "BYD", "RIDDARA", "AITO", "212", "FAW BESTUNE", "CHERY RELY", "MAXUS", "FAW HONGQI"];
 

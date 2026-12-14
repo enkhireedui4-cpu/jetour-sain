@@ -38,8 +38,6 @@ Design → Монгол copy → Motion → Frontend → Performance
 
 ### 1. Design (эхэлж)
 `frontend-design` · `ui-ux-pro-max` · `ui-styling` · `design-system`
-· `higgsfield-websites` (premium taste / wow / review rubric)
-· `higgsfield-brandkit` (JETOUR brand consistency)
 
 Шинэ UI хэсэг эсвэл дахин зохиомж хийхээсээ **өмнө** дуудна. Одоо байгаа
 token/класс системийг уншаад дараа нь л шинэ юм бичнэ.

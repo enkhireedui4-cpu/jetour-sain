@@ -72,3 +72,9 @@ db/*.db-shm
 
 .vercel
 .env*
+
+# e2e screenshots and third-party agent skills stay local
+/test-results/
+/.agents/
+skills-lock.json
+.playwright-mcp/
