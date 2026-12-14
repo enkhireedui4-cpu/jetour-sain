@@ -144,7 +144,7 @@ const MODEL_HERO: Record<string, ModelHero> = {
     metrics: [POWER, TORQUE, WHEELBASE],
   },
   x50: {
-    still: { src: "/models/x50/hero-banner.webp", srcMobile: "/models/x50/hero-banner-m.webp", focusY: 0 },
+    still: { src: "/models/x50/hero/plaza.webp", srcMobile: "/models/x50/hero/plaza-m.webp" },
     subtitle: "Өргөн зайтай гэр бүлийн SUV",
     metrics: [POWER, TORQUE, WHEELBASE],
   },
