@@ -27,7 +27,15 @@ export function ModelVideoHero({ model, hero }: { model: CmsCarModel; hero: Mode
       ) : hero.still ? (
         <>
           <Image src={hero.still.srcMobile} alt="" fill priority sizes="(min-width: 1024px) 1px, 100vw" className="object-cover lg:hidden" />
-          <Image src={hero.still.src} alt="" fill priority sizes="(min-width: 1024px) 100vw, 1px" className="hidden object-cover lg:block" />
+          <Image
+            src={hero.still.src}
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 1024px) 100vw, 1px"
+            className="hidden object-cover lg:block"
+            style={hero.still.focusY !== undefined ? { objectPosition: `50% ${hero.still.focusY}%` } : undefined}
+          />
         </>
       ) : null}
       {hero.shade ? <div className={styles.shade} aria-hidden /> : null}

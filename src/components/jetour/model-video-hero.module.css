@@ -180,15 +180,3 @@
     height: var(--playback-size);
   }
 }
-
-/* A still photo shrunk toward the bottom edge, so the car sits lower. */
-.stillLowered {
-  transform-origin: 50% 100%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%);
-  mask-image: linear-gradient(to bottom, transparent, #000 14%);
-}
-
-.stillFill {
-  filter: blur(24px);
-  transform: scale(1.1);
-}

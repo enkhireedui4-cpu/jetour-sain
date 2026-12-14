@@ -114,8 +114,8 @@ export type ModelHero = {
   still?: {
     src: string;
     srcMobile: string;
-    /** Shrinks the desktop photo by this % toward the bottom edge, so the car sits lower; a blurred copy fills the top. */
-    shiftDown?: number;
+    /** Which part of the desktop photo stays in view when the screen crops it (0 = top, 100 = bottom; default 50). Lower values set the car lower. */
+    focusY?: number;
   };
   subtitle: string;
   phev?: boolean;
@@ -144,12 +144,12 @@ const MODEL_HERO: Record<string, ModelHero> = {
     metrics: [POWER, TORQUE, WHEELBASE],
   },
   x50: {
-    still: { src: "/models/x50/hero-banner.webp", srcMobile: "/models/x50/hero-banner-m.webp", shiftDown: 10 },
+    still: { src: "/models/x50/hero-banner.webp", srcMobile: "/models/x50/hero-banner-m.webp", focusY: 0 },
     subtitle: "Өргөн зайтай гэр бүлийн SUV",
     metrics: [POWER, TORQUE, WHEELBASE],
   },
   x1: {
-    still: { src: "/models/x1/wide/hero.webp", srcMobile: "/models/x1/tall/hero.webp" },
+    still: { src: "/models/x1/wide/hero.webp", srcMobile: "/models/x1/tall/hero.webp", focusY: 20 },
     subtitle: "Хотын хэрэглээнд зориулсан SUV",
     metrics: [POWER, TORQUE, WHEELBASE],
   },
