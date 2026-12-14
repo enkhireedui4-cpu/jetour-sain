@@ -132,34 +132,14 @@ const DIMENSIONS: HeroMetric = { label: "Урт × өргөн × өндөр (м�
 const WHEELBASE: HeroMetric = { label: "Тэнхлэг хоорондын зай (мм)", source: "wheelbase" };
 
 const MODEL_HERO: Record<string, ModelHero> = {
-  "x70-plus": {
-    video: {
-      src: "/models/x70-plus/video/film-desktop.mp4",
-      srcMobile: "/models/x70-plus/video/film-mobile.mp4",
-      poster: "/models/x70-plus/video/film-desktop-poster.webp",
-      posterMobile: "/models/x70-plus/video/film-mobile-poster.webp",
-    },
-    subtitle: "Долоон суудалтай гэр бүлийн SUV",
-    metrics: [POWER, TORQUE, WHEELBASE],
-    shade: 0.3,
-  },
+
   x50: {
     still: { src: "/models/x50/hero-banner.webp", srcMobile: "/models/x50/hero-banner-m.webp" },
     subtitle: "Өргөн зайтай гэр бүлийн SUV",
     metrics: [POWER, DIMENSIONS, WHEELBASE],
     shade: 0.3,
   },
-  x1: {
-    video: {
-      src: "/models/x1/video/film.mp4",
-      srcMobile: "/models/x1/video/film.mp4",
-      poster: "/models/x1/video/film-poster.webp",
-      posterMobile: "/models/x1/video/film-poster.webp",
-    },
-    subtitle: "Хотын хэрэглээнд зориулсан SUV",
-    metrics: [POWER, TORQUE, WHEELBASE],
-    shade: 0.3,
-  },
+
   t1: {
     still: { src: "/models/t1/wide/lake-road.webp", srcMobile: "/models/t1/tall/lake-road.webp" },
     subtitle: "Дөрвөн дугуйн хөтлөгчтэй аяллын SUV",
