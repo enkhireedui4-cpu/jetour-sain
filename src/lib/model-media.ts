@@ -150,7 +150,6 @@ const MODEL_HERO: Record<string, ModelHero> = {
     still: { src: "/models/t2/hero/river.webp", srcMobile: "/models/t2/hero/river-m.webp" },
     subtitle: "Бартаат замд зориулсан SUV",
     metrics: [POWER, TORQUE, CLEARANCE],
-    shade: 0.3,
   },
   g700: {
     phev: true,
