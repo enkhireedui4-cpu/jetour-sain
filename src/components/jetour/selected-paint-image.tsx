@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { ViewerLoading } from "./viewer-loading";
 import styles from "./viewer.module.css";
 
-/** Fetch/decode one selected responsive image; never mount every hidden paint. */
 export function SelectedPaintImage({ src, alt, sizes, className = "" }: { src: string; alt: string; sizes: string; className?: string }) {
   const host = useRef<HTMLDivElement>(null);
   const cache = useRef(new Map<string, { url: string; image: HTMLImageElement; bytes: number }>());
@@ -55,7 +54,6 @@ export function SelectedPaintImage({ src, alt, sizes, className = "" }: { src: s
     if (cached) { queueMicrotask(() => { setError(false); display(cached); }); return () => { cancelled = true; }; }
     const request = new XMLHttpRequest();
     request.open("GET", url); request.responseType = "blob"; request.timeout = 20000;
-    // Vercel may negotiate JPEG for XHR's default */* and flatten transparent cars.
     request.setRequestHeader("Accept", "image/avif,image/webp,image/*;q=0.8");
     request.onloadstart = () => { if (!cancelled) { setError(false); setLoading(true); setPercent(1); } };
     const fail = () => {
@@ -63,7 +61,6 @@ export function SelectedPaintImage({ src, alt, sizes, className = "" }: { src: s
       if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
       setError(true); setLoading(false);
     };
-    // Keep 100 for a decoded, displayable image rather than merely received bytes.
     request.onprogress = event => {
       if (!cancelled && event.lengthComputable) setPercent(Math.max(1, Math.min(99, Math.floor(event.loaded * 100 / event.total))));
     };

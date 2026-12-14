@@ -4,11 +4,9 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 
-// Queue events immediately; download the optional tracker after page load.
 const DEFAULT_PIXEL_ID = "1359124325435159";
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || DEFAULT_PIXEL_ID;
 
-/** fbq байхгүй (скрипт хараахан ачаалагдаагүй) бол чимээгүй алгасна */
 function fbqCall(...args: unknown[]) {
   if (typeof window === "undefined") return;
   const fbq = (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq;
@@ -17,7 +15,6 @@ function fbqCall(...args: unknown[]) {
 
 export function MetaPixel() {
   const pathname = usePathname();
-  // The bootstrap sends the initial PageView; later routes send one each.
   const lastPath = useRef<string | null>(null);
 
   useEffect(() => {
@@ -27,7 +24,6 @@ export function MetaPixel() {
     }
     if (lastPath.current === pathname) return; // дахин render, зам солигдоогүй
     lastPath.current = pathname;
-    // Client-side navigation — App Router дээр inline скрипт дахин ажиллахгүй
     fbqCall("track", "PageView");
   }, [pathname]);
 
@@ -61,11 +57,6 @@ export function MetaPixel() {
   );
 }
 
-/**
- * Meta Pixel event-ийг найдвартай дуудах helper.
- * ⚠ Хувийн мэдээлэл (нэр, утас, и-мэйл, формын утга) НЭВТРҮҮЛЭХГҮЙ —
- * зөвхөн агуулгын төрөл/загвар зэрэг хувийн бус шошго дамжуулна.
- */
 export function trackMetaEvent(event: string, params?: Record<string, unknown>) {
   fbqCall("track", event, params);
 }

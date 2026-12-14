@@ -1,12 +1,3 @@
-// JETOUR — албан ёсны брэндийн вэбсайт
-// Мэдээллийн эх сурвалж:
-// - Sain Motors Facebook хуудас (Sainmotors.mn)
-// - Jetour Kazakhstan (jetour-auto.kz)
-// - Chery Kazakhstan (chery.kz) — дизайны санаа
-
-// CONTACT, BRANCHES, NEWS_ARTICLES, SHOWROOM_HOURS-ийг
-// branches.ts-ээс re-export хийнэ — ингэснээр ирээдүйд салбар нэмэхэд
-// зөвхөн branches.ts өөрчлөх төдий хангалттай.
 export {
   CONTACT,
   BRANCHES,
@@ -62,7 +53,6 @@ export type JetourModel = {
   accent: "red" | "blue";
 };
 
-// === Тусгай саналууд (Special Offers) ===
 export type SpecialOffer = {
   id: string;
   modelId: string;

@@ -10,24 +10,16 @@ import { useDragSwipe } from "@/hooks/use-drag";
 import { cyclicOffset, slideJumped } from "@/lib/slider";
 import { openQuickLead } from "@/components/jetour/quick-lead";
 
-/**
- * `imageMobile` — босоо (9:16) хувилбар. Слайд дэлгэц дүүрэн `object-cover`
- * тул утсан дээр 16:9 зураг өргөнөөсөө 3/4 тайрагддаг. Босоо хувилбартай
- * загварт түүнийг үзүүлнэ; байхгүй бол wide зураг л хэрэглэгдэнэ.
- */
 type Slide = {
   id: string;
   name: string;
   image: string;
   imageMobile?: string;
   tagline?: string;
-  /** Бичлэгтэй слайд зургийн оронд бичлэг үзүүлнэ */
   video?: HeroSlideVideo;
-  /** Слайдын үргэлжлэх хугацаа (мс). Бичлэгтэй слайдад бичлэгийн урт. */
   ms?: number;
 };
 
-// Нүүр хуудасны бүтэн дэлгэцийн слайдууд.
 const SLIDES: Slide[] = [
   {
     id: "g700",
@@ -63,19 +55,13 @@ const SLIDE_MS = 6000;
 const HAS_TWO_SLIDES = SLIDES.length === 2;
 
 export function Hero() {
-  /** Одоогийн ба өмнөх слайд — өмнөхийг циклийн "үсрэлт"-ийг илрүүлэхэд хэрэглэнэ */
   const [nav, setNav] = useState({ active: 0, from: 0 });
   const { active, from } = nav;
   const [paused, setPaused] = useState(false);
 
-  // Hero контентын parallax — скролл хийхэд текст/CTA дээш хөвж бүдгэрнэ
   const heroRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  // useReducedMotion() нь сервер дээр false, клиент дээр хэрэглэгчийн тохиргоог
-  // буцаадаг. Тиймээс style-ыг `undefined`-аар нөхцөлдүүлбэл hydration mismatch болно.
-  // Оронд нь style-ыг ҮРГЭЛЖ дамжуулж, reduced-motion үед хөдөлгөөний хүрээг тэглэнэ —
-  // scroll=0 үед хоёр тал ижил (y:0, opacity:1) гарах тул mismatch үүсэхгүй.
   const contentY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, -80]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.7], reduce ? [1, 1] : [1, 0]);
 
@@ -90,8 +76,6 @@ export function Hero() {
   const next = useCallback(() => step(1), [step]);
   const prev = () => step(-1);
 
-  // Авто-солигдол. WCAG 2.2.2: хөдөлгөөн мэдрэмтгий хэрэглэгчид огт
-  // эхлүүлэхгүй — тэдэнд зогсоох хяналт хайх шаардлага үүсэхгүй.
   useEffect(() => {
     if (paused) return;
     if (
@@ -104,7 +88,6 @@ export function Hero() {
     return () => clearTimeout(t);
   }, [next, paused, active]);
 
-  // Гарын сумаар удирдах
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") prev();
@@ -112,16 +95,13 @@ export function Hero() {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-     
   }, [next]);
 
   const slide = SLIDES[active];
 
-  /* Чирэх явцын шилжилт — зураг хуруу дагаж хөдөлнө, тавихад байрандаа суана */
   const [dragDx, setDragDx] = useState(0);
   const dragging = dragDx !== 0;
 
-  // Хулганаар чирэх / хуруугаар шудрах — дэлгэц дүүрэн тул босго өндөр
   const swipe = useDragSwipe({
     onNext: next,
     onPrev: prev,
@@ -145,21 +125,12 @@ export function Hero() {
       {...swipe.handlers}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      /* Гарын хэрэглэгч Tab-аар дотогш ормогц зогсоно. Өмнө нь зөвхөн
-         хулганы hover зогсоодог байсан тул гарын хэрэглэгч 6 секунд
-         тутам солигдох слайдыг зогсоох ямар ч арга байгаагүй. */
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      {/* === Slides — хажуу булангаас гүйж орно, дотор нь зөөлөн Ken Burns ===
-          Зурвас хуруу дагаж хөдөлдөг тул чирэлт зогсонги биш; тавихад
-          `transition` эргэж асаад ойрын слайд руу зөөлөн суудаг. */}
       <div className="hero__track">
         {SLIDES.map((s, i) => {
-          // Хоёр слайдыг зэрэгцүүлснээр тэд ижил тал руу шилжиж, дэлгэц хоосрохгүй.
           const off = HAS_TWO_SLIDES ? i - active : cyclicOffset(i, active, SLIDES.length);
-          /* Циклээр эргэхэд нэг слайд нөгөө тал руу "гүйж" гарахыг зогсооно:
-             цаагуур үсэрсэн слайд чимээгүй байрлалаа авна. */
           const frozen = dragging || (!HAS_TWO_SLIDES && slideJumped(i, from, active, SLIDES.length));
 
           return (
@@ -172,8 +143,6 @@ export function Hero() {
                 ...(frozen ? { transition: "none" } : null),
               }}
             >
-              {/* Гүний давхарга — зураг слайдаасаа өөр хурдтай хөдөлж орон зайн
-                  мэдрэмж өгнө */}
               <div
                 className="hero__parallax"
                 style={{
@@ -192,11 +161,8 @@ export function Hero() {
         })}
       </div>
 
-      {/* Ганц зөөлөн scrim — уншигдацад шаардлагатай хамгийн бага хэмжээ.
-          (Өмнө хоёр давхар overlay зургийг хэт хардуулж байсан.) */}
       <div className="hero__scrim" />
 
-      {/* === Prev / Next arrows — зөвхөн desktop === */}
       <button
         onClick={prev}
         aria-label="Өмнөх загвар"
@@ -212,7 +178,6 @@ export function Hero() {
         <ChevronRight size={16} />
       </button>
 
-      {/* === Content — загварын нэр + CTA (parallax) === */}
       <motion.div className="hero__content" style={{ y: contentY, opacity: contentOpacity }}>
         <div className="container-page">
           <motion.p
@@ -235,9 +200,6 @@ export function Hero() {
             {slide.name}
           </motion.h1>
 
-          {/* Туслах мөр — доод scrim дээр, гарчиг ба CTA-ийн хооронд. Бүх
-              хэмжээнд харагдана: брэндийн уриаг хамгийн олон хэрэглэгчтэй
-              утсан дээр ч үзүүлнэ (scrim нь уншигдацыг хангана). */}
           <p className="hero__sub">{slide.tagline ?? "Гэр бүлийн өдөр тутмын хэрэглээ, аялалд."}</p>
 
           <motion.div
@@ -247,10 +209,6 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="hero__cta"
           >
-            {/* Шатлал: НЭГ үндсэн үйлдэл. Өмнө нь «Дэлгэрэнгүй үзэх» ба
-                «Мэдээлэл авах» хоёр ижил жинтэй зэрэгцэж, аль нь гол болох нь
-                мэдэгдэхгүй байв. Одоо хүсэлт үлдээх нь дүүргэсэн улаан, загвар
-                үзэх нь зөвхөн тойрогтой. */}
             <button
               type="button"
               onClick={openQuickLead}
@@ -266,7 +224,6 @@ export function Hero() {
         </div>
       </motion.div>
 
-      {/* === Slide indicators — container-т зэрэгцүүлсэн === */}
       <div className="hero__dots">
         <div className="container-page flex items-center gap-2">
           {SLIDES.map((s, i) => (
@@ -294,7 +251,6 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Scroll cue */}
       <button
         onClick={() =>
           document.querySelector("#models")?.scrollIntoView({ behavior: "smooth" })
@@ -304,13 +260,6 @@ export function Hero() {
       >
         <ChevronDown size={16} />
       </button>
-      {/* Дэлгэц уншигчид одоогийн слайдыг мэдэгдэнэ.
-          `aria-live`-ыг ЗОГССОН үед л асаадаг шалтгаан: карусель өөрөө 6
-          секунд тутам солигддог. Байнга "polite" байвал уншигч 6 секунд
-          тутам таслан ярьж, хуудсыг ашиглах боломжгүй болно — энэ нь
-          зарлахгүй байснаас ДОР. Hover эсвэл Tab-аар дотогш ормогц
-          `paused` үнэн болдог тул гарын хэрэглэгч сум/товч дарахад
-          зарлагдана, автоматаар солигдоход дуугарахгүй. */}
       <p className="sr-only" aria-live={paused ? "polite" : "off"}>
         {active + 1} / {SLIDES.length} — {slide.name}
       </p>

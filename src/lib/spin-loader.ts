@@ -6,7 +6,6 @@ export function spinFrameUrl(src: string, mobile: boolean): string {
   return mobile ? src.replace(/^(\/models\/(?:t[12](?:-phev)?|g700)\/spin)\/(?!mobile-v1\/)/, "$1/mobile-v1/") : src;
 }
 
-/** LRU order is the Map insertion order. Visible/requested paints are protected. */
 export function pruneSpinCache<T extends { bytes: number }>(cache: Map<string, T>, protectedKeys: Set<string>, budget: number) {
   let bytes = [...cache.values()].reduce((n, v) => n + v.bytes, 0);
   for (const [key, entry] of cache) {
@@ -17,7 +16,6 @@ export function pruneSpinCache<T extends { bytes: number }>(cache: Map<string, T
   }
 }
 
-/** Successful decodes only; errors leave holes that a retry can fill. */
 export function loadSpinFrames({ frames, images, start, concurrency = 6, timeoutMs = 20000,
   makeImage = () => new Image(), onProgress, onComplete,
 }: {
@@ -90,7 +88,6 @@ export function loadSpinFrames({ frames, images, start, concurrency = 6, timeout
     }
     pending.clear();
   };
-  // A per-frame timeout alone can keep a slow connection waiting for many batches.
   deadline = setTimeout(() => {
     if (cancelled || finished) return;
     cancel(); failed = frames.length - loaded;

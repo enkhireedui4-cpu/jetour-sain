@@ -8,7 +8,7 @@ import { workspaceAdminUsername, workspacePasswordKey } from "./workspace-passwo
 const passwordToken = z.object({ purpose: z.literal("workspace-owner-password"), key: z.string().length(64) });
 const sessionSeconds = 3600;
 
-export function workspaceOrigin() {
+function workspaceOrigin() {
   const configured = process.env.WORKSPACE_URL || "https://admin.sainmotors.mn";
   if (!URL.canParse(configured)) throw new AdminError(503, "Нэгдсэн самбарын хаягийг тохируулна уу.");
   return new URL(configured).origin;
@@ -35,7 +35,7 @@ export function requireWorkspaceOrigin(request: Request) {
   return origin;
 }
 
-export async function onWorkspaceHost() {
+async function onWorkspaceHost() {
   const host = (await headers()).get("host");
   return host !== null && host.toLowerCase() === new URL(workspaceOrigin()).host;
 }

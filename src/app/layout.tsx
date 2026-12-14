@@ -7,14 +7,12 @@ import { SITE_URL } from "@/lib/site";
 import { dealerGraph } from "@/lib/schema";
 import { JsonLd } from "@/components/jetour/json-ld";
 
-// Self-hosted Inter includes Mongolian Cyrillic; retain its OFL licence.
 const inter = localFont({
   src: "../../public/fonts/inter-variable.woff2",
   variable: "--font-inter",
   weight: "400 800",
   display: "swap",
 });
-
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -25,8 +23,6 @@ export const metadata: Metadata = {
   description:
     "JETOUR — Монгол дахь албан ёсны дистрибьютор Сайн Моторс ХХК. X70 Plus, X1, X50, T1, T2 загварууд. Шоурум Чингэлтэй дүүрэгт, сервис төв Хан-Уул дүүрэгт. Тест драйв, борлуулалт, баталгаат засвар. Утас: 7010-8855",
   keywords: [
-    /* Хайлтын түлхүүр үг — ХАРАГДАХ бичиг биш. Хүмүүс яг «JETOUR
-       Mongolia» гэж хайдаг тул үүнийг хасахгүй. */
     "JETOUR Mongolia",
     "JETOUR",
     "Jetour Монгол",
@@ -40,8 +36,6 @@ export const metadata: Metadata = {
     "автомашин Улаанбаатар",
     "машин зээл",
     "тест драйв",
-    /* Орон нутгийн хайлт — «хаана байдаг», «засвар» гэсэн санаа. Хүмүүс
-       брэндийн нэрээр төдийгүй хэрэгцээгээрээ хайдаг. */
     "JETOUR шоурум",
     "JETOUR сервис төв",
     "JETOUR засвар",
@@ -50,14 +44,6 @@ export const metadata: Metadata = {
   authors: [{ name: "Sain Motors" }],
   robots: { index: true, follow: true },
   alternates: { canonical: "/" },
-  /**
-   * Google Search Console — meta tag баталгаажуулалт.
-   *
-   * Утга нь Vercel-ийн орчны хувьсагчаас ирнэ. Тохируулаагүй бол Next нь
-   * тагийг огт гаргахгүй тул локал/preview дээр хог үлдэхгүй. Кодыг дахин
-   * засах шаардлагагүй — env тавиад Redeploy хийхэд л хангалттай.
-   * Заавар: `docs/seo/seo-local.md`.
-   */
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
     : undefined,
@@ -94,8 +80,6 @@ export default function RootLayout({
   return (
     <html lang="mn" suppressHydrationWarning>
       <head>
-        {/* Гуравдагч origin-уудтай холболтыг урьдчилан бэлтгэнэ — газрын зураг, pixel
-            ачаалагдах үедээ хүлээлгэхгүй (эхний зурагтай өрсөлдөхгүй). */}
         <link rel="dns-prefetch" href="https://www.google.com" />
         <link rel="dns-prefetch" href="https://maps.google.com" />
         <link rel="dns-prefetch" href="https://connect.facebook.net" />
@@ -103,9 +87,6 @@ export default function RootLayout({
       <body
         className={`${inter.variable} antialiased bg-white text-[#17181B]`}
       >
-        {/* Дилер + үйлчилгээний төв + вэбсайт — `src/lib/schema.ts`-ээс.
-            Хаяг, ажлын цаг, координат нь `branches.ts`-ээс шууд ирнэ тул
-            салбарын мэдээлэл зассан газраасаа Google руу дамжина. */}
         <JsonLd data={dealerGraph()} />
         <a href="#main-content" className="skip-link">
           Үндсэн агуулга руу шилжих

@@ -1,34 +1,9 @@
-// scripts/detect-wheel-anchors.mjs
-// Build-time хэрэгсэл: машин бүрийн дугуйн ТӨВ ба ДИАМЕТРийг олж,
-// `src/lib/wheel-anchors.ts` конфигийг үүсгэнэ.
-//
-// Ажиллах үед таамаглал хийхгүй (шаардлага §6): энэ скрипт нэг удаа ажиллаж,
-// шалгагдсан тоонуудыг кодод бичнэ.
-//
-// Арга:
-//   1. НОРМАЛЧИЛСАН ХӨНДЛӨН КОРРЕЛЯЦИ (NCC) — дугуйн зургийг машин дээр
-//      гүйлгэж, хамгийн сайн таарах байрлал/масштабыг олно. NCC нь
-//      гэрэлтэлтээс хамааралгүй бөгөөд темплейтийн хэмжээнд хазайдаггүй.
-//   2. ГАЗРЫН ХЯЗГААР — дугуй ҮРГЭЛЖ газартай хүрдэг. Тиймээс дугуйн доод
-//      ирмэг нь машины доод ирмэгтэй таарахгүй бол тэр хувилбарыг хаяна.
-//      Энэ хязгаар нь буруу масштабыг (өмнөх оролдлогын гол алдаа) таслана.
-//   3. СИММЕТР — нэг машины хоёр дугуй ижил хэмжээтэй, ижил өндөрт. Нэгийг
-//      нь олсны дараа нөгөөг зөвхөн x тэнхлэгээр хайна.
-//
-//   node scripts/detect-wheel-anchors.mjs [--debug]
 import sharp from "sharp";
 import { writeFile } from "node:fs/promises";
 
 const DEBUG = process.argv.includes("--debug");
 const WHEEL_DIR = "C:/Users/Administrator/Desktop/modelsZurag";
 
-/* [id, машины зураг, дугуйн зураг, (заавал биш) дугуйн бэхлэгдсэн өргөн —
-   машины зургийн өргөний хувиар]
-
-   T1 ба T1 PHEV, мөн T2 ба T2 PHEV нь ИЖИЛ кузовтой тул дугуй нь ижил
-   харьцаатай. T1 болон T2 PHEV дээр NCC сул гарч (өнгө/гэрэлтэлт зөрсөн)
-   хамгийн жижиг масштаб руу унасан тул ах дүү загвараас нь хэмжээг
-   бэхэлж, зөвхөн БАЙРЛАЛЫГ хайлгана. */
 const MODELS = [
   ["x70-plus", "public/models/x70-plus/side.png", "wheel_x70plus.png"],
   ["x50", "public/models/x50/side.png", "wheel_x50.png"],
@@ -36,9 +11,7 @@ const MODELS = [
   ["t1-phev", "public/models/t1-phev/side.png", "wheel-t1phev.png"],
   ["g700", "public/models/g700/side.png", "wheel-g700.png"],
   ["x1", "public/models/x1/side.png", "wheel_x1.png"],
-  // t1-phev-ээс: 144 / 1080 = 13.33%
   ["t1", "public/models/t1/side.png", "wheel_T1.png", 0.1333],
-  // t2-ээс: 132 / 1042 = 12.67%
   ["t2-phev", "public/models/t2-phev/side.png", "wheel_T2Phev.png", 0.1267],
 ];
 
@@ -56,7 +29,6 @@ async function gray(file, size) {
   return { g, a, w: info.width, h: info.height };
 }
 
-/** Дугуйн зургийн ТУНГАЛАГ БУС хүрээ — жинхэнэ дугуйн хэмжээ */
 async function opaqueBox(file) {
   const { a, w, h } = await gray(file);
   let top = h, bottom = -1, left = w, right = -1;
@@ -112,8 +84,6 @@ for (const [id, carFile, wheelFile, forceWFrac] of MODELS) {
   const wBox = await opaqueBox(wheelSrc);
   const carFull = await gray(carFile);
 
-  /** Тухайн баганын орчмын газрын шугам (нарийн зурвасаар — хажуугийн
-      гишгүүр/бампер орж ирэхээс сэргийлнэ) */
   const groundAt = (cxPx, half) => {
     const x0 = Math.max(0, Math.round(cxPx - half));
     const x1 = Math.min(carFull.w - 1, Math.round(cxPx + half));
@@ -128,7 +98,6 @@ for (const [id, carFile, wheelFile, forceWFrac] of MODELS) {
     h: Math.round(carMeta.height / SUB),
   });
 
-  // Масштабын жагсаалт. Бэхлэгдсэн бол ганц утга — зөвхөн байрлалыг хайна.
   const scales = [];
   if (forceWFrac) {
     scales.push((carMeta.width * forceWFrac) / wBox.w);
@@ -145,7 +114,6 @@ for (const [id, carFile, wheelFile, forceWFrac] of MODELS) {
     const { idx, mean, norm } = prepTpl(tpl);
     if (!idx.length || norm < 1e-6) continue;
 
-    // Дугуйн доод ирмэг (opaque box-ынх) газартай таарах ёстой
     const botOffset = ((wBox.bottom + 1) / wBox.h) * th; // темплейт доторх дугуйн ёроол
     for (let oy = Math.floor(car.h * 0.3); oy + th <= car.h; oy++) {
       for (let ox = 0; ox + tw <= car.w; ox++) {
@@ -164,7 +132,6 @@ for (const [id, carFile, wheelFile, forceWFrac] of MODELS) {
     continue;
   }
 
-  // Хоёр дахь дугуй: ижил масштаб, ижил өндөр — зөвхөн x-ээр
   let second = null;
   {
     const tpl = await gray(wheelSrc, { w: best.tw, h: best.th });
@@ -184,8 +151,6 @@ for (const [id, carFile, wheelFile, forceWFrac] of MODELS) {
     continue;
   }
 
-  /* Хувь болгож хөрвүүлнэ — байрлал нь МАШИНЫ ЗУРГИЙН хувь тул дэлгэцийн
-     хэмжээ өөрчлөгдөхөд ч эвдрэхгүй (§6 responsive шаардлага). */
   const pair = [best, second].sort((a, b) => a.ox - b.ox).map((f) => ({
     cx: (f.ox + f.tw / 2) * SUB,
     cy: (f.oy + f.th / 2) * SUB,
@@ -196,7 +161,6 @@ for (const [id, carFile, wheelFile, forceWFrac] of MODELS) {
 
   config[id] = {
     wheel: `/models/${id}/wheel.png`,
-    // Дугуйн ЗУРГИЙН хайрцгийн өргөн/өндөр (машины зургийн % -иар)
     wPct: +((pair[0].boxW / carMeta.width) * 100).toFixed(3),
     hPct: +((pair[0].boxH / carMeta.height) * 100).toFixed(3),
     front: {

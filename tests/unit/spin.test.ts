@@ -14,7 +14,6 @@ describe("wrapIndex", () => {
   });
 
   it("СӨРӨГ утгыг зөв тойруулна (эхний кадраас ухрах үе)", () => {
-    // JS-ийн % нь -1 өгдөг — шууд ашиглавал зураг алга болно
     expect(-1 % 36).toBe(-1);
     expect(wrapIndex(-1, 36)).toBe(35);
     expect(wrapIndex(-36, 36)).toBe(0);
@@ -41,7 +40,6 @@ describe("framesToAdvance", () => {
   });
 
   it("хоёр тийш ТЭГШ мэдрэмжтэй", () => {
-    // trunc тул +17 ба -17 хоёулаа яг нэг кадр
     expect(framesToAdvance(17, 16)).toBe(1);
     expect(framesToAdvance(-17, 16)).toBe(-1);
     expect(framesToAdvance(33, 16)).toBe(2);

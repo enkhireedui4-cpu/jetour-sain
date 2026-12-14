@@ -1,22 +1,3 @@
-// scripts/optimize-images.mjs
-// P3-1 — Production source-image optimization (Sharp).
-//
-// Зорилго: public/ доторх хэт том эх зургуудыг (masters) харагдацын дээд
-// хэмжээнд (1920px) багтаан, чанар алдалгүй дахин кодлож, deploy болон
-// next/image-ийн ажиллах үеийн ачааллыг бууруулах.
-//
-// Аюулгүй байдлын зарчмууд:
-//  1) Эх файлыг ЭХЛЭЭД .image-originals/ рүү (git-ignored) хувилж нөөцлөнө.
-//     Нөөц аль хэдийн байвал дахин бичихгүй (pristine хадгална → re-run аюулгүй).
-//  2) Файлын нэр/өргөтгөлийг ӨӨРЧЛӨХГҮЙ → код доторх зам хэвээр (zero ref change).
-//  3) Зөвхөн шинэ файл нь эхнийхээс БАГА байвал л бичнэ ("write only if smaller")
-//     → аль хэдийн оновчтой webp, тунгалаг логоны чанар мууддаггүй.
-//  4) Харьцаа (aspect ratio) хадгална (fit: inside, withoutEnlargement).
-//
-// Ашиглалт:
-//   node scripts/optimize-images.mjs --dry   # зөвхөн тайлан, юу ч бичихгүй
-//   node scripts/optimize-images.mjs         # нөөцлөөд байрлалд нь оновчилно
-
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,9 +10,7 @@ const BACKUP_DIR = path.join(ROOT, ".image-originals");
 
 const DRY = process.argv.includes("--dry");
 
-// Харагдацын дээд урт тал. deviceSizes-ийн дээд утга 1920 тул үүнээс их нь илүүц.
 const MAX_EDGE = 1920;
-// Энэ хэмжээнээс доош, багтаамжтай файлыг дахин кодлохгүй (чанар алдахаас сэргийлнэ).
 const MIN_BYTES_TO_TOUCH = 300 * 1024; // 300KB
 const EXTS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 
@@ -95,7 +74,6 @@ async function main() {
       totalAfter += before; skipped++; continue;
     }
 
-    // Зөвхөн бодитоор бага бол л солино (2%-иас дээш хэмнэлт).
     if (!out || out.length >= before * 0.98) {
       totalAfter += before; skipped++; continue;
     }
@@ -106,7 +84,6 @@ async function main() {
     rows.push({ rel, before, after: out.length, dim: `${meta.width}x${meta.height}`, resized: needResize });
 
     if (!DRY) {
-      // 1) Нөөц (pristine хадгална)
       const backupPath = path.join(BACKUP_DIR, path.relative(ROOT, file));
       try {
         await fs.access(backupPath);
@@ -115,7 +92,6 @@ async function main() {
         await fs.copyFile(file, backupPath);
         backedUp++;
       }
-      // 2) Байрлалд нь бичих
       await fs.writeFile(file, out);
     }
   }

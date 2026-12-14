@@ -1,11 +1,3 @@
-/**
- * Каталогийн загварын жагсаалт.
- *
- * Server Component. Өмнө нь `"use client"` тэмдэглэгээтэй байсан ч энд
- * хук, үйл явдлын заавар, хөтчийн API аль нь ч байхгүй — зөвхөн жагсаалт
- * зурдаг. Тэмдэглэгээг хассанаар карт болон түүний икон клиентийн багц
- * руу орохоо болино. Гаралт нь ЯГ адилхан.
- */
 import { VehicleCard, type VehicleCardModel } from "@/components/jetour/vehicle-card";
 
 export function ModelsListing({ models }: { models: VehicleCardModel[] }) {

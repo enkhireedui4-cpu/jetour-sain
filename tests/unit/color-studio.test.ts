@@ -1,13 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { colorTone, swatchGradient, SWATCH_INSET } from "@/lib/color-studio";
 
-/**
- * Эдгээр функц нь өнгөний сонголтын дэвсгэр, swatch-ийг тооцоолдог. Өмнө нь
- * `model-detail-client.tsx` дотор байсан тул тестлэх боломжгүй байв.
- *
- * Гол шалгах зүйл: ЦАГААН/цайвар будаг сонгоход дэвсгэр нь машинтайгаа
- * нийлж, цагаан текст уншигдахаа болихгүй байх (студийн саарал руу шилжинэ).
- */
 describe("colorTone", () => {
   it("буруу/дутуу hex дээр ч уналгүй утга буцаана", () => {
     for (const bad of [undefined, "", "#12", "тэнэг", "#GGGGGG"]) {
@@ -23,13 +16,10 @@ describe("colorTone", () => {
 
   it("бараан будаг өөрийнхөө аясыг хадгална", () => {
     const dark = colorTone("#121316"); // хар
-    // Хар будаг студийн саарал руу ШИЛЖИХГҮЙ — өөрийн бараан аяс хэвээр
     expect(dark.background).not.toContain("rgb(92, 96, 102)");
   });
 
   it("цайвар будаг студийн нейтрал саарал руу шилжинэ", () => {
-    // Цагаан дээр дэвсгэр нь цайвар болбол цагаан текст алга болно. Иймд
-    // булангийн өнгө нь тогтмол студийн саарал (92,96,102) болох ёстой.
     for (const light of ["#F1F1F2", "#FFFFFF", "#E8E9EA"]) {
       expect(colorTone(light).background).toContain("rgb(92, 96, 102)");
     }
@@ -45,11 +35,9 @@ describe("colorTone", () => {
     };
     const contrastVsWhite = (rgb: number[]) => 1.05 / (lum(rgb) + 0.05);
 
-    // Бүх бодит будгийн өнгө дээр шалгана
     const hexes = ["#F1F1F2", "#121316", "#6B7079", "#1C3D5A", "#C8202A", "#8A8F98"];
     for (const hex of hexes) {
       const bg = colorTone(hex).background;
-      // Градиентийн СҮҮЛЧИЙН (булангийн) rgb-г салгаж авна
       const stops = [...bg.matchAll(/rgb\((\d+), (\d+), (\d+)\)/g)];
       const edge = stops[stops.length - 1].slice(1, 4).map(Number);
       expect(contrastVsWhite(edge), `${hex} булан`).toBeGreaterThanOrEqual(4.5);

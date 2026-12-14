@@ -12,36 +12,16 @@ import { TechnologyHighlights } from "@/components/jetour/technology-highlights"
 import { PremiumFeatures } from "@/components/jetour/premium-features";
 import type { ModelSection, ModelSectionItem } from "@/lib/cms";
 
-/**
- * Загварын хуудасны нэмэлт хэсгүүд — таван хэв.
- *
- * Агуулгын хэлбэрт тохируулан дараах зохиомжуудаас сонгоно:
- *
- *  · `stage`  — ДЭЛГЭЦ ДҮҮРЭН кино кадар: гарчиг зургийн дээд талд голлож,
- *    тайлбар доод зүүн хэсэгт, сум кадрын хоёр захад. Нэг том сэдвийг
- *    (дизайн, салон) хамгийн том зургаар өгүүлэхэд.
- *  · `peek`   — ХӨРШ ЦУХУЙСАН том карусель: гарчиг цагаан дэвсгэр дээр,
- *    голд том зураг, хажуугаар дараагийн кадар харагдана.
- *  · `spread` — зэрэгцээ гурван нарийн дэлгэрэнгүй (гэрэл / түлхүүр /
- *    бариул). Хажуугийн хоёр зураг дэлгэцийн ЗАХ хүртэл гарч, гарчиг нь
- *    голын тайван баганад суух.
- *  · `strip`  — тоо нь чөлөөт, нэг төрлийн эгнээ (аюулгүйн системүүд).
- *  · `band`   — нэг өргөн зураг, тайлбар нь зурган ДЭЭР.
- *
- * `stage` ба `peek` хоёрыг СОЛИН хэрэглэвэл хуудсанд хэмнэл гарна.
- */
 export function ModelSections({ sections, alt, sectionLayouts }: {
   sections: ModelSection[];
   alt: string;
-  sectionLayouts?: Readonly<Partial<Record<string, "overlay" | "original-overlay" | "original-peek">>>;
+  sectionLayouts?: Readonly<Partial<Record<string, "overlay">>>;
 }) {
   return (
     <>
       {sections.map((s) => {
-        const layout = sectionLayouts?.[s.id];
-        const overlay = layout === "overlay" || layout === "original-overlay";
-        const originalPeek = layout === "original-peek";
-        const kind = originalPeek ? "peek" : overlay ? "strip" : s.kind;
+        const overlay = sectionLayouts?.[s.id] === "overlay";
+        const kind = overlay ? "strip" : s.kind;
         if (kind === "spread") return <ModelSpread key={s.id} section={s} alt={alt} />;
         if (kind === "band") return <ModelBand key={s.id} section={s} alt={alt} />;
         if (kind === "stage") return <ModelStage key={s.id} section={s} alt={alt} />;
@@ -52,8 +32,6 @@ export function ModelSections({ sections, alt, sectionLayouts }: {
               id={s.id}
               title={s.title ?? ""}
               subtitle={s.subtitle}
-              originalArt={originalPeek}
-              autoplay={!originalPeek}
               features={s.items.map((it, i) => ({
                 id: `${s.id}-${i}`,
                 title: it.title ?? "",
@@ -71,7 +49,6 @@ export function ModelSections({ sections, alt, sectionLayouts }: {
             subtitle={s.subtitle}
             aspect={s.aspect?.wide}
             layout={overlay ? "overlay" : s.stripLayout}
-            originalArt={layout === "original-overlay"}
             items={s.items.map((it, i) => ({
               id: `${s.id}-${i}`,
               title: it.title ?? "",
@@ -88,27 +65,11 @@ export function ModelSections({ sections, alt, sectionLayouts }: {
   );
 }
 
-/* ============================================================
-   SPREAD — "хос захын нээлт"
-   ============================================================ */
-
-/**
- * Гурван зурагт нээлттэй тархай.
- *
- * Десктоп — хажуугийн хоёр зураг дэлгэцийн зах хүртэл гарч, гарчиг ба гуравдах
- * зураг голын баганад. Гүйлгэхэд хажуугийн хоёр зураг ЭСРЭГ чиглэлд хөвнө
- * (зүүн дээш, баруун доош, ±4%): гол багана хөдөлгөөнгүй тул хуудас "нээгдэж
- * байгаа" мэдрэмж төрнө. Хөдөлгөөн мэдрэмтгий үед болон утсанд унтарна.
- *
- * Утас — гурван карт доор доороо; зураг нь хэвтээ (`imageMobile`) хувилбар,
- * тайлбар нь доор. Дэлгэцийн хоёр зах хүртэл бүтэн.
- */
 function ModelSpread({ section, alt }: { section: ModelSection; alt: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const wide = useMediaQuery("(min-width: 1024px)");
 
-  /* Хэсэг дэлгэцийг дайран гарах явц (0 → 1) */
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
@@ -150,11 +111,6 @@ function ModelSpread({ section, alt }: { section: ModelSection; alt: string }) {
   );
 }
 
-/**
- * Хажуугийн зураг. Хөвөх зайг нөхөхийн тулд дотоод давхарга нь кадраас 12%
- * өндөр, дээрээсээ -6% — ингэснээр ±4% хөдөлгөөнд ямар ч захад хоосон зай
- * гарахгүй.
- */
 function SpreadSide({
   item,
   alt,
@@ -181,13 +137,6 @@ function SpreadSide({
   );
 }
 
-/**
- * Десктоп ба утсанд ӨӨР кадртай зураг.
- *
- * `imageMobile` байвал хоёр `<img>` гарна: `lg:hidden` / `hidden lg:block`.
- * Нуугдсан нь ч татагдах тул `sizes`-ийг `1px` болгож хуваана — ингэснээр
- * утас зөвхөн утасны кадрыг, десктоп зөвхөн десктопынхыг татна.
- */
 function SplitImage({
   item,
   alt,
@@ -218,8 +167,6 @@ function SplitImage({
           className={`${cls} lg:hidden`}
         />
       )}
-      {/* Хоёулаа адил `alt` авна: нуугдсан нь `display: none` тул дэлгэц
-          уншигчийн мод дээр гарахгүй — давхар уншигдахгүй. */}
       <Image
         src={item.image}
         alt={label}
@@ -244,16 +191,6 @@ function SpreadCaption({ item, slot }: { item: ModelSectionItem; slot: "a" | "m"
   );
 }
 
-/* ============================================================
-   STAGE — дэлгэц дүүрэн кино кадрын слайдер
-   ============================================================ */
-
-/**
- * Нэг сэдвийн зургуудыг бүтэн өргөнөөр харуулах слайдер.
- * Гарчиг дээд хэсэгт, тайлбар доод зүүн талд байрлана.
- * Чирэлт, гарын сум, байрлалын зурвасаар удирдана.
- * Одоогийн кадрыг `role="status"`-аар мэдэгдэнэ.
- */
 function ModelStage({ section, alt }: { section: ModelSection; alt: string }) {
   const items = section.items;
   const total = items.length;
@@ -317,7 +254,6 @@ function ModelStage({ section, alt }: { section: ModelSection; alt: string }) {
           );
         })}
 
-        {/* Гарчиг дээд талд голлож, тайлбар доод зүүн хэсэгт байрлана. */}
         {section.title && <h2 className="xstage__title">{section.title}</h2>}
 
         <div className="xstage__copy" key={cur.image}>
@@ -347,7 +283,6 @@ function ModelStage({ section, alt }: { section: ModelSection; alt: string }) {
         )}
       </div>
 
-      {/* Зурвас нь кадрын ДООР, цагаан дэвсгэр дээр — багцын хэмжээ харагдана */}
       {total > 1 && (
         <div className="container-page">
           <div className="xstage__progress">
@@ -374,22 +309,6 @@ function ModelStage({ section, alt }: { section: ModelSection; alt: string }) {
   );
 }
 
-
-/* ============================================================
-   BAND — өргөн зураг, текст нь зурган дээр
-   ============================================================ */
-
-/**
- * Нэг өргөн зураг + тайлбар.
- *
- * Десктоп — текст нь зургийн доод ЗҮҮН хэсэгт, доороос дээш харанхуйлсан
- * хөшигтэй. Зүүн тал нь энэ зурагт бараан (сүүдэрт элс) тул хөшиг зөөлөн байж
- * ч 14:1 хүрэлцээ гарна; гэрэлтэй манхан нь баруун талд байгаа учир текстийн
- * хайрцгийг 56%-аар хязгаарласан.
- *
- * Утас — 233px өндөр кадарт дөрвөн мөр текст давхарлах нь уншигдахгүй тул
- * тайлбар зургийн доор, хэсгийн өөрийн бараан дэвсгэр дээр гарна.
- */
 function ModelBand({ section, alt }: { section: ModelSection; alt: string }) {
   const item = section.items[0];
   if (!item) return null;

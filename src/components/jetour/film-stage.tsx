@@ -6,11 +6,6 @@ import { useReducedMotion } from "framer-motion";
 
 const FOCUS = { top: "50% 0%", center: "50% 50%", bottom: "50% 100%" } as const;
 
-/**
- * `.mp4` зам бүрийн хажууд ижил нэртэй VP9 `.webm` байна (~2 дахин жижиг).
- * Хөтөч эхний тоглуулж чадах эх сурвалжийг сонгоно: WebM-ийг дэмждэг бол
- * түүнийг, үгүй бол (хуучин Safari) H.264 MP4-ийг.
- */
 export function VideoSources({ src }: { src: string }) {
   const webm = src.endsWith(".mp4") ? src.replace(/\.mp4$/, ".webm") : null;
   return (
@@ -21,19 +16,6 @@ export function VideoSources({ src }: { src: string }) {
   );
 }
 
-/**
- * Дэлгэц дүүрэн, дуугүй, өөрөө тоглодог бичлэгийн тайз.
- *
- * Десктоп (16:9) ба утас (9:16) хоёр ТУСДАА найруулгатай файл авна — нэг
- * файлыг тайрч тааруулахгүй. Бичлэг нь өөрөө гарчиг, логотой тул дээр нь
- * ямар ч бичвэр давхарлахгүй. Тайз нь навигацийн доорх харагдах хэсгийг
- * ЯГ дүүргэнэ (`object-cover`, хар зурвасгүй). Десктопод кадрыг ДЭЭД ирмэгт
- * барина: дэлгэц 16:9-өөс намхан үед илүүдэл нь доороос тайрагдаж, зүүн дээд
- * буланд байгаа лого хэзээ ч зүсэгдэхгүй.
- *
- * `preload="none"` — хэсэг дэлгэцэнд ойртох хүртэл файл татагдахгүй, мөн
- * зөвхөн ХАРАГДАЖ БАЙГАА хувилбар л татагдана (нуугдсан нь `play()` авахгүй).
- */
 export function FilmStage({
   src,
   srcMobile,
@@ -46,13 +28,7 @@ export function FilmStage({
   srcMobile?: string;
   poster?: string;
   posterMobile?: string;
-  /**
-   * Десктопод кадрын аль ирмэгийг барих вэ (дэлгэц 16:9-өөс намхан үед
-   * эсрэг тал нь тайрагдана). Лого дээд талд бол `top`, тайлбар бичвэр доод
-   * талд бол `bottom`.
-   */
   focus?: "top" | "center" | "bottom";
-  /** Дэлгэц уншигчид зориулсан нэр — бичлэг дээр харагдахгүй */
   label: string;
 }) {
   const reduce = useReducedMotion();
@@ -60,11 +36,9 @@ export function FilmStage({
   const wideRef = useRef<HTMLVideoElement>(null);
   const tallRef = useRef<HTMLVideoElement>(null);
   const inView = useRef(false);
-  /** Хэрэглэгч өөрөө зогсоосон бол гүйлгэхэд дахин эхлүүлэхгүй */
   const userPaused = useRef(false);
   const [playing, setPlaying] = useState(false);
 
-  /** CSS-ээр нуугдаагүй (тухайн дэлгэцийн) хувилбар */
   const activeVideo = () =>
     [tallRef.current, wideRef.current].find((v) => v && v.offsetParent !== null) ?? null;
 
@@ -92,9 +66,7 @@ export function FilmStage({
     );
     io.observe(stage);
 
-    // Далд таб дээр хөтөч бичлэгийг зогсоодог — эргэж ирэхэд үргэлжлүүлнэ.
     document.addEventListener("visibilitychange", sync);
-    // Утас эргүүлэх / цонх татахад нөгөө хувилбар руу шилжинэ.
     const mq = window.matchMedia("(min-width: 768px)");
     mq.addEventListener("change", sync);
     return () => {
@@ -132,8 +104,6 @@ export function FilmStage({
     <section id="film" aria-label={label} className="scroll-mt-16 bg-black">
       <div
         ref={stageRef}
-        // Утасны босоо хувилбар байхгүй бол өргөн кадрыг босоо дэлгэцэнд
-        // тулгаж тайрахгүй — утсанд 16:9 зурвасаар бүтнээр нь харуулна.
         className={`relative w-full overflow-hidden ${
           srcMobile
             ? "h-[calc(100svh-4rem)]"
@@ -142,7 +112,6 @@ export function FilmStage({
       >
         {srcMobile && (
           <video
-            // <source> солигдоход хөтөч дахин ачаалдаггүй — загвар солигдоход шинээр үүсгэнэ
             key={srcMobile}
             ref={tallRef}
             poster={posterMobile ?? poster}

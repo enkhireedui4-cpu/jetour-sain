@@ -9,7 +9,7 @@ export const leadTypes = [
   "general",
 ] as const;
 
-export const contactMethods = ["call", "messenger", "whatsapp"] as const;
+const contactMethods = ["call", "messenger", "whatsapp"] as const;
 
 export const leadSchema = z.object({
   type: z.enum(leadTypes).default("general"),

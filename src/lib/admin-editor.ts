@@ -4,7 +4,7 @@ import type { ContentKind } from "./admin-content-fields";
 
 export type DraftState = { baseUpdatedAt: string | null; version: string | null };
 
-export function editorState(live: { updatedAt: Date } | null, draft: AdminDraft | null): DraftState {
+function editorState(live: { updatedAt: Date } | null, draft: AdminDraft | null): DraftState {
   return {
     baseUpdatedAt: draft ? draft.baseUpdatedAt?.toISOString() ?? null : live?.updatedAt.toISOString() ?? null,
     version: draft?.version ?? null,

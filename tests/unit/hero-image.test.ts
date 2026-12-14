@@ -16,7 +16,6 @@ describe("hero image delivery", () => {
     expect(html).toContain('alt="JETOUR T2"');
     expect(html).toContain('loading="eager"');
     expect(html).toContain('fetchPriority="high"');
-    // A desktop preload would download the wrong image on mobile.
     expect(html).not.toContain('<link');
   });
 

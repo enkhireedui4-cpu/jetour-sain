@@ -114,7 +114,6 @@ export function ModelMediaFields({ detailsJson, onChange, fallbackCardImage, fal
           <ol className="workspace-gallery" aria-label="Гадна үзэмжийн зургийн дараалал">
             {gallery.map(({ image: url }, index) => (
               <li key={`${url}:${index}`}>
-                {/* Direct image requests support session-only uploads. */}
                 <img src={url} alt={`Галерейн зураг ${index + 1}`} />
                 <div className="workspace-toolbar">
                   <button type="button" aria-label={`Зураг ${index + 1}-ийг урагшлуулах`} title="Урагшлуулах"

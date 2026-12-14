@@ -4,7 +4,6 @@ import { Navbar } from "@/components/jetour/navbar";
 import { Footer } from "@/components/jetour/contact";
 import { EnhancedLeadForm } from "@/components/jetour/enhanced-lead-form";
 
-// ISR — 10 мин. Next-ийн segment config нь literal байх ёстой.
 export const revalidate = 600;
 
 export const metadata: Metadata = {
@@ -14,9 +13,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/info-request" },
 };
 
-/* Энэ хуудсанд зөвшөөрөх лийдийн төрлүүд. Бусад төрөл (financing, service,
-   parts) өөрийн context-той тул энд ирэхгүй — буруу/санамсаргүй утга ирвэл
-   info-request руу унана. */
 const ALLOWED_TYPES = ["info-request", "test-drive"] as const;
 type PageLeadType = (typeof ALLOWED_TYPES)[number];
 
@@ -24,17 +20,6 @@ function resolveType(raw?: string): PageLeadType {
   return ALLOWED_TYPES.includes(raw as PageLeadType) ? (raw as PageLeadType) : "info-request";
 }
 
-/**
- * Дэлгэрэнгүй мэдээлэл авах — маркетингийн лийд маягт.
- *
- * НЭГ маягт, НЭГ endpoint (`/api/lead`). Тест драйв ба энгийн мэдээллийн
- * хүсэлтийг тусдаа код/хуудсаар биш, зөвхөн `type` талбараар ялгана —
- * hub тал ижил гэрээгээр хүлээж авч, төрлөөр нь ангилна. Тест драйвын
- * холбоос `/info-request?type=test-drive`-аар ирэхэд шошго тохирно, харин
- * илгээх зам ижил хэвээр.
- *
- * Босго нам: хот/салбар, огноо, цаг — оператор залгахдаа тодруулна.
- */
 export default async function InfoRequestPage({
   searchParams,
 }: {
@@ -60,12 +45,6 @@ export default async function InfoRequestPage({
 
       <main id="main-content">
 
-      {/* Толгой — өргөн, нам банд. Зохиомжийн санаа нь
-          jetouregypt.com/shopping-tools/test-drive: зогсож байгаа машин биш,
-          ХӨДӨЛГӨӨН (panning blur) + хойд талд сүүдэр бичиг.
-
-          Тэдний сүүдэр бичиг нь зураг (`overlay.png`); бид CSS текстээр хийв —
-          масштаблагдана, монголоор, нэмэлт файл шаардахгүй. */}
       <section className="irq-hero">
         <Image
           src="/info-request/hero.webp"
@@ -94,9 +73,6 @@ export default async function InfoRequestPage({
             modelName={model}
             showModelField
             showEmailField={false}
-            /* Салбар, огноо, цаг, харилцах хэрэгсэл — хасав. Энэ нь анхны
-               холбоо барих хүсэлт тул нэр, утас, загвар хангалттай. Тест
-               драйвын үед ч босго нам: оператор цаг/салбарыг залгаж тохирно. */
             showBranchField={false}
             showDateField={false}
             showTimeField={false}

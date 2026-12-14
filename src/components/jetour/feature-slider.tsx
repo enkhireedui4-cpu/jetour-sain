@@ -6,18 +6,12 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BLUR_DATA_URL } from "@/lib/image";
 import { useDragScroll } from "@/hooks/use-drag";
 
-/** Одоо байгаа өгөгдлийн бүтэц — techHighlights / safetyHighlights / qualityHighlights */
 export type FeatureItem = {
   image: string;
   title: string;
   caption: string;
 };
 
-/**
- * Онцлогийн зураг дээд талд, текст доор байрлана.
- * Бүх зураг ижил 3:2 харьцаатай тул эгнээ жигд, өндөр хэзээ ч хувирахгүй (CLS = 0).
- * (Эх зургууд 1.30 ба 1.78 тул 3:2 нь хамгийн тэнцвэртэй — хамгийн их 16% тайралт.)
- */
 export function FeatureSlide({
   item,
   alt,
@@ -34,7 +28,6 @@ export function FeatureSlide({
       role="group"
       aria-roledescription="slide"
       aria-label={`${index + 1} / ${total}`}
-      /* Desktop 30% → 3 бүтэн + 4-дэх нь хэсэгчлэн харагдана */
       className="snap-start shrink-0 basis-[78%] sm:basis-[45%] lg:basis-[30%]"
     >
       <div className="relative w-full aspect-[3/2] overflow-hidden rounded-[20px] bg-[#F5F5F6]">
@@ -64,14 +57,6 @@ export function FeatureSlide({
   );
 }
 
-/**
- * Онцлох боломжуудын хэвтээ эгнээ — зэрэг 3 харагдаж, дараагийнх нь хэсэгчлэн
- * харагдана.
- *
- * Хөдөлгөөнд CSS scroll-snap ашигласан: хуруугаар шудрах, trackpad, дугуй,
- * гарын сум бүгд эх сурвалжаасаа ажиллана — momentum нь төрөлхийн, JS хэмжилт
- * хэрэггүй. Хулганы хэрэглэгчдэд сум нэмсэн. Autoplay БАЙХГҮЙ.
- */
 export function FeatureSlider({
   items,
   alt = "",
@@ -92,7 +77,6 @@ export function FeatureSlider({
 
   const total = items.length;
 
-  // matchMedia-г effect дотор — SSR ба client эхний render ижил тул hydration зөрөхгүй
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setReduce(mq.matches);
@@ -126,14 +110,12 @@ export function FeatureSlider({
     el.scrollBy({ left: dir * cardStep(), behavior: reduce ? "auto" : "smooth" });
   };
 
-  // Хулганаар чирэх — хуруунд хөндлөнгөөс оролцохгүй (төрөлхийн momentum илүү сайн)
   const dragScroll = useDragScroll(scrollerRef, { reduce, step: cardStep });
 
   if (total === 0) return null;
 
   return (
     <section className="section-pad bg-white">
-      {/* Гарчиг */}
       <div className="container-page">
         <h2
           id={headingId}
@@ -144,7 +126,6 @@ export function FeatureSlider({
         {subheading && <p className="type-lead mt-4 max-w-[560px]">{subheading}</p>}
       </div>
 
-      {/* Хэвтээ эгнээ — scroll-snap */}
       <ul
         ref={scrollerRef}
         onScroll={onScroll}
@@ -169,7 +150,6 @@ export function FeatureSlider({
         ))}
       </ul>
 
-      {/* Прогресс + сум — прогресс нь гүйлгэх үед дүүрнэ */}
       <div className="container-page mt-10 flex items-center gap-6">
         <div
           className="flex-1 h-[2px] bg-[#E7E7EA] rounded-full overflow-hidden"

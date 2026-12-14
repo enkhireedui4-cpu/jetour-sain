@@ -1,13 +1,5 @@
 import type { SpinColor } from "@/components/jetour/spin-360";
 
-/**
- * 360° гадна талын кадрууд — DB-ийн `spin360` байхгүй загварт кодоос.
- *
- * G700: jetourglobal.com/G700-ийн 3D танхимын кадрууд (1316×740 тунгалаг PNG,
- * 72 алхмаас сондгой 36 нь — сайт өөрөө `step: 2`-оор ашигладаг). Файл
- * `01, 03 … 71` → манайд `00 … 35` (10° алхам). Эргэлтийн чиглэл T2-тэй
- * ижил. Албан ёсны 7 өнгөнөөс харыг анхны сонголт болгосон.
- */
 type Spin = { colors: SpinColor[]; startFrame?: number; title?: string; titleEn?: string };
 
 const frames = (model: string, color: string, n = 36) =>
@@ -37,7 +29,6 @@ const SPIN: Record<string, Spin> = {
     ],
   },
   g700: {
-    // 00 — урд зүүн 3/4 өнцөг (jetourglobal-ын эхний харагдацтай ижил)
     startFrame: 0,
     colors: [
       { id: "black", name: "Хар", hex: "#1A1A1D", frames: frames("g700", "black") },

@@ -4,13 +4,6 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { CONTACT } from "@/lib/jetour-data";
 
-/**
- * Ажиллах үеийн алдааны хамгаалалт (route segment).
- *
- * Өмнө нь байхгүй байсан тул ямар нэг хуудсанд алдаа гарвал Next-ийн анхдагч,
- * англи хэлтэй дэлгэц гарч, хэрэглэгч гацдаг байв. Энд дахин оролдох товч,
- * үргэлжлүүлэх зам, шууд утас өгнө — лид алдахгүй.
- */
 export default function Error({
   error,
   reset,
@@ -19,7 +12,6 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Серверийн лог руу тэмдэглэнэ (сервер дээр digest-ээр хайж олно)
     console.error("Хуудасны алдаа:", error);
   }, [error]);
 

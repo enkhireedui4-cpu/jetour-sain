@@ -12,15 +12,8 @@ export type HeroSlideVideo = {
   posterMobile: string;
 };
 
-/** HeroImage-ийн `<source media>`-тэй ижил зааг */
 const WIDE = "(min-width: 1024px)";
 
-/**
- * Hero слайдын бичлэг. Утас, десктоп хоёр тусдаа хэмжээтэй файл авна. Аль
- * нэг нь CSS-ээр нуугдсан ч зөвхөн харагдаж буй нь `play()` авдаг тул нөгөө
- * файл татагдахгүй. Слайд идэвхтэй болох бүрт эхнээс нь тоглуулна.
- * Хөдөлгөөн багасгах тохиргоотой үед poster л харагдана.
- */
 export function HeroVideo({ video, active, label, playbackClassName }: {
   video: HeroSlideVideo;
   active: boolean;
@@ -75,7 +68,6 @@ export function HeroVideo({ video, active, label, playbackClassName }: {
     muted: true,
     loop: true,
     playsInline: true,
-    // Зөвхөн play() авсан (харагдаж буй) бичлэг татагдана
     preload: "none",
     "aria-label": label,
     disablePictureInPicture: true,

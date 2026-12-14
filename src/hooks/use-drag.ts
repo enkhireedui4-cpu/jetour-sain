@@ -2,45 +2,17 @@
 
 import { useRef } from "react";
 
-/**
- * Слайдеруудад хулганаар чирэх / хуруугаар шудрах нэгдсэн логик.
- * Хоёр төрлийн слайдер байгаа тул хоёр hook:
- *
- *  useDragSwipe  — index/transform дээр ажилладаг слайдер (crossfade, translateX).
- *                  Чирээд тавихад onNext/onPrev дуудна.
- *  useDragScroll — төрөлхийн scroll (overflow-x + scroll-snap) контейнер.
- *                  Хулганаар чирэхийг нэмнэ; хуруунд хөндлөнгөөс оролцохгүй.
- */
-
 const VELOCITY = 0.35; // px/ms — хурдан шударсныг босгонд хүрээгүй ч тооно
 
 type SwipeOpts = {
   onNext: () => void;
   onPrev: () => void;
-  /** Босго (px). Багавтар слайдерт бага, дэлгэц дүүрэнд их. */
   threshold?: number;
-  /** Чирэлт эхлэх/дуусахад — autoplay-г түр зогсооход хэрэглэнэ */
   onStart?: () => void;
   onEnd?: () => void;
-  /**
-   * Чирэх ЯВЦАД хэвтээ шилжилтийг (px) мэдээлнэ — слайдыг хуруу дагуулан
-   * хөдөлгөхөд хэрэглэнэ. Гараа авахад 0-ээр дуудагдана.
-   *
-   * Өгөөгүй бол хук нь өмнөх шигээ зөвхөн босго/хурдаар шийднэ (бусад
-   * слайдерууд хөндөгдөхгүй).
-   */
   onMove?: (dx: number) => void;
 };
 
-/**
- * Index-ээр солигддог слайдерт зориулав (transform эсвэл crossfade).
- *
- * `onMove` өгвөл чирэх явцад зураг хуруу дагаж хөдөлнө; эс бөгөөс зөвхөн
- * гараа авахад босго/хурдаар шийднэ.
- *
- * `touchAction: "pan-y"`-г элемент дээр тавих шаардлагатай (доор style-аар
- * буцаж байна) — эс тэгвээс хэвтээ шудрахад хуудас босоо гүйхээ болино.
- */
 export function useDragSwipe({
   onNext,
   onPrev,
@@ -49,7 +21,6 @@ export function useDragSwipe({
   onEnd,
   onMove,
 }: SwipeOpts) {
-  /** axis: null = хараахан шийдээгүй, "x" = слайдер, "y" = хуудсанд өгнө */
   const st = useRef<{
     x: number;
     y: number;
@@ -59,14 +30,12 @@ export function useDragSwipe({
   }>({ x: 0, y: 0, t: 0, active: false, axis: null });
 
   const down = (e: React.PointerEvent) => {
-    // Хулганы зөвхөн зүүн товч; хуруу/зүү нээлттэй
     if (e.pointerType === "mouse" && e.button !== 0) return;
     st.current = {
       x: e.clientX,
       y: e.clientY,
       t: performance.now(),
       active: true,
-      // Хулганаар чирэхэд босоо гүйлгэлт гэж эргэлзэх шаардлагагүй
       axis: e.pointerType === "mouse" ? "x" : null,
     };
     onStart?.();
@@ -77,7 +46,6 @@ export function useDragSwipe({
     const dx = e.clientX - st.current.x;
     const dy = e.clientY - st.current.y;
     if (st.current.axis === null) {
-      // 8px-ээс хэтэрсний дараа л шийднэ — санамсаргүй чичиргээнд автахгүй
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       st.current.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
     }
@@ -92,7 +60,6 @@ export function useDragSwipe({
     onMove?.(0); // байрандаа буцаана — шийдвэрийг доор гаргана
     const dx = e.clientX - st.current.x;
     const dy = e.clientY - st.current.y;
-    // Босоо хөдөлгөөн давамгайлбал — хуудсын гүйлгэлт, слайдер хөндөхгүй
     if (Math.abs(dx) <= Math.abs(dy)) return;
     const v = Math.abs(dx) / Math.max(1, performance.now() - st.current.t);
     if (Math.abs(dx) < threshold && v < VELOCITY) return;
@@ -108,7 +75,6 @@ export function useDragSwipe({
   };
 
   return {
-    /** Слайдерын гадна хүрээнд тарааж тавина */
     handlers: {
       onPointerDown: down,
       onPointerMove: move,
@@ -116,20 +82,11 @@ export function useDragSwipe({
       onPointerCancel: cancel,
       onDragStart: (e: React.DragEvent) => e.preventDefault(),
     },
-    /** Хэвтээ чирэлт хуудсын босоо гүйлгэлтийг таслахгүй байлгана */
     style: { touchAction: "pan-y" as const },
-    /** Хулганы хэрэглэгчид "чирч болно" гэдгийг мэдэх */
     className: "cursor-grab active:cursor-grabbing select-none",
   };
 }
 
-/**
- * Төрөлхийн scroll контейнерт (overflow-x-auto + snap) хулганаар чирэхийг нэмнэ.
- * Хуруу/trackpad-ыг хөндөхгүй — тэдний төрөлхийн momentum илүү сайн.
- *
- * Чирэх үед scroll-snap-ыг түр унтраана (эс тэгвээс snap чирэлтийг зөрүүлнэ),
- * гараа авахад хамгийн дөт цэг руу бэхлээд snap-ыг эргүүлж асаана.
- */
 export function useDragScroll<T extends HTMLElement>(
   ref: React.RefObject<T | null>,
   opts?: { reduce?: boolean; step?: () => number }

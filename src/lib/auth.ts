@@ -1,22 +1,9 @@
-// src/lib/auth.ts
-// NextAuth (v4) тохиргоо — Credentials provider, JWT session.
-//
-// Ганц админ — ОРЧНЫ ХУВЬСАГЧААР тодорхойлогдоно:
-//   ADMIN_USERNAME       — нэвтрэх нэр
-//   ADMIN_PASSWORD_HASH  — нууц үгийн bcrypt хэш (`npm run admin:hash`)
-//
-// ЯАГААД өгөгдлийн сан биш: өмнө нь админ `AdminUser` хүснэгтэд seed-ээр
-// үүсдэг байсан; seed устаж production-д хүснэгт хоосон үлдсэн нь нэвтрэх
-// боломжгүй болгосон. Нэг админд хүснэгт, seed, migration шаардлагагүй —
-// нууц үг солих нь хостинг дээр нэг утга солиод redeploy хийхэд л хангалттай.
-// Тохиргоо дутуу эсвэл буруу бол нэвтрэлт ХААЛТТАЙ (fail closed).
 import type { AuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { clientIp, safeErrorCode } from "@/lib/request-security";
 import bcrypt from "bcryptjs";
 
-/** bcrypt хэш мөн эсэх — энгийн нууц үгийг хэш гэж андуурч тавьсан бол хаана */
 const BCRYPT = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
 
 function adminConfig(): { username: string; hash: string } | null {
@@ -53,8 +40,6 @@ export const authOptions: AuthOptions = {
           const accountLimit = await consumeRateLimit("login-account", credentials.username, 10, 900000);
           if (!accountLimit.allowed) return null;
 
-          /* Нэр буруу ч bcrypt-ийг ажиллуулна — хариуны хугацаагаар нэр
-             таах боломжгүй болгоно. */
           const valid = await bcrypt.compare(credentials.password, admin.hash);
           if (!valid || credentials.username !== admin.username) return null;
 

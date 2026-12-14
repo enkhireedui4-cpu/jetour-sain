@@ -24,7 +24,6 @@ export default function OfferDetailClient({
       <main id="main-content">
       <div className="h-16" />
 
-      {/* Back link */}
       <div className="container-page pt-8">
         <Link
           href="/special-offers"
@@ -35,12 +34,8 @@ export default function OfferDetailClient({
         </Link>
       </div>
 
-      {/* Hero poster — бүтэн постер, том, таслалгүй */}
       <section className="pt-6 pb-12 lg:pb-16">
         <div className="mx-auto w-[min(1100px,94vw)]">
-          {/* Хэмжээ мэдэгдэж байвал `next/image` — responsive srcset үүсгэж,
-              утсанд 1920px биш ~700px хувилбар очно. Мэдэгдэхгүй бол (шинэ
-              постер, файл олдоогүй г.м.) энгийн <img> рүү аюулгүй буцна. */}
           {posterSize ? (
             <Image
               src={offer.poster}
@@ -61,7 +56,6 @@ export default function OfferDetailClient({
         </div>
       </section>
 
-      {/* Detail body */}
       <section className="pb-16 lg:pb-20">
         <div className="container-page grid lg:grid-cols-[1.4fr_1fr] gap-12 lg:gap-20">
           <div>
@@ -95,8 +89,6 @@ export default function OfferDetailClient({
                 Хүсэлт үлдээх
                 <ArrowRight className="w-4 h-4" />
               </button>
-              {/* `download` атрибутгүй: PDF шинэ табд НЭЭГДЭНЭ, шууд татагдахгүй.
-                  Хэрэглэгч эхлээд үзээд, хүсвэл тэндээсээ татна. */}
               {brochure && (
                 <a
                   href={brochure}
@@ -116,7 +108,6 @@ export default function OfferDetailClient({
         </div>
       </section>
 
-      {/* Spec table */}
       {offer.specs && offer.specs.length > 0 && (
         <section className="pb-16 lg:pb-20">
           <div className="container-page">
@@ -140,7 +131,6 @@ export default function OfferDetailClient({
         </section>
       )}
 
-      {/* Lead form */}
       <section
         id="lead-form"
         className="section-pad bg-[#F5F5F6] border-t border-[#E7E7EA] scroll-mt-20"
@@ -159,9 +149,6 @@ export default function OfferDetailClient({
             title="Холбогдох хүсэлт"
             subtitle={`${offer.modelName} — таатай нөхцөлөөр`}
             modelName={offer.modelName}
-            /* Салбар/огноо — хасав. Загварын хуудасны "Холбогдох хүсэлт"-тэй ижил:
-               анхны хүсэлтэд нэр, утас, загвар хангалттай; салбар/цагийг
-               оператор залгахдаа тохирно. */
             showBranchField={false}
             showDateField={false}
             showTimeField={false}

@@ -1,6 +1,3 @@
-// Админ нэвтрэлт — орчны хувьсагчаар (ADMIN_USERNAME + ADMIN_PASSWORD_HASH).
-// Өгөгдлийн сангийн AdminUser хүснэгтэд ХАМААРАХГҮЙ: seed хийгээгүй production
-// дээр ч нэвтрэлт ажиллана, тохиргоо дутуу бол хаалттай (fail closed).
 import bcrypt from "bcryptjs";
 import { beforeEach, expect, it, vi } from "vitest";
 

@@ -17,7 +17,6 @@ import { CONTACT } from "@/lib/jetour-data";
 import type { CmsCarModel, ShowcaseSlide, VehicleVariant } from "@/lib/cms";
 import { Gallery } from "@/components/jetour/gallery";
 import { FeatureSlider, type FeatureItem } from "@/components/jetour/feature-slider";
-import { TechnologyHighlights } from "@/components/jetour/technology-highlights";
 import { colorTone, swatchGradient, SWATCH_INSET } from "@/lib/color-studio";
 import { useDragSwipe } from "@/hooks/use-drag";
 import { cyclicOffset, slideJumped } from "@/lib/slider";
@@ -27,8 +26,7 @@ import { EnhancedLeadForm } from "@/components/jetour/enhanced-lead-form";
 import { Navbar } from "@/components/jetour/navbar";
 import { Footer } from "@/components/jetour/contact";
 import { CinematicSlider, type CinematicSlide } from "@/components/jetour/cinematic-slider";
-import { HeroVideo } from "@/components/jetour/hero-video";
-import { G700Hero } from "@/components/jetour/g700-hero";
+import { ModelVideoHero } from "@/components/jetour/model-video-hero";
 import { InteriorStory } from "@/components/jetour/interior-story";
 import { PremiumFeatures } from "@/components/jetour/premium-features";
 import { Spin360 } from "@/components/jetour/spin-360";
@@ -37,13 +35,11 @@ import { modelSpin } from "@/lib/model-spin";
 import { SelectedPaintImage } from "@/components/jetour/selected-paint-image";
 import { ModelSections } from "@/components/jetour/model-sections";
 import { FilmStage, VideoSources } from "@/components/jetour/film-stage";
-import { modelExteriorImages, modelHeroImage, modelHeroVideo } from "@/lib/model-media";
-
+import { modelExteriorImages, modelHeroImage, modelHero } from "@/lib/model-media";
 
 export default function ModelDetailClient({ model, children }: { model: CmsCarModel; children?: ReactNode }) {
   return <ModelDetailContent model={model}>{children}</ModelDetailContent>;
 }
-
 
 function ModelDetailContent({ model, children }: { model: CmsCarModel; children?: ReactNode }) {
   const d = model.details;
@@ -56,27 +52,17 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
   const activeColor = colorImages[colorIdx];
   const studioTone = colorTone(activeColor?.hex);
 
-  // === Хөдөлгүүр/трим хувилбарууд (Бензин / Хайбрид / PHEV) ===
   const variants = d.variants ?? [];
   const firstAvailable = variants.findIndex((v) => (v.status ?? "available") === "available");
   const [variantIdx, setVariantIdx] = useState(firstAvailable === -1 ? 0 : firstAvailable);
   const activeVariant = variants[variantIdx];
   const showcase = d.showcase;
   const heroImg = modelHeroImage(d, model.heroImage);
-  // Техникийн үзүүлэлтийн зураг — hero-гоос тусад нь тавьж болно
   const specsImg = d.specsImage ?? heroImg;
-  // Hero слайдер — detailsJson.heroSlides дээр 2+ зураг байвал гүйдэг слайдер болно.
-  // heroSlidesMobile байвал утсанд 9:16 хувилбарыг тайралтгүй бүтнээр нь харуулна.
   const heroSlides = d.heroSlides ?? [];
   const heroSlidesMobile = d.heroSlidesMobile ?? [];
-  /* `"fill"` — эх зураг дэлгэцээс өндөр харьцаатай (жишээ 9:19) үед кадрын
-     харьцааны оронд дэлгэцийг бүтэн эзэлнэ. Тайралт бага, толгой хагас
-     харагдахгүй. Бусад загварт (9:16) харьцаа хэвээрээ. */
   const heroMobileFill = d.heroMobileAspect === "fill";
-  // Толгойн бичлэгтэй загварт зургийн слайдерын оронд бичлэг гарна
-  const heroVideo = modelHeroVideo(model.id);
-  // CinematicSlider-ийн хэлбэрт хөрвүүлнэ (десктоп + утасны хос зураг).
-  // Текст (headline/description/cta) өгөөгүй тул зураг цэвэр, бичиггүй харагдана.
+  const videoHero = modelHero(model.id);
   const heroCinematicSlides: CinematicSlide[] = useMemo(
     () => heroSlides.map((image, i) => ({ image, imageMobile: heroSlidesMobile[i] })),
     [heroSlides, heroSlidesMobile]
@@ -86,14 +72,9 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
   const safetyHi = d.safetyHighlights ?? [];
   const qualityHi = d.qualityHighlights ?? [];
   const interiorHi = d.interiorHighlights ?? [];
-  /* Технологийн онцлох — байвал "Онцлох боломжууд" слайдерыг ОРЛУУЛНА */
   const techHighlightRows = d.technologyHighlights ?? [];
-  /* Нэмэлт хэсгүүд — шаблонд `slot`-оороо орно. Байхгүй загварт юу ч нэмэгдэхгүй. */
   const t1Phev = model.id === "t1-phev";
-  const g700 = model.id === "g700";
-  const sectionLayouts = t1Phev
-    ? { comfort: "overlay", power: "original-overlay" } as const
-    : g700 ? { power: "original-peek" } as const : undefined;
+  const sectionLayouts = t1Phev ? { comfort: "overlay" } as const : undefined;
   const extraSections = (d.sections ?? []).map((section) => {
     if (!t1Phev || section.id !== "comfort") return section;
     return {
@@ -109,33 +90,14 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
     };
   });
   const afterExteriorAll = extraSections.filter((s) => s.slot === "after-exterior");
-  /* "Гадна үзэмж"-ийг өөрөө өгүүлдэг хэсэг (id="exterior") хүртэлхийг салгана —
-     бичлэг (`film`) яг түүний ДООР орохын тулд. Тийм хэсэггүй загварт хоосон. */
   const exteriorCut = afterExteriorAll.findIndex((s) => s.id === "exterior") + 1;
   const exteriorSections = afterExteriorAll.slice(0, exteriorCut);
   const afterExterior = afterExteriorAll.slice(exteriorCut);
   const afterInterior = extraSections.filter((s) => s.slot === "after-interior");
-  /* "JETOUR X50" → "X50" — хэсгийн шошгод брэндийн нэрийг давхардуулахгүй */
 
-  // === Үндсэн техникийн үзүүлэлт ===
-  // Худалдан авагчид хамгийн хэрэгтэй 8 үзүүлэлт (model.specs-ээс — бүх загварт
-  // байдаг талбарууд). Утга байхгүй бол мөр гарахгүй.
   const primarySpecs = (
     [
       { label: "Хөдөлгүүр", value: model.specs.engine },
-      /* Нэршил нь АЛБАН ЁСНЫ БРОШЮРЫН "Техник үзүүлэлт" хүснэгтээр.
-         Нэршлийн үндэс нь X50-ийн брошюр (дэлгэрэнгүй тоноглолын
-         жагсаалттай). ТЭМДЭГЛЭЛ: T2 PHEV-ийн брошюр ижил үзүүлэлтийг өөрөөр
-         нэрлэдэг ("Мушгих хүч", "Хөдөлгүүрийн хүчин чадал") — сайт нэг
-         жигд байхын тулд X50-ийнхийг баримталсан.
-           Power      → "Хөдөлгүүрийн чадал"
-                        PHEV-д "Хосолсон системийн чадал" — тэр үзүүлэлт нь
-                        хөдөлгүүр + цахилгаан моторын НИЙЛБЭР тул.
-           Torque     → "Дээд зүтгэх хүч"
-           Drivetrain → "Хөтлөгч тэнхлэг"
-           Seats      → "Суудлын тоо"
-           Clearance  → "Газраас тэнхлэг хүртэлх зай (мм)"
-           Fuel       → "Шатахууны төрөл" */
       {
         label: /PHEV/i.test(model.specs.fuel) ? "Хосолсон системийн чадал" : "Хөдөлгүүрийн чадал",
         value: model.specs.power,
@@ -149,13 +111,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
     ] as { label: string; value?: string }[]
   ).filter((r): r is { label: string; value: string } => Boolean(r.value?.trim()));
 
-
-  // === Өнгө сонгогчийн блокууд ===
-  // Авсаархан (configurator) хувилбарт сонгогч ба өнгөний нэр нь зургийн ДЭЭР,
-  // энгийн хувилбарт ДООР харагдана. Хоёр дахин бичихийн оронд хувьсагчид
-  // гаргаж, DOM-ийн дараалал харагдах дараалалтай яг таарахаар зохион байгуулав.
   const compactPicker = d.colorPickerCompact === true;
-  /* Өнгөний студийн дэлгэрэнгүй хувилбар (зүүнд үзүүлэлт, баруунд босоо нэр) */
   const studioPro = d.colorStudioPro === true;
 
   const colorPickerNode = (
@@ -169,13 +125,9 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
           aria-label={c.name}
           aria-pressed={colorIdx === i}
           className="color-hall__swatch"
-          /* Инактив нүдэнд сонгогдсон байдлын шинжийг бичихгүй — тэгснээр
-             CSS-ийн base ба :hover дүрэм хүчинтэй хэвээр байна. */
           style={
             compactPicker
               ? {
-                  // Авсаархан: цэвэр нэг өнгө (градиентгүй). Сонгогдсоныг зөвхөн
-                  // хос ринг илэрхийлнэ — дотор нимгэн цайвар, гадна 2px хар.
                   background: c.hex,
                   ...(colorIdx === i
                     ? {
@@ -200,7 +152,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
     </div>
   );
 
-  // Сонгогдсон өнгөний нэр. key-ээр дахин mount болж 0.28s зөөлөн гарч ирнэ.
   const colorNameNode = (
     <p
       key={`sel-${activeColor?.name}`}
@@ -214,10 +165,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
     </p>
   );
 
-  /* Дэлгэц уншигчид сонгосон өнгийг мэдэгдэх амьд хэсэг.
-     Swatch дарахад нэрс солигдоно (aria-pressed) ч уншигч ямар өнгө идэвхжсэнийг
-     сонсдоггүй байв. Энэ бол ТОГТВОРТОЙ aria-live хэсэг — key солихгүй, зөвхөн
-     ТЕКСТ нь шинэчлэгдэнэ; ингэснээр өөрчлөлт найдвартай зарлагдана. */
   const colorLiveRegion =
     colorImages.length > 0 ? (
       <p className="sr-only" aria-live="polite" aria-atomic="true">
@@ -225,75 +172,33 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
       </p>
     ) : null;
 
-  // Урьдчилсан захиалгатай загвар — CTA болон доод талын формын горим
   const preOrder = d.preOrder === true;
   const ctaLabel = preOrder ? "Урьдчилсан захиалга" : "Тест драйв захиалах";
 
-  // "Онцлох боломжууд" — өмнөхтэй ижил өгөгдлийн эх сурвалж (tech + safety + quality).
-  // Ялгаа нь: хуучин слайдер title-ыг л харуулж, caption-ыг хаядаг байсан;
-  // шинэ слайдер хоёуланг нь ашиглана (шинэ агуулга зохиогоогүй).
   const featureItems: FeatureItem[] = [...techHi, ...safetyHi, ...qualityHi].filter(
     (h): h is FeatureItem => Boolean(h?.image && h?.title)
   );
 
   return (
-    /* `data-model` — загварт зориулсан ХАРАГДАЦЫН дүрмүүдийг тусгаарлана.
-       Зан үйл (чирэлт, слайдын шилжилт) бүх загварт нийтлэг хэвээр; зөвхөн
-       дүрслэл (жишээ T2-ын утасны зохиомж) ийм хамрах хүрээтэй болно. */
     <div
       data-model={model.id}
       className="min-h-screen bg-white text-[#17181B]"
     >
-      {/* === Энгийн үндсэн цэс (kz маяг — хуудас солигдоход цэс өөрчлөгдөхгүй).
-             Загварын хуудсанд тусгай дэд цэс БАЙХГҮЙ: гүйлгэхэд ч нүүр
-             хуудастай ижил үндсэн цэс харагдана. === */}
       <Navbar />
 
       <main id="main-content">
-      {/* `fixed` толгойн (64px) өндрийг нөхнө */}
       <div className="h-16" />
 
-      {/* === Vehicle Hero === */}
-      {heroVideo && model.id === "g700" ? (
-        <G700Hero model={model} video={heroVideo} />
-      ) : heroVideo ? (
-        /* Бичлэгтэй толгой — цагаан навигацийн доор, десктопод дэлгэцийн үлдсэн
-           өндрийг дүүргэнэ. Утсан дээр 16:9 хэвээр (босоо кадрт тайрвал ихэнх
-           кадраас зөвхөн бүдэг дунд хэсэг үлддэг). */
-        <section className="relative">
-          <div className="relative aspect-video overflow-hidden bg-[#17181B] lg:aspect-auto lg:h-[calc(100svh-4rem)] lg:min-h-[520px]">
-            <HeroVideo video={heroVideo} active label={model.name} />
-          </div>
-          <h1 className="sr-only">{model.name}</h1>
-        </section>
+      {videoHero ? (
+        <ModelVideoHero model={model} hero={videoHero} />
       ) : heroSlides.length > 0 ? (
-        /* Slider — зургийг бүтнээрээ, цэвэр харуулна (текст/товч/gradient-гүй).
-           Утасны 9:16 хувилбар байвал 9/16 харьцаагаар дэлгэц дүүрэн, тайралтгүй.
-           Байхгүй бол хуучин 3/2 харьцаа (өргөн зургаас ~23% л тайрагдана).
-           Нэг зурагтай ч энэ замаар — CinematicSlider count<2 үед autoplay/drag/
-           сумыг өөрөө хаадаг тул зөвхөн цэвэр hero харагдана.
-
-           Утсан дээр: 16:9 зураг 375px өргөнд ердөө ~250px өндөр болдог тул
-           анхны дэлгэцийн 30% л дүүрч, нэр/үнэ/CTA нь хаана ч харагдахгүй
-           байв. Одоо босоо зураг дэлгэцийг бүтэн эзэлж, танилцуулга нь
-           түүн дээр давхарлана (`.vhero__overlay`). */
         <div className="vhero">
           <section
-            /* `aspect-[9/16]` нь ХАМГААЛАЛТЫН үндсэн харьцаа: CSS ямар нэг
-               шалтгаанаар ирээгүй ч зураг 0 өндөр болж алга болохгүй. Доорх
-               `--vhero-ar` нь утсан дээр түүнийг загварын харьцаагаар дарна. */
             className={`vhero__stage relative overflow-hidden bg-[#17181B] aspect-[9/16] lg:aspect-auto lg:h-[calc(100svh-4rem)] lg:min-h-[520px]${
               heroMobileFill ? " vhero__stage--fill" : ""
             }`}
-            /* Кадрын харьцааг ЗӨВХӨН утсанд хэрэглэнэ (CSS-ийн media query).
-               Inline `aspect-ratio` нь `lg:aspect-auto`-г дардаг тул десктоп
-               дээр өндрөөс өргөнөө гаргаж, зураг 525px болж хумигддаг байв.
-
-               9:16 нь анхдагч; эх зураг өөр харьцаатай бол CMS-ээс өгнө
-               (T2 — 4:5). Босоо зураг байхгүй бол 3:2. */
             style={
               {
-                /* `fill` үед харьцаа хэрэглэхгүй (класс нь өндрийг өгнө) */
                 "--vhero-ar": heroMobileFill
                   ? "9 / 16"
                   : heroSlidesMobile.length
@@ -303,19 +208,8 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
             }
           >
             <CinematicSlider slides={heroCinematicSlides} alt={model.name} priority />
-            {/* Зураг дээр текст байхгүй ч хуудсанд H1 хэрэгтэй — SEO ба screen reader */}
             <h1 className="sr-only">{model.name}</h1>
 
-            {/* Утасны танилцуулга — ЗУРГИЙН ДЭЭР (десктоптой ижил зарчим).
-                Өмнө нь зургийн доор тусдаа хар панел байсан: тэр нь толгойг
-                хоёр хар зурвас болгож, хуудсыг сунгаж, дэлгэцэнд багтахгүй
-                байв. Одоо толгой нь нэг л блок — зураг + түүн дээрх текст. */}
-            {/* Зураг дээрх цорын ганц давхарга: нэр ба тайлбар, дээд хэсэгт
-                голлоно. Эх зурагт байсан англи бичгийн хэсгийг тайрч хассан
-                тул тэр орон зайд өөрсдийн монгол гарчиг орно.
-                Үнэ/товч зургийн дээр гарахгүй — доорх хэсгүүдэд байна. */}
-            {/* `heroMobileText: false` — зураг өөрөө ярьдаг загварт (T2) давхаргыг
-                хасна. Нэр нь дээрх `sr-only` H1-д хэвээр байна. */}
             {d.heroMobileText !== false && (
               <div className="vhero__overlay lg:hidden">
                 <p className="vhero__name">{model.name}</p>
@@ -327,9 +221,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
         </div>
       ) : (
         <section className="relative h-[calc(100svh-4rem)] min-h-[520px] overflow-hidden bg-[#17181B]">
-          {/* heroImageMobile байвал утсанд 9:16 босоо кадрыг, lg-ээс хойш өргөн
-              hero-г харуулна. sizes-д нөгөө талын зургийг 1px гэж зарласнаар
-              браузер далдалсан хувилбарыг бүтнээр татахгүй (hero LCP хамгаална). */}
           {d.heroImageMobile && (
             <Image
               src={d.heroImageMobile}
@@ -340,13 +231,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
               placeholder="blur"
               blurDataURL={BLUR_DATA_URL}
               className="lg:hidden object-cover"
-              /* Кадрын нарийвчлал (X70 Plus-д хэмжиж тааруулсан): зургийн улаан
-                 бие 50.0–58.1% (төв 54.1%) хэсэгт байгааг пиксел анализаар
-                 тогтоов. 1.12 томсголт + 5% дээш → машины төв ~49%, хоосон
-                 тэнгэр/асфальт 6%-аар хасагдана.
-
-                 `heroZoom: false` бол хэрэглэхгүй: аль хэдийн зөв кадарласан
-                 зурагт томсголт нь машиныг тайрна. */
               style={
                 d.heroZoom === false ? undefined : { transform: "scale(1.12) translateY(-5%)" }
               }
@@ -360,28 +244,17 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
             priority
             placeholder="blur"
             blurDataURL={BLUR_DATA_URL}
-            /* heroCover: фото маягийн hero — дэлгэц дүүрэн (хажуудаа хар зурвасгүй).
-               Студийн цагаан дэвсгэртэй зураг дээр машин тайрагдахаас сэргийлж
-               анхдагчаар contain хэвээр. */
             className={`${d.heroImageMobile ? "hidden lg:block " : ""}${
               d.heroCover ? "object-cover" : "object-contain"
             }`}
-            /* Десктопын кадр: машины бие 39.3–64.4% (төв 51.9%). 1.10 томсголт +
-               2.5% дээш → машин ~10% том, төв ~49%, хоосон тэнгэр/асфальт 5%-аар
-               хасагдана. Зөвхөн cover (тайрдаг) горимд — contain дээр тайрах зай
-               байхгүй тул хөндөхгүй. */
             style={
               d.heroCover && d.heroZoom !== false
                 ? { transform: "scale(1.10) translateY(-2.5%)" }
                 : undefined
             }
           />}
-          {/* Бараансуулах scrim — зөвхөн текст уншигдахад хэрэгтэй. Текст
-              хасагдсан загварт CSS-ээр унтрааж, зураг тодрохоор болгоно. */}
           <div className="vhero-s__scrim absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent pointer-events-none" />
 
-          {/* Зөөлөн гэрлийн давхарга — анхдагчаар харагдахгүй, зөвхөн CSS-ээр
-              нээсэн загварт (X50, утас) ажиллана. */}
           <div className="vhero-s__glow" aria-hidden />
 
           <div className="vhero-s__lede relative z-10 h-full flex items-end pb-14 px-6">
@@ -397,9 +270,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
                 >
                   {model.name}
                 </h1>
-                {/* CTA — авсаархан, тод typography. Цагаан нь үндсэн, тунгалаг нь
-                    хоёрдогч (нарийн хүрээтэй, glassmorphism/сүүдэргүй).
-                    min-h-[44px] нь хүрэлтийн хэмжээг баталгаажуулна. */}
                 <div className="vhero-s__cta flex flex-wrap items-center gap-2.5">
                   <a
                     href="#request-info"
@@ -420,13 +290,11 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
         </section>
       )}
 
-      {/* === Хөдөлгүүрийн хувилбар (Variants + Compare Variants) === */}
       {variants.length > 0 && (
         <section id="variants" className="bg-white section-pad-sm border-b border-[#E7E7EA] scroll-mt-16">
           <div className="container-page">
             <h2 className="type-h2 uppercase text-[#17181B] mb-8">Өөрт тохирохоо сонгоно уу</h2>
 
-            {/* Сонголтын карт */}
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
               {variants.map((v, i) => {
                 const active = i === variantIdx;
@@ -467,7 +335,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
               <p className="type-lead max-w-2xl mb-10">{activeVariant.tagline}</p>
             )}
 
-            {/* Хувилбар харьцуулах */}
             {variants.length >= 2 && (
               <div className="overflow-x-auto rounded-2xl border border-[#E7E7EA]">
                 <table className="w-full text-sm min-w-[520px]">
@@ -511,13 +378,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
         </section>
       )}
 
-      {/* === Өнгөний сонголт (студи) — colorTransparent=true үед.
-             Дэвсгэр нь сонгосон будгаар бүтэн дүүрсэн диагональ градиент болж
-             зөөлөн солигдоно; текст/ring нь дэвсгэрийн гэрэлтүүлгээс хамаарч
-             цагаан ↔ ink болж эргэнэ. Ард нь том сүүдэрлэсэн англи үг,
-             зүүн талд босоо swatch, машин голдоо (зургууд crossfade). === */}
-      {/* Өнгө сонголтын нэг л амьд хэсэг — доорх хоёр студи хувилбар аль нь
-          гарсан ч энэ мэдэгдэл идэвхтэй байна (colorIdx нь хуваалцсан төлөв). */}
       {colorLiveRegion}
 
       {colorImages.length > 0 && d.colorTransparent && (
@@ -535,8 +395,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
           }
         >
           <div className="color-studio__inner">
-            {/* Дээд зүүн: жижиг хэсгийн шошго, доор нь сонгосон өнгөний нэр.
-                Арын том watermark-ийг авав — дизайныг хүндрүүлж байсан. */}
             <h2
               className="section-title-lg color-studio__eyebrow"
               style={{ color: studioTone.ink }}
@@ -545,9 +403,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
             </h2>
 
             <div className="color-studio__row">
-              {/* Зүүн багана: гурван гол үзүүлэлт, нимгэн зураастай.
-                  Албан ёсны конфигураторын зохиомж — машиныг харангаа
-                  хамгийн чухал тоог зэрэг харна. */}
               {studioPro && model.highlights.length > 0 && (
                 <dl className="color-studio__figures">
                   {model.highlights.slice(0, 3).map((h) => (
@@ -567,9 +422,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
                     aria-label={c.name}
                     aria-pressed={colorIdx === i}
                     title={c.name}
-                    /* Товч нь ≥40px хүрэлцэх талбай; харагдах цэг нь дотроо
-                       26px. Сонгогдсоныг цэгээс зайтай нимгэн ring илэрхийлнэ
-                       (outline тул зай эзлэхгүй — layout хөдлөхгүй). */
                     className="color-studio__swatch"
                   >
                     <span
@@ -594,8 +446,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
                 {activeColor && <SelectedPaintImage src={activeColor.image} alt={`${model.name} — ${activeColor.name}`} sizes="100vw" />}
               </div>
 
-              {/* Баруун зах дагуу босоо өнгөний нэр. Swatch-ийн доор ижил нэр байгаа тул дэлгэц
-                  уншигчид давхардуулахгүй — зөвхөн харааны элемент. */}
               {studioPro && activeColor && (
                 <p className="color-studio__vname" aria-hidden>
                   {activeColor.name}
@@ -606,10 +456,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
         </section>
       )}
 
-      {/* === 360° конфигуратор ===
-             "Гадна үзэмж"-ийн ӨМНӨ байрлана: хэрэглэгч эхлээд машиныг өөрөө
-             эргүүлж, өнгийг нь сонгож "танилцаад", дараа нь бэлтгэсэн
-             editorial зургуудыг үзэх нь илүү жамаараа. === */}
       {spin && (
         <section id={viewerId} className="scroll-mt-16">
           <Spin360
@@ -626,11 +472,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
         </section>
       )}
 
-      {/* === Гадна үзэмж — premium editorial showcase.
-             Шошго дээд зүүн, тайлбар доод зүүн, контрол доод баруун. === */}
-      {/* `showcase.exterior` нь ХООСОН МАССИВ бол — хэсгийг зориуд хасна
-          (жишээ нь X1: гадна талыг `sections` дахь spread/strip өгүүлнэ).
-          `showcase` өөрөө байхгүй бол л ердийн галерейд унана. */}
       {showcase?.exterior?.length ? (
         <section id="exterior" className="scroll-mt-16">
           <ShowcaseSlider
@@ -657,14 +498,10 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
         </section>
       )}
 
-      {/* Гадна үзэмжийг `sections` дахь "exterior" хэсэг өгүүлдэг загварт
-          (X1) тэр хэсэг нь бичлэгийн ӨМНӨ гарна. */}
       {exteriorSections.length > 0 && (
         <ModelSections sections={exteriorSections} alt={model.name} />
       )}
 
-      {/* === Бичлэг — "Гадна үзэмж"-ийн яг доор. Дэлгэц дүүрэн, дуугүй,
-             өөрөө тоглоно; десктоп ба утас тус тусын найруулгатай. === */}
       {d.film?.src && (
         <FilmStage
           src={d.film.src}
@@ -676,19 +513,10 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
         />
       )}
 
-      {/* Гадна үзэмжийн ДАРАА орох нэмэлт хэсгүүд (жишээ нь нарийн
-          дэлгэрэнгүй — гэрэл / түлхүүр / бариул, дараа нь орон зай). */}
       {afterExterior.length > 0 && (
         <ModelSections sections={afterExterior} alt={model.name} sectionLayouts={sectionLayouts} />
       )}
 
-      {/* === Дотор салон ===
-             1) premiumFeatures байвал — кинематик "Premium Features" карусель
-             2) interiorStory байвал — 4 зургийн editorial story
-             3) эсвэл interiorEditorial=true үед "Гадна үзэмж"-тэй ижил editorial
-             4) `showcase.interior` нь ХООСОН МАССИВ бол — хэсгийг зориуд хасна
-                (T1: салоныг `sections` дахь index блок өгүүлнэ)
-             5) эс бөгөөс хуучин overlay гарчигтай слайдер === */}
       {d.premiumFeatures?.features?.length ? (
         <PremiumFeatures
           key={`pf-${model.id}`}
@@ -760,13 +588,10 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
       </section>
       )}
 
-      {/* Салоны ДАРАА орох нэмэлт хэсгүүд (тав тухын шийдэл, хүчин чадал,
-          аюулгүй байдал). */}
       {afterInterior.length > 0 && (
         <ModelSections sections={afterInterior} alt={model.name} sectionLayouts={sectionLayouts} />
       )}
 
-      {/* === Бичлэг — "Дотор салон"-ы дараа. Дарж тоглуулна. === */}
       {d.video?.src && (
         <VideoBlock
           src={d.video.src}
@@ -776,9 +601,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
         />
       )}
 
-      {/* === Өнгөний сонголт (360 hall маяг) — colorTransparent биш загварт.
-             Том машин төвд, өнгөний цэгүүд яг доор нь. X70 Plus-аас бусад
-             загварын өнгөний зураг нь дэвсгэртэй фото тул энэ хэлбэр илүү зохимжтой. === */}
       {colorImages.length > 0 && !d.colorTransparent && (
         <section
           id="colors"
@@ -786,9 +608,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
             d.colorPickerCompact ? " color-hall--compact" : ""
           } scroll-mt-16`}
         >
-          {/* Watermark — англи нэр байвал. Маш бага контраст (4%), машины ард.
-              Авсаархан хувилбарт зураг доор шилжсэн тул watermark нь зургийн ард
-              бүрэн нуугдана — харагдахгүй элемент үүсгэхгүйн тулд орхино. */}
           {activeColor?.en && !compactPicker && (
             <p className="color-hall__word" aria-hidden>
               {activeColor.en}
@@ -796,8 +615,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
           )}
 
           <div className="color-hall__inner">
-            {/* Editorial гарчиг. Авсаархан хувилбарт загварын нэр эхний мөрөнд —
-                hero дээр аль хэдийн H1 байгаа тул энд гарчиг биш (SEO давхардахгүй). */}
             {compactPicker && <p className="color-hall__model">{model.name}</p>}
             <h2 className="color-hall__eyebrow">Өнгөний сонголт</h2>
             {!compactPicker && (
@@ -806,8 +623,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
               </p>
             )}
 
-            {/* Авсаархан (configurator): сонгогч ба өнгөний нэр зургийн ДЭЭР —
-                гарчиг → сонгогч → нэр → машин гэсэн шатлал. */}
             {compactPicker && (
               <>
                 {colorPickerNode}
@@ -815,15 +630,11 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
               </>
             )}
 
-            {/* Машин — хэсгийн гол. Өнгөний зургууд дээр дээрээ хэвтэж, зөвхөн
-                opacity-гоор crossfade болно: зураг солигдож байгаа биш, будаг л
-                өнгөө сольж байгаа мэт. Хэмжээ, байрлал, baseline хөдлөхгүй. */}
             <div className="color-hall__stage">
               {activeColor && <SelectedPaintImage src={activeColor.image} alt={`${model.name} — ${activeColor.name}`}
                 sizes="(max-width: 1360px) 94vw, 1280px" className="rounded-2xl overflow-hidden" />}
             </div>
 
-            {/* Энгийн хувилбарт сонгогч ба нэр зургийн ДООР (өмнөх зохиомж). */}
             {!compactPicker && (
               <>
                 {colorPickerNode}
@@ -834,16 +645,8 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
         </section>
       )}
 
-      {/* === Технологийн онцлох ===
-             `technologyHighlights` бүхий загварт "Онцлох боломжууд" слайдерын
-             ОРОНД энэ тайван editorial блок гарна — ингэснээр нэг агуулга
-             хоёр хэсэгт давхардахгүй. Бусад загварт слайдер хэвээр. === */}
       {techHighlightRows.length > 0 ? (
-        <TechnologyHighlights
-          title="Технологи"
-          aspect={d.technologyAspect}
-          items={techHighlightRows}
-        />
+        <PremiumFeatures id="technology" title="Технологи" features={techHighlightRows} />
       ) : (
         featureItems.length > 0 && (
           <FeatureSlider
@@ -855,17 +658,9 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
         )
       )}
 
-      {/* === Үндсэн техникийн үзүүлэлт ===
-             Зөвхөн худалдан авагчид хамгийн хэрэгтэй 8 үзүүлэлт: хөдөлгүүр, чадал,
-             эргэлтийн хүч, хурдны хайрцаг, хөтлөгч, суудал, тэнхлэгийн зай, түлш.
-             Нэршил нь JETOUR-ын албан ёсны техникийн брошюрын дагуу.
-             Бүрэн жагсаалт нь "Дэлгэрэнгүй үзүүлэлт"-д хураагдаж, брошюрт байна.
-             · Desktop — зүүн талд зураг, баруун талд 2×4 тор.
-             · Mobile — зураг → 2 багана тор → CTA (тусад нь эрэмбэлсэн). === */}
       {primarySpecs.length > 0 && (
         <section id="specs" className="py-10 lg:py-14 bg-white scroll-mt-16 overflow-hidden">
           <div className="container-page">
-            {/* Толгой — жижиг eyebrow + албан ёсны гарчиг */}
             <div className="mb-6 lg:mb-8">
               <p className="text-[11px] font-semibold tracking-[0.28em] uppercase text-[#696F79] mb-2">
                 {model.name}
@@ -876,8 +671,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
             </div>
 
             <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-6 lg:gap-12 items-center">
-              {/* Зураг */}
-              {/* Утсанд 2:1 — 46px намхан, машин бүтэн хэвээр */}
               <div className="relative aspect-[2/1] lg:aspect-[16/10] rounded-2xl overflow-hidden bg-[#FAFAFB] border border-[#E7E7EA]">
                 {specsImg && <Image
                   src={specsImg}
@@ -888,7 +681,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
                 />}
               </div>
 
-              {/* 2×4 тор — hairline тусгаарлагчтай, хайрцаггүй */}
               <dl className="spec-grid grid grid-cols-2 gap-x-4 gap-y-0 lg:gap-x-8">
                 {primarySpecs.map((s, i) => (
                   <div
@@ -908,10 +700,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
               </dl>
             </div>
 
-            {/* Дэлгэрэнгүй үзүүлэлт — БҮЛЭГЛЭСЭН, нам гүм нээгддэг блок.
-                Брошюр байхгүй загварт (жишээ T1 PHEV) эх сурвалжаас
-                баталгаажсан үзүүлэлтүүд хаягдахгүй байх зам. `specGroups`
-                байхгүй загварт юу ч гарахгүй. */}
             {d.specGroups?.length ? (
               <details className="specgrp mt-6 border-t border-[#E7E7EA] pt-4">
                 <summary className="specgrp__sum">
@@ -936,9 +724,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
               </details>
             ) : null}
 
-            {/* Үнэ + CTA — тодорхой шатлал: улаан → тунгалаг → нам гүм линк.
-                Брошюрын ӨМНӨ байрлана: шийдвэр гаргах үйлдэл (тест драйв,
-                мэдээлэл авах) эхэнд, лавлах материал нь араас. */}
             <div className="mt-6 lg:mt-8 pt-5 border-t border-[#E7E7EA] flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
               {(model.startingPrice ?? model.price ?? model.priceNote) && (
                 <div>
@@ -952,9 +737,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
               )}
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 lg:shrink-0">
-                {/* Тест драйвын CTA нь тусгай type-той зам руу очно (hub-д
-                    зөв ялгагдана). Урьдчилсан захиалгатай загварт доорх
-                    хуудасны формд гулсана (нэр/утас хангалттай). */}
                 <a
                   href={
                     preOrder
@@ -965,8 +747,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
                 >
                   {ctaLabel}
                 </a>
-                {/* Хоёрдогч — шууд залгах (tel:). Шошго нь үйлдлийг тодорхой
-                    хэлнэ: өмнө нь "Мэдээлэл авах" гэж дугаар руу залгадаг байв. */}
                 <a
                   href={CONTACT.phone1Href}
                   className="inline-flex items-center justify-center min-h-[46px] px-6 rounded-xl border border-[#D9DADE] text-[#17181B] text-sm font-semibold whitespace-nowrap transition-colors hover:border-[#17181B] hover:bg-[#F5F5F6]"
@@ -976,14 +756,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
               </div>
             </div>
 
-            {/* Брошюр — тусдаа зогсох мөр, блокийн ХАМГИЙН СҮҮЛД.
-                Өмнө нь үзүүлэлтийн доор жижиг холбоос болж шигдсэн байв;
-                jetouregypt-ийн хэв нь брошюрыг агуулгын төгсгөлд бие даасан
-                товч болгодог — уншсаны дараа авах материал гэсэн дараалал.
-
-                `download` атрибут ЗОРИУДААР байхгүй: түүнтэй бол хөтөч файлыг
-                шууд диск рүү татдаг тул хэрэглэгч эхлээд харах боломжгүй.
-                Түүнгүйгээр PDF нь шинэ табд нээгдэж, хүсвэл тэндээсээ татна. */}
             {d.brochure && (
               <a
                 href={d.brochure}
@@ -1009,17 +781,12 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
         </section>
       )}
 
-      {/* === Request Information Form === */}
       {children}
 
       <section id="request-info" className="section-pad bg-[#F5F5F6] border-t border-[#E7E7EA]">
         <div className="container-page">
-          {/* Зөвхөн форм: гарчиг/тайлбар/утасны товчийн блок хасагдсан.
-              Холбоо барих зам хаагдаагүй — дугаарууд нь хөвөгч товчинд ба
-              хөл хэсэгт, форм өөрөө нэг үйлдлээр хүсэлт хүлээн авна. */}
           <div className="mx-auto w-full max-w-[720px]">
             {preOrder ? (
-              /* Урьдчилсан захиалга — зөвхөн нэр, утас (хамгийн богино зам) */
               <EnhancedLeadForm
                 type="info-request"
                 variant="white"
@@ -1043,14 +810,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
                 subtitle="Манай борлуулалтын зөвлөх таны хүсэлтийг хүлээн авч, 24 цагийн дотор тантай холбогдох болно."
                 modelName={activeVariant ? `${model.name} (${activeVariant.powertrain})` : model.name}
                 showModelField
-                /* type="info-request": энэ бол хуудасны ЕРӨНХИЙ хүсэлтийн форм
-                   (гарчиг нь "мэдээлэл авах"). Өмнө нь "test-drive" байсан тул
-                   хуудасны БҮХ лийд hub-д "test-drive" болж, төрлийн ялгаа
-                   алдагдаж байв. Жинхэнэ тест драйвын CTA нь тусад нь
-                   /info-request?type=test-drive руу очно (доорх specs CTA)
-                   — ингэснээр hub хоёр төрлийг зөв ялгана.
-                   Салбар, огноо, харилцах хэрэгсэл — хасав: нэр, утас, загвар,
-                   зурвас хангалттай; цаг/салбарыг оператор дуудахдаа тохирно. */
                 showBranchField={false}
                 showDateField={false}
                 showTimeField={false}
@@ -1064,9 +823,6 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
         </div>
       </section>
 
-
-
-      {/* Footer */}
       </main>
 
       <Footer />
@@ -1102,16 +858,6 @@ function MediaHighlights({ items }: { items: { image: string; title: string; cap
   );
 }
 
-
-/**
- * Загварын хуудасны hero слайдер — 6 сек тутам автоматаар гүйнэ.
- * Мобайлд шудрах (swipe), desktop-д сум ба hover-ээр удирдана.
- * Индикаторын товших талбай 44px (харагдах зурвас нь 4px хэвээр).
- */
-/**
- * Бичлэгийн блок — дарах хүртэл файл татагдахгүй (`preload="none"`), тиймээс
- * хуудасны хүндрэлд нөлөөлөхгүй. Дарсны дараа дуутайгаа, хяналттай тоглоно.
- */
 function VideoBlock({
   src,
   poster,
@@ -1124,26 +870,17 @@ function VideoBlock({
   caption?: string;
 }) {
   const reduce = useReducedMotion();
-  /** prefers-reduced-motion нь сервер дээр мэдэгдэхгүй тул hydration хүртэл салаалахгүй */
   const hydrated = useIsHydrated();
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
-  /** Хөдөлгөөн мэдрэмтгий хэрэглэгчид — автоматаар тоглуулахгүй, товч үзүүлнэ */
   const [manualStarted, setManualStarted] = useState(false);
 
-  /**
-   * Дэлгэцэнд орж ирэхэд дуугүйгээр автоматаар тоглоно, гарахад зогсоно.
-   * rootMargin-аар бага зэрэг эрт (200px) ачаалж эхэлдэг тул харагдах үед
-   * аль хэдийн бэлэн байна. preload="none" — доош гүйхгүй хүн юу ч татахгүй.
-   */
   const inView = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || reduce) return;
 
-    // Далд таб дээр Chrome дуугүй бичлэгийг зогсоодог тул таб эргэж
-    // харагдахад дахин оролдоно (эс тэгвээс хөшсөн фрэйм үлдэнэ).
     const tryPlay = () => {
       if (inView.current && !document.hidden) el.play().catch(() => {});
     };
@@ -1182,11 +919,8 @@ function VideoBlock({
 
   return (
     <section id="video" className="bg-[#0E0E10] scroll-mt-16">
-      {/* Десктопод навигацийн доорх дэлгэцийг яг дүүргэнэ (FilmStage-тэй ижил) —
-          бичлэг нэг дэлгэцэнд бүтэн багтана. Утсанд 16:9 зурвасаар. */}
       <div className="relative w-full aspect-video overflow-hidden md:aspect-auto md:h-[calc(100svh-4rem)]">
         <video
-          // <source> солигдоход хөтөч дахин ачаалдаггүй — загвар солигдоход шинээр үүсгэнэ
           key={src}
           ref={ref}
           poster={poster}
@@ -1194,14 +928,12 @@ function VideoBlock({
           playsInline
           muted={muted}
           loop
-          // Дуу нээсэн үед л native хяналт — тэгэхгүй бол цэвэр, ambient
           controls={!muted}
           className="absolute inset-0 w-full h-full object-cover"
         >
           <VideoSources src={src} />
         </video>
 
-        {/* Гарчиг — доод давхарга дээр, уншигдахуйц градиенттай */}
         {(title || caption) && (
           <div className="absolute inset-x-0 bottom-0 pointer-events-none">
             <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/60 to-transparent" />
@@ -1226,7 +958,6 @@ function VideoBlock({
           </div>
         )}
 
-        {/* Дуу нээх / хаах */}
         {!showPlayButton && (
           <button
             onClick={toggleSound}
@@ -1237,7 +968,6 @@ function VideoBlock({
           </button>
         )}
 
-        {/* Хөдөлгөөн мэдрэмтгий хэрэглэгчид — гараар тоглуулах */}
         {showPlayButton && (
           <>
             <div className="absolute inset-0 bg-black/35 pointer-events-none" />
@@ -1257,11 +987,6 @@ function VideoBlock({
   );
 }
 
-/**
- * Дэлгэц дүүрэн слайдерын зураг. srcMobile (9:16) байвал утсанд түүнийг,
- * lg-ээс дээш дэлгэцэд өргөн (16:9) хувилбарыг харуулна — хоёулаа object-cover
- * тул харьцаа нь хайрцагтайгаа таарч, зураг тайрагдахгүй.
- */
 function ResponsiveSlideImage({
   src,
   srcMobile,
@@ -1273,16 +998,8 @@ function ResponsiveSlideImage({
   srcMobile?: string;
   alt: string;
   priority?: boolean;
-  /**
-   * Слайдер 9:16 хайрцагтай атал энэ слайдад утасны хувилбар байхгүй үед true.
-   * Ийм үед `object-contain` — өргөн зураг тайрагдалгүй бүтнээрээ багтана
-   * (дээр/доор нь харанхуй зай үлдэнэ, дэвсгэртэй нийлнэ).
-   */
   containMobile?: boolean;
 }) {
-  // alt-ыг spread дотор биш, тус тусад нь бичнэ — a11y linter spread-ийг тандаж
-  // чаддаггүй тул ингэснээр "alt байхгүй" гэсэн хуурамч дуудлага гарахгүй.
-  // `sizes` нь common-д БАЙХГҮЙ: хос зурагт салаа тус бүр өөр `sizes` авна.
   const common = {
     fill: true as const,
     placeholder: "blur" as const,
@@ -1302,11 +1019,6 @@ function ResponsiveSlideImage({
     );
   }
 
-  // Хоёр хувилбар — CSS-ээр нэг нь л харагдана. Next нь `display:none`-ыг
-  // мэдэхгүй тул хоёуланг татах эрсдэлтэй байв (priority слайд дээр ~30 KB
-  // илүү). Нуугдсан салаанд `sizes`-ыг `1px` болгосноор браузер тухайн
-  // breakpoint-т ЗӨВХӨН харагдах хувилбарыг татна (Hero-гийн SlideImage-тэй
-  // ижил заль). `lg` = 1024px тул media query түүнтэй яг таарна.
   return (
     <>
       <Image
@@ -1329,10 +1041,6 @@ function ResponsiveSlideImage({
   );
 }
 
-/**
- * Дэлгэц дүүрэн, translateX шилжилттэй зургийн слайдер.
- * Сум дарахад дараагийн зураг урсаж орж ирнэ; 5 сек тутам автоматаар солигдоно.
- */
 function ShowcaseSlider({
   slides,
   alt,
@@ -1342,18 +1050,10 @@ function ShowcaseSlider({
 }: {
   slides: ShowcaseSlide[];
   alt: string;
-  /** Хэсгийн гарчиг — зургийн дээр давхарлан гарна (зургийг жижигрүүлэхгүй) */
   title?: string;
-  /** Гарчгийн доорх нэг мөр тайлбар (заавал биш) */
   subtitle?: string;
-  /**
-   * Premium editorial зохиомж: жижиг хэсгийн шошго (дээд зүүн), тайлбар
-   * (доод зүүн), нарийн сум + "01 / 04" тоолуур ба прогресс (доод баруун).
-   * Анхдагчаар унтраалттай — бусад хэсэг/загварын харагдац хэвээрээ үлдэнэ.
-   */
   editorial?: boolean;
 }) {
-  /** Одоогийн ба өмнөх слайд — өмнөхийг циклийн "үсрэлт"-ийг илрүүлэхэд хэрэглэнэ */
   const [nav, setNav] = useState({ active: 0, from: 0 });
   const { active, from } = nav;
   const [paused, setPaused] = useState(false);
@@ -1376,13 +1076,6 @@ function ShowcaseSlider({
     return () => clearInterval(t);
   }, [next, paused, slides.length, active]);
 
-  /**
-   * Чирэх явцын хэвтээ шилжилт (px).
-   *
-   * Зөвхөн гараа авахад солигддог байсныг өөрчилсөн: одоо слайд хуруу дагаж
-   * хөдөлж, ХОЁР слайд зэрэг харагдана — дараа нь юу ирэхийг хэрэглэгч урьдчилж
-   * хардаг. Чирэлт дуусахад 0 болж, CSS шилжилт нь байрандаа зөөлөн бэхлэнэ.
-   */
   const [dragDx, setDragDx] = useState(0);
   const dragging = dragDx !== 0;
 
@@ -1392,25 +1085,11 @@ function ShowcaseSlider({
     threshold: 60,
     onStart: () => setPaused(true),
     onEnd: () => setPaused(false),
-    /* Эсэргүүцэл НЭМЭХГҮЙ: слайдер нь дугуй (`(p + 1) % slides.length`) тул
-       сүүлчийн слайдаас цааш чирэхэд эхлэл рүү эргэлддэг — "цаашид юу ч алга"
-       гэсэн мэдрэмж өгвөл худал болно. */
     onMove: setDragDx,
   });
 
-  // Утасны 9:16 хувилбартай бол утсанд 9/16 харьцаагаар бүтнээр нь харуулна
   const hasMobile = slides.some((s) => s.imageMobile);
 
-  /**
-   * Утасны хайрцгийн харьцаа:
-   *  • 9:16 хувилбар байвал `9/16` — зураг бүтнээрээ, дэлгэц дүүрэн.
-   *  • Байхгүй бол `16/9` — өргөн зургийг тайралтгүй бүтнээр харуулна
-   *    (өмнө нь өндөр хайрцагт хийж, өргөнөөс ~70% тайрдаг байсан).
-   * lg-ээс дээш аль ч тохиолдолд дэлгэц дүүрэн өндөр.
-   */
-
-  // === Editorial хувилбар — "Гадна үзэмж" (premium automotive зохиомж) ===
-  // State, autoplay, swipe, сум — бүгд дээрх ижил логикийг дахин ашиглана.
   if (editorial) {
     const cur = slides[active];
     return (
@@ -1419,7 +1098,6 @@ function ShowcaseSlider({
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
-        {/* Хэсгийн шошго — гарчиг биш, тэмдэглэгээ төдий */}
         {title && (
           <div className="ex-showcase__label">
             <h2 className="ex-showcase__label-mn">{title}</h2>
@@ -1427,8 +1105,6 @@ function ShowcaseSlider({
           </div>
         )}
 
-        {/* Тайз — десктоп дээр 16:9-өөс нарийсахгүй тул машин хэзээ ч
-            хажуу тийш тайрагдахгүй; утсанд яг 16:9 (зураг бүтнээрээ). */}
         <div
           className={`ex-showcase__stage ${
             hasMobile ? "ex-showcase__stage--tall" : ""
@@ -1438,12 +1114,7 @@ function ShowcaseSlider({
         >
           <div className="ex-showcase__track">
             {slides.map((s, i) => {
-              /* Слайд бүр идэвхтэйгээсээ хамгийн дөт талд зогсоно — сүүлчийн
-                 слайдаас эхлэл рүү эргэхэд ч зөвхөн нэг дэлгэцийн зайд, зөв
-                 чиглэлд гүйнэ (өмнө нь бүх слайдаар ухарч буцдаг байв). */
               const off = cyclicOffset(i, active, slides.length);
-              /* Циклийн цаагуур үсэрсэн слайд — харагдахгүй газраа шууд
-                 байрлалаа авах ёстой, эс тэгвээс дэлгэцийг хөндлөн гарна. */
               const frozen = dragging || slideJumped(i, from, active, slides.length);
 
               return (
@@ -1452,21 +1123,12 @@ function ShowcaseSlider({
                 className="ex-showcase__slide"
                 style={{
                   transform: `translateX(calc(${off * 100}% + ${dragDx}px))`,
-                  /* Чирч байх зуур шилжилт байвал зураг хурунаас хоцорч,
-                     "наалдсан" мэдрэмж өгнө — тиймээс түр унтраана. */
                   ...(frozen ? { transition: "none" } : null),
                 }}
               >
-                {/* Parallax: зураг слайдаасаа УДААН хөдөлнө.
-                    Слайд 100% гүйхэд энэ давхарга ердөө 12% эсрэг чиглэлд
-                    шилжинэ — хоёр өөр хурдтай давхарга үүсч, хавтгай
-                    гулсалтын оронд гүнтэй хөдөлгөөн мэдрэгдэнэ. Идэвхтэй
-                    слайд дээр офсет 0 тул зураг яг байрандаа зогсоно. */}
                 <div
                   className="ex-showcase__parallax"
                   style={{
-                    /* Чирэх үед ч parallax нь трекийн 12%-иар хоцорно —
-                       гүний мэдрэмж чирэлтийн туршид тасрахгүй. */
                     transform: `translateX(calc(${off * 12}% - ${dragDx * 0.12}px))`,
                     ...(frozen ? { transition: "none" } : null),
                   }}
@@ -1484,10 +1146,6 @@ function ShowcaseSlider({
             })}
           </div>
 
-          {/* Утасны сумнууд зургийн хоёр захад, босоо голдоо байрлана.
-              Десктоп дээр эдгээр далд болж,
-              доорх толгойн сумнууд ажиллана (нэг л хувилбар хүртээмжийн
-              модонд байна — давхардал үүсэхгүй). */}
           {slides.length > 1 && (
             <>
               <button
@@ -1511,7 +1169,6 @@ function ShowcaseSlider({
         </div>
 
         <div className="ex-showcase__foot">
-          {/* Тайлбар — слайд солигдоход зөөлөн fade */}
           <div className="ex-showcase__caption" key={active}>
             {cur?.caption && <p className="ex-showcase__caption-mn">{cur.caption}</p>}
           </div>
@@ -1543,8 +1200,6 @@ function ShowcaseSlider({
                   <em>/</em>
                   {String(slides.length).padStart(2, "0")}
                 </span>
-                {/* Прогресс — хэсэг бүр нь дарж шилжих товч хэвээр
-                    (хуучин цэгүүдийн үүргийг алдалгүй нарийн зурвас болгов) */}
                 <div className="ex-showcase__progress">
                   {slides.map((_, i) => (
                     <button
@@ -1577,9 +1232,7 @@ function ShowcaseSlider({
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Гүйдэг зам */}
       <div
-        /* Слайдын шилжилт — 500мс ease-out (premium зурвас: 400–600мс) */
         className="flex h-full transition-transform duration-500 ease-out"
         style={{ transform: `translateX(-${active * 100}%)` }}
       >
@@ -1592,8 +1245,6 @@ function ShowcaseSlider({
               priority={i === 0}
               containMobile={hasMobile && !s.imageMobile}
             />
-            {/* Тайлбартай слайдад л градиент + текст. Тайлбаргүй бол зураг
-                цэвэр, юугаар ч дарагдахгүй харагдана. */}
             {s.caption && (
               <>
                 <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/75 via-black/35 to-transparent pointer-events-none" />
@@ -1609,8 +1260,6 @@ function ShowcaseSlider({
         ))}
       </div>
 
-      {/* Хэсгийн гарчиг — зургийн дээр. Дээд талд зөөлөн scrim тавьж
-          аль ч зураг дээр уншигдахуйц болгов. */}
       {title && (
         <>
           <div className="showcase-title-scrim" aria-hidden />
@@ -1624,7 +1273,6 @@ function ShowcaseSlider({
 
       {slides.length > 1 && (
         <>
-          {/* Сумнууд — зөвхөн десктоп. Утсанд шудрах боломжтой тул хэрэггүй. */}
           <div className="absolute bottom-24 right-10 z-10 hidden lg:flex gap-2">
             <button
               onClick={prev}
@@ -1642,7 +1290,6 @@ function ShowcaseSlider({
             </button>
           </div>
 
-          {/* Байрлалыг зөвхөн цэгээр илэрхийлнэ — тусдаа тоолуур нэмэлт чимэг болдог */}
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5">
             {slides.map((_, i) => (
               <button

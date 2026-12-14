@@ -1,4 +1,3 @@
-/** Matches SAIN Motors' published brand directory; logos are its curated official wordmarks. */
 export const COMPANY_HOME = "https://sainmotors.mn/mn/";
 export const ALL_BRANDS = "https://sainmotors.mn/mn/brands/";
 

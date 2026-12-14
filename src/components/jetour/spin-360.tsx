@@ -11,18 +11,14 @@ export type SpinColor = { id: string; name: string; nameEn?: string; hex: string
 type Paint = { images: (HTMLImageElement | null)[]; bytes: number; ready: boolean };
 const PAINT_MS = 240;
 
-/** Only the selected paint is fetched; the previous vehicle stays visible until decode completes. */
 export function Spin360({ colors, alt, heading, headingEn, startFrame = 0, className = "", interior, specsHref, lockScrollInCabin = false }: {
   colors: SpinColor[]; alt: string; heading?: string; headingEn?: string; startFrame?: number; className?: string;
-  /** Салоны панорам — байвал «Гадна тал / Салон» таб гарна (CHERY-ийн 360° хэсэгтэй ижил). */
   interior?: InteriorPano | null;
-  /** «Үзүүлэлт» товчны холбоос — гадна тал горимд таб доор гарна. */
   specsHref?: string;
   lockScrollInCabin?: boolean;
 }) {
   const uid = useId();
   const [mode, setMode] = useState<"exterior" | "interior">("exterior");
-  /** Салоныг анх нээхэд л панорам татагдана; дараа нь буцаж ирэхэд дахин татахгүй. */
   const [cabinOpened, setCabinOpened] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
   const cache = useRef(new Map<string, Paint>());
@@ -43,7 +39,6 @@ export function Spin360({ colors, alt, heading, headingEn, startFrame = 0, class
   const ready = status === "ready";
   const keyOf = useCallback((i: number) => `${mobile ? "mobile" : "desktop"}:${colors[i]?.id}`, [colors, mobile]);
 
-  // Keep the initial resolution tier during resize; avoid discarding an already decoded rotation.
   useEffect(() => {
     const timer = setTimeout(() => setMobile(window.matchMedia("(max-width: 699px)").matches), 0);
     return () => clearTimeout(timer);
@@ -94,7 +89,6 @@ export function Spin360({ colors, alt, heading, headingEn, startFrame = 0, class
         const from = shownRef.current;
         if (from !== colorIdx) { setFadingFrom(from); shownRef.current = colorIdx; setShownIdx(colorIdx); }
         setStatus("ready");
-        // Retain the old layer through its short transition, then release older decoded paints.
         pruneSpinCache(cache.current, new Set([key, keyOf(from)]), budget);
       },
     });
@@ -187,8 +181,6 @@ export function Spin360({ colors, alt, heading, headingEn, startFrame = 0, class
     {exteriorView}
   </div>;
 
-  /* Салонтой загвар: CHERY-ийн 360° хэсгийн бүтэц — гарчиг нүдэнд харагдахгүй,
-     баруун дээд буланд «Гадна тал / Салон» таб, доор нь «Үзүүлэлт». */
   const modes = [["exterior", "Гадна тал"], ["interior", "Салон"]] as const;
   const select = (next: "exterior" | "interior") => {
     drag.current.active = false;

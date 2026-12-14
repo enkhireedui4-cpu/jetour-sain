@@ -7,8 +7,6 @@ import { PageHeader } from "@/components/jetour/page-header";
 import { ModelsListing } from "./models-listing";
 import type { VehicleCardModel } from "@/components/jetour/vehicle-card";
 
-// ISR — 10 мин (600 сек). Next-ийн segment config нь literal байх ёстой,
-// import хийсэн тогтмол ажиллахгүй тул тоог шууд бичнэ.
 export const revalidate = 600;
 
 export const metadata: Metadata = {
@@ -18,16 +16,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/models" },
 };
 
-/**
- * Каталогийн зураг — загвар бүрийн тунгалаг cutout (`/menu/*.webp`).
- * Бүгд нэг ижил 800×480 canvas дээр бэлтгэгдсэн тул машинууд каталог дээр
- * харагдацаараа ижил хэмжээтэй болно (өмнө нь янз бүрийн харьцаатай
- * lifestyle фото байсан тул нэг нь том, нөгөө нь жижиг харагддаг байв).
- */
-
 export default async function ModelsPage() {
   const all = await getAllCarModels();
-  // Available эхэнд, coming-soon дараа нь — order-оор эрэмбэлнэ
   const sorted = [...all].sort((a, b) => {
     const av = a.status === "available" ? 0 : 1;
     const bv = b.status === "available" ? 0 : 1;

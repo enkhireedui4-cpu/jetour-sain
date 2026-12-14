@@ -1,14 +1,3 @@
-// scripts/db-verify.mjs
-//
-// Одоогийн `DATABASE_URL` заасан өгөгдлийн санг `db/content.json`-той
-// харьцуулж, ЮУ ДУТСАНЫГ мөр мөрөөр хэлнэ. Юу ч ӨӨРЧЛӨХГҮЙ — зөвхөн уншина.
-//
-// Ажиллуулах (Neon-ий эсрэг):
-//   1) .env-д DATABASE_URL="postgresql://…neon.tech/…?sslmode=require"
-//   2) npm run db:generate:pg
-//   3) node scripts/db-verify.mjs
-//
-// Локал SQLite-ыг шалгах бол: node scripts/db-verify.mjs (env хэвээр)
 import { PrismaClient } from "@prisma/client";
 import { readFileSync } from "node:fs";
 
@@ -63,7 +52,6 @@ for (const [model, key, label] of TABLES) {
 
   const byId = new Map(rows.map((r) => [r.id, r]));
   const missing = expected.filter((e) => !byId.has(e.id));
-  // detailsJson нь агуулгын гол хэсэг — зөрвөл хуучирсан гэж үзнэ
   const stale = expected.filter((e) => {
     const live = byId.get(e.id);
     if (!live) return false;

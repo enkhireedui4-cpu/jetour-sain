@@ -6,17 +6,9 @@ import { CONTACT } from "@/lib/jetour-data";
 
 export const metadata: Metadata = {
   title: "Хуудас олдсонгүй",
-  // Алдааны хуудсыг хайлтын системд индекслүүлэхгүй
   robots: { index: false, follow: false },
 };
 
-/**
- * 404 — хуудас олдоогүй.
- *
- * Өмнө нь энэ файл байхгүй байсан тул Next-ийн АНХДАГЧ, англи хэлтэй хуудас
- * гарч, сайтын толгой/хөл ч харагддаггүй байв. Энд хэрэглэгчийг гацаалгүй
- * үргэлжлүүлэх гурван зам (загварууд, нүүр, утас) өгнө.
- */
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-white text-[#17181B] flex flex-col">

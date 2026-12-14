@@ -15,20 +15,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/owners" },
 };
 
-/**
- * Үйлчилгээ ба баталгаа.
- *
- * ЗОХИОМЖИЙН ГОЛ ЗАРЧИМ: «3 жил / 100,000 км» гэдэг НЭГ л удаа, метрикийн
- * блокт хүчтэй харагдана. Өмнө нь тэр тоо толгойд том, дараа нь блокийн
- * улаан мөрөнд, дээр нь биед — гурван удаа давтагдаж байв. Дараагийн блокууд
- * тоог давтахын оронд баталгааг ТАЙЛБАРЛАНА.
- *
- * Улаан өнгө нь зөвхөн accent: метрикийн дээрх нарийн зураас ба eyebrow-ийн
- * хэрчим. Гарчиг, тайлбар бүгд хар/саарал — корпорацийн автомашины сайтын хэв.
- *
- * Интерактив зүйлгүй тул бүхэлдээ server component.
- */
-
 type Block = {
   image: string;
   alt: string;
@@ -56,26 +42,8 @@ const BLOCKS: Block[] = [
   },
 ];
 
-/**
- * Үйлчилгээний төвийн зураг — БАЙХГҮЙ (`null`).
- *
- * Асетын санд сервисийн танхимын зураг байхгүй: `public/showroom/*` зургууд
- * бүгд борлуулалтын танхимынх. Шоурумын зургийг «үйлчилгээний төв» гэж
- * тавих нь хэрэглэгчийг төөрөгдүүлнэ — тиймээс тавихгүй.
- *
- * Бодит зураг гармагц зөвхөн ЭНД замыг бичнэ (жишээ:
- * `"/service/workshop-1.webp"`) — хуудас өөрөө зургаа хэрэглэж, доорх
- * типографик хавтан автоматаар унана. Өөр юу ч засах шаардлагагүй.
- */
 const SERVICE_IMAGE: string | null = null;
 
-/**
- * 4S стандартын дөрвөн бүрэлдэхүүн — зураг байхгүй үеийн баруун багана.
- *
- * Зохиомол агуулга БИШ: сайт өөрөө «4S стандарт нь Sales (борлуулалт),
- * Spare parts (сэлбэг), Service (үйлчилгээ), Survey (санал хүсэлт)» гэж
- * мэдээндээ нийтэлсэн (`src/lib/branches.ts` → NEWS_ARTICLES).
- */
 const SERVICE_4S = [
   { en: "Sales", mn: "Борлуулалт" },
   { en: "Spare parts", mn: "Сэлбэг" },
@@ -83,7 +51,6 @@ const SERVICE_4S = [
   { en: "Survey", mn: "Санал хүсэлт" },
 ];
 
-/** Гол үзүүлэлт — хуудсанд ЗӨВХӨН эндээ гарна */
 const METRICS = [
   { value: "3 жил", label: "Баталгаат хугацаа" },
   { value: "100,000 км", label: "Баталгаат гүйлт" },
@@ -96,7 +63,6 @@ export default function OwnersPage() {
 
       <main id="main-content">
 
-      {/* === Хэсгийн танилцуулга + гол үзүүлэлт ========================== */}
       <section className="wsvc">
         <div className="container-page">
           <p className="wsvc__eyebrow">Үйлчилгээ ба баталгаа</p>
@@ -106,8 +72,6 @@ export default function OwnersPage() {
             мэргэжлийн засвар үйлчилгээний стандартаар дэмжинэ.
           </p>
 
-          {/* Хоёр үзүүлэлт — тоо хар, тайлбар саарал. Зураасаар зааглахын оронд
-              тусдаа багана: илүү тайван, техникийн үзүүлэлтийн хэв. */}
           <dl className="wmetric">
             {METRICS.map((m) => (
               <div key={m.label} className="wmetric__item">
@@ -119,7 +83,6 @@ export default function OwnersPage() {
         </div>
       </section>
 
-      {/* === Зураг | текст блокууд — тоог давтахгүй, тайлбарлана ========= */}
       {BLOCKS.map((b, i) => (
         <section
           key={b.image}
@@ -149,25 +112,9 @@ export default function OwnersPage() {
         </section>
       ))}
 
-      {/* === Албан ёсны үйлчилгээний төв ================================
-          Баталгааг уншсан хүний ДАРААГИЙН асуулт нь «хаана авчрах вэ?» —
-          хариултыг өөр хуудас руу шидэхгүй, тэндээ хэлнэ.
-
-          Зохиомж нь дээрх `.wrnt` блокуудын ижил хэмнэлээр: 2 багана,
-          зураг баруун талд (`--flip`), 16px радиус, карт/сүүдэр/градиент
-          байхгүй. Улаан нь ЗӨВХӨН eyebrow-ийн хэрчим ба CTA.
-
-          Google Maps-ийг ЭНД embed хийхгүй: Google-ийн UI нь хуудасны
-          типографийн тайван байдлыг эвдэж, гуравдагч эрхийн скрипт нэмнэ.
-          Газрын зураг нь /dealer дээр — энд зөвхөн CTA.
-
-          Салбар байхгүй бол блок огт гарахгүй. */}
       {SERVICE_BRANCH && (
         <section className="wrnt wrnt--flip bg-white border-t border-[#EDEEF0]">
           <div className="container-page wrnt__grid">
-              {/* Баруун багана (DOM-д эхэлж — `--flip` нь `order: 2`-оор
-                  баруун тийш зөөнө; дэлгэц уншигчид зураг → текст гэж
-                  дээрх блокуудтай ижил дараалалд уншина). */}
               {SERVICE_IMAGE ? (
                 <div className="wrnt__media">
                   <Image
@@ -181,12 +128,6 @@ export default function OwnersPage() {
                   />
                 </div>
               ) : (
-                /* Үйлчилгээний төвийн бодит зураг АСЕТЫН САНД БАЙХГҮЙ
-                   (шоурумын 6 зураг бүгд танхимынх). Хоосон хайрцаг тавихын
-                   оронд 4S стандартын дөрвөн бүрэлдэхүүнийг үзүүлнэ — сайт
-                   өөрөө мэдээндээ нийтэлсэн, баталгаатай агуулга.
-                   Зураг ирмэгц `SERVICE_IMAGE`-д зам бичихэд л энэ хавтан
-                   зургаар солигдоно. */
                 <div className="svcloc__panel">
                   <p className="svcloc__panel-eyebrow">4S стандарт</p>
                   <ul className="svcloc__panel-list">
@@ -208,8 +149,6 @@ export default function OwnersPage() {
                 </div>
               )}
 
-              {/* Зүүн багана — мэдээллийн шатлал:
-                  eyebrow → гарчиг → тайлбар → байршил → утас → CTA */}
               <div className="wrnt__copy">
                 <p className="wrnt__eyebrow">Албан ёсны үйлчилгээний төв</p>
                 <h2 className="wrnt__title">
@@ -231,8 +170,6 @@ export default function OwnersPage() {
                     <p className="svcloc__label" id="svc-phone-label">
                       Лавлах утас
                     </p>
-                    {/* `tel:` нь семантик холбоос — хөтөч, дэлгэц уншигч,
-                        мобайл гурвуулаа дуудлага гэж танина. */}
                     <a
                       href={SERVICE_BRANCH.phone1Href}
                       className="svcloc__phone"
@@ -243,9 +180,6 @@ export default function OwnersPage() {
                   </div>
                 </div>
 
-                {/* Хоёр үйлдэл, тодорхой шатлалтай: гол нь үйлчилгээ
-                    захиалах (улаан), хажууд нь байршил харах (нам гүм).
-                    Хоёуланг улаан болговол аль нь гол болохыг хэлэхгүй. */}
                 <div className="svcloc__actions">
                   <Link
                     href="/info-request?type=test-drive"
@@ -261,8 +195,6 @@ export default function OwnersPage() {
                   >
                     {SERVICE_BRANCH.mapLabel}
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden />
-                    {/* Шинэ хуудсанд нээгдэхийг дэлгэц уншигчид ХЭЛНЭ —
-                        эс тэгвээс хэрэглэгч контекст солигдсоныг мэдэхгүй. */}
                     <span className="sr-only">(шинэ хуудсанд нээгдэнэ)</span>
                   </a>
                 </div>

@@ -1,15 +1,3 @@
-/**
- * Бүтэцтэй өгөгдөл (JSON-LD) — НЭГ эх сурвалж.
- *
- * Өмнө нь `layout.tsx`, `models/[id]/page.tsx`, `news/[slug]/page.tsx` гурав
- * тус тусдаа JSON-LD бичдэг байсан тул нэг нь засагдахад нөгөө нь хоцордог
- * байв (жишээ нь дилерийн хаяг layout дотор ХАТУУ бичигдсэн — `branches.ts`-ийг
- * зассан ч Google-д хуучин хаяг очсоор байсан).
- *
- * Хатуу дүрэм: **байхгүй утгыг огт оруулахгүй**. Хоосон мөр, `undefined` нь
- * Google-д алдаа болж, rich result-ыг бүхэлд нь унагаадаг. Тиймээс бүх туслах
- * функц утга байхгүй бол `undefined` буцаадаг ба төгсгөлд нь `prune` цэвэрлэнэ.
- */
 import { SITE_URL, absoluteUrl } from "./site";
 import {
   CONTACT,
@@ -20,10 +8,8 @@ import {
 } from "./branches";
 import type { CmsCarModel } from "./cms";
 
-/** JSON-LD зангилаа — түлхүүр нь мэдэгдэж байгаа, утга нь дурын */
 type Node = Record<string, unknown>;
 
-/** `undefined`, хоосон мөр, хоосон массив/объектыг гүнзгий цэвэрлэнэ */
 function prune<T>(value: T): T {
   if (Array.isArray(value)) {
     const arr = value.map(prune).filter((v) => v !== undefined);
@@ -40,28 +26,13 @@ function prune<T>(value: T): T {
   return value;
 }
 
-/* ------------------------------------------------------------------ */
-/* Байршил                                                             */
-/* ------------------------------------------------------------------ */
-
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
-/**
- * "09:00 – 20:00" → `{ opens, closes }`. Таарахгүй бол (жишээ нь "Амарна")
- * `null` — дуудагч нь хаалттай өдөр гэж үзнэ.
- */
 function parseHours(range: string): { opens: string; closes: string } | null {
   const m = range.match(/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/);
   return m ? { opens: m[1], closes: m[2] } : null;
 }
 
-/**
- * Нэг мөр ажлын цаг → `OpeningHoursSpecification`.
- *
- * Хаалттай өдрийг Google-ийн зөвлөсөн `00:00–00:00` хэлбэрээр тэмдэглэнэ —
- * мөрийг огт бичихгүй орхивол «мэдэгдэхгүй» болж, «амарна» гэсэн мэдээлэл
- * хайлтын хариултад гарахгүй.
- */
 function hoursSpec(dayOfWeek: string[], range: string): Node {
   const parsed = parseHours(range);
   return {
@@ -89,23 +60,12 @@ function postalAddress(b: Branch): Node {
   };
 }
 
-/** Координат байвал `GeoCoordinates`, байхгүй бол `undefined` (зохиохгүй) */
 function geoNode(b: Branch): Node | undefined {
   return b.geo
     ? { "@type": "GeoCoordinates", latitude: b.geo.lat, longitude: b.geo.lng }
     : undefined;
 }
 
-/**
- * Салбарын нийтлэг талбарууд — showroom, үйлчилгээний төв хоёуланд.
- *
- * `name`-ыг ЗӨВХӨН дуудагч тавина. Өмнө нь энд байсан тул дилерийн зангилаанд
- * spread хийхэд бизнесийн нэрийг («JETOUR Mongolia — SAIN MOTORS») салбарын
- * шошгоор дарж, Google-д «JETOUR — Үндсэн Showroom» гэж очиж байв.
- *
- * `hasMap` нь `mapCanonical` — богино холбоос биш үүсгэсэн хаяг. Богино
- * холбоос хугацаа дуусахад бүтэцтэй өгөгдөл эвдрэхгүй.
- */
 function placeNodeBase(b: Branch): Node {
   return {
     address: postalAddress(b),
@@ -118,7 +78,6 @@ function placeNodeBase(b: Branch): Node {
   };
 }
 
-/** Үйлчилгээний төв — дилерийн `department` болж холбогдоно */
 function serviceNode(b: Branch): Node {
   return {
     "@type": "AutoRepair",
@@ -135,16 +94,6 @@ function serviceNode(b: Branch): Node {
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* Дилерийн үндсэн граф                                                */
-/* ------------------------------------------------------------------ */
-
-/**
- * Сайт даяарх дилерийн бүтэцтэй өгөгдөл.
- *
- * `priceRange`-ыг ЗОХИОХГҮЙ: дуудагч нь өгөгдлийн сангаас бодит үнийн мужийг
- * бодож дамжуулна (`/dealer`). Дамжуулаагүй бол талбар огт гарахгүй.
- */
 export function dealerGraph(opts: { priceRange?: string } = {}): Node {
   const showroom = SHOWROOM_BRANCH;
 
@@ -201,15 +150,6 @@ export function dealerGraph(opts: { priceRange?: string } = {}): Node {
   return prune({ "@context": "https://schema.org", "@graph": [dealer, website] });
 }
 
-/**
- * Дилерийн үнийн мужийг НЭМЖ бичих жижиг зангилаа.
- *
- * `dealerGraph()` нь layout дотор сайтын БҮХ хуудсанд гардаг. `/dealer` дээр
- * бүтэн графыг дахин хэвлэвэл ижил `@id`-тай хоёр `AutoDealer` гарна — Google
- * тэднийг `@id`-гаар нэгтгэдэг тул алдаа болохгүй ч ~2КБ дэмий давхардана.
- * Оронд нь ижил `@id` дээр зөвхөн шинэ талбарыг залгана: JSON-LD-ийн стандарт
- * «нэг л обьект, өөр өөр газраас нэмэгдсэн талбарууд» хэлбэр.
- */
 export function dealerPriceRange(priceRange?: string): Node | undefined {
   if (!priceRange) return undefined;
   return {
@@ -220,11 +160,6 @@ export function dealerPriceRange(priceRange?: string): Node | undefined {
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* Замын мөр                                                           */
-/* ------------------------------------------------------------------ */
-
-/** `[{ name, path }]` → `BreadcrumbList`. Эхний зүйл нь ихэвчлэн "Нүүр". */
 export function breadcrumbList(items: { name: string; path: string }[]): Node {
   return {
     "@context": "https://schema.org",
@@ -238,11 +173,6 @@ export function breadcrumbList(items: { name: string; path: string }[]): Node {
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* Автомашин                                                           */
-/* ------------------------------------------------------------------ */
-
-/** "94,999,900 ₮" болон "94.9 сая ₮" мөрийг төгрөгийн дүн болгоно. */
 export function parseMnt(price?: string | null): number | undefined {
   if (!price) return undefined;
   const exact = price.match(/^\s*(\d{1,3}(?:,\d{3})+|\d+)\s*₮(?:-с)?\s*$/);
@@ -256,7 +186,6 @@ export function parseMnt(price?: string | null): number | undefined {
   return Number.isFinite(value) ? Math.round(value * 1_000_000) : undefined;
 }
 
-/** "7 суудал" → 7 · "197 м.х." → 197. Тоо олдохгүй бол `undefined`. */
 function leadingNumber(raw?: string): number | undefined {
   const m = raw?.match(/(\d+(?:[.,]\d+)?)/);
   if (!m) return undefined;
@@ -271,13 +200,6 @@ function quantity(raw: string | undefined, unitText: string): Node | undefined {
     : { "@type": "QuantitativeValue", value, unitText };
 }
 
-/**
- * Загварын хуудасны `Car` + `Offer`.
- *
- * Үнэ нь DB-д харуулах зориулалттай мөр хэлбэрээр хадгалагддаг тул
- * `parseMnt`-ээр тоо болгоно — Google-д `price` нь ЗААВАЛ тоо байх ёстой.
- * Задрахгүй бол `offers` огт гарахгүй (буруу тоо бичихээс дээр).
- */
 export function vehicleSchema(model: CmsCarModel): Node {
   const path = `/models/${model.id}`;
   const price = parseMnt(model.startingPrice ?? model.price);

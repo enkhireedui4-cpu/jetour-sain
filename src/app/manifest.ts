@@ -1,9 +1,5 @@
 import type { MetadataRoute } from "next";
 
-/**
- * Web app manifest — утсанд "Нүүр дэлгэцэд нэмэх" үед нэр, өнгө, дүрс зөв гарна.
- * Үүнгүйгээр Android дээр хаяг, ерөнхий дүрс харагддаг.
- */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "JETOUR — SAIN MOTORS",
@@ -13,7 +9,6 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "standalone",
     background_color: "#FFFFFF",
-    /* Хөтчийн хаягийн мөрний өнгө — брэндийн улаан (тэмдгийн өнгөтэй ижил) */
     theme_color: "#E6001C",
     lang: "mn",
     icons: [

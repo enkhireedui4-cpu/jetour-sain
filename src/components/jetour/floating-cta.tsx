@@ -6,29 +6,12 @@ import { CONTACT } from "@/lib/jetour-data";
 import { trackMetaEvent } from "./meta-pixel";
 import { openQuickLead } from "./quick-lead";
 
-/**
- * Хөвөгч холбоо барих товч — сайтын ТОГТМОЛ холбогдох цэг.
- *
- * ӨМНӨ НЬ энэ товч дарахад гурван дугуй товч задарч байв: залгах, тест
- * драйв, WhatsApp. Гурав нь адил жинтэй харагдаж, хэрэглэгч алийг нь
- * дарахаа бодох хэрэгтэй болдог. Одоо ХОЁР л сонголт:
- *
- *   · Шууд залгах   — одоо ярихад бэлэн хүнд
- *   · Дугаар үлдээх — ярих боломжгүй, эсвэл ярихыг хүсэхгүй хүнд
- *
- * WhatsApp хасагдсан ч хаагдаагүй — хөл хэсэгт хэвээр байна (`contact.tsx`).
- * Тест драйв нь `/info-request`-ээр дамжина.
- */
 export function FloatingCTA() {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const firstItemRef = useRef<HTMLAnchorElement>(null);
 
-  /**
-   * Доош гүйлгэхэд далд болж, дээш гүйлгэхэд эргэн гарна — контент уншиж
-   * байхад товч халхлахгүй. Цэс нээлттэй үед далд болгохгүй.
-   */
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
@@ -45,15 +28,6 @@ export function FloatingCTA() {
 
   const close = useCallback(() => setOpen(false), []);
 
-  /* Энэ товчны ХОЁР төлөвийг `<html>` дээр зарлана. Дээр нь байрлах «Дээш
-     буцах» товч эдгээрийг хараад өөрийгөө тохируулна (`globals.css` → `.btt`).
-     Компонент хооронд import татахгүйн тулд CSS-ээр дамжуулав.
-
-     · `data-fcta-open` — цэс нээлттэй. Цэс нь товчноосоо ДЭЭШ задардаг тул
-       яг «Дээш буцах»-ийн талбайг эзэлнэ.
-     · `data-fcta-away` — доош гүйлгэж байгаад товч далд болсон. Энэ үед
-       «Дээш буцах» дангаараа үлдвэл доороо хоосон зайтай өлгөөтэй харагдана;
-       тиймээс хамт далд болно. Дээш гүйлгэхэд ХОЁУЛАА хамт эгнэж гарна. */
   useEffect(() => {
     const root = document.documentElement;
     if (open) root.dataset.fctaOpen = "true";
@@ -72,7 +46,6 @@ export function FloatingCTA() {
     };
   }, [hidden, open]);
 
-  /* Esc болон гадуур дарахад хаана — жижиг цонх тул хялбар байх ёстой */
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -94,8 +67,6 @@ export function FloatingCTA() {
   return (
     <div
       ref={wrapRef}
-      /* Хэсгүүдийн хооронд "үсрэхгүй" — fixed, дэлгэцийн ирмэгээс тогтмол зайд.
-         Утасны safe-area (iOS home indicator) -г тооцно. */
       style={{
         bottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))",
         right: "calc(1.25rem + env(safe-area-inset-right, 0px))",

@@ -5,8 +5,6 @@ import { notFound } from "next/navigation";
 import { CONTACT } from "@/lib/jetour-data";
 import { getAllNews, getNewsBySlug } from "@/lib/cms";
 
-// ISR — 10 мин (600 сек). Next-ийн segment config нь literal байх ёстой,
-// import хийсэн тогтмол ажиллахгүй тул тоог шууд бичнэ.
 export const revalidate = 600;
 import { Navbar } from "@/components/jetour/navbar";
 import { Footer } from "@/components/jetour/contact";
@@ -14,13 +12,11 @@ import { Calendar, ArrowLeft, ArrowRight, Phone } from "lucide-react";
 import { absoluteUrl } from "@/lib/site";
 import { JsonLd } from "@/components/jetour/json-ld";
 
-// === Static params for all news slugs ===
 export async function generateStaticParams() {
   const articles = await getAllNews();
   return articles.map((a) => ({ slug: a.slug }));
 }
 
-// === Per-article metadata for SEO ===
 export async function generateMetadata({
   params,
 }: {
@@ -36,9 +32,6 @@ export async function generateMetadata({
   return {
     title: article.title,
     description: article.excerpt,
-    /* Өөрийгөө заасан canonical. Байхгүй бол Next `metadataBase` буюу
-       НҮҮР рүү унаж, Google уг мэдээг нүүрийн хуулбар гэж үзээд
-       индексээс хасдаг. */
     alternates: { canonical: `/news/${slug}` },
     openGraph: {
       title: article.title,
@@ -70,7 +63,6 @@ export default async function NewsDetailPage({
     notFound();
   }
 
-  // JSON-LD Article structured data for SEO
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -97,18 +89,11 @@ export default async function NewsDetailPage({
     },
   };
 
-  // Related articles (other than current)
   const allNews = await getAllNews();
   const related = allNews.filter((a) => a.slug !== article.slug).slice(0, 2);
 
   return (
     <div className="min-h-screen bg-white text-[#17181B]">
-      {/* JSON-LD structured data.
-          ЧУХАЛ: `JsonLd` туслахаар дамжуулна — тэр нь `<`-г `<` болгож
-          escape хийдэг. Өмнө нь энд шууд `JSON.stringify` дуудаж байсан тул
-          `article.title`/`excerpt` (админаас бичдэг агуулга) дотор `</script>`
-          орвол script-ээс гарч stored XSS үүсэх байв. Бусад бүх хуудас
-          хэдийнэ энэ туслахыг ашигладаг — энэ хуудас ганцаараа алгасчихсан. */}
       <JsonLd data={jsonLd} />
 
       <Navbar />
@@ -116,7 +101,6 @@ export default async function NewsDetailPage({
       <main id="main-content">
       <div className="h-16" />
 
-      {/* Article header — editorial: гарчиг цагаан дэвсгэр дээр, зураг бүтнээрээ (тайралтгүй) */}
       <section className="bg-white pt-8 lg:pt-12">
         <div className="container-page max-w-[900px]">
           <Link
@@ -143,8 +127,6 @@ export default async function NewsDetailPage({
           </div>
           <h1 className="type-h1 text-[#17181B] mb-8 lg:mb-10">{article.title}</h1>
 
-          {/* Зураг — object-contain тул ямар ч харьцаатай зураг тайрагдахгүй, чанараа хадгална.
-              Хажуугийн хоосон зайг мөн зургийн бүдэгрүүлсэн хуулбараар дүүргэнэ. */}
           <div className="relative h-[300px] sm:h-[400px] lg:h-[520px] rounded-2xl overflow-hidden bg-[#F5F5F6] border border-[#E7E7EA]">
             <Image
               src={article.image}
@@ -166,7 +148,6 @@ export default async function NewsDetailPage({
         </div>
       </section>
 
-      {/* Article body */}
       <article className="section-pad">
         <div className="container-page">
           <div className="max-w-[720px] mx-auto">
@@ -183,7 +164,6 @@ export default async function NewsDetailPage({
               ))}
             </div>
 
-            {/* Contact CTA */}
             <div className="mt-14 p-8 bg-[#F5F5F6] rounded-2xl">
               <h2 className="type-h3 text-[#17181B] mb-3">Холбоо барих</h2>
               <p className="text-[#54585F] leading-relaxed mb-6">
@@ -210,7 +190,6 @@ export default async function NewsDetailPage({
         </div>
       </article>
 
-      {/* Related */}
       {related.length > 0 && (
         <section className="section-pad-sm bg-[#F5F5F6] border-t border-[#E7E7EA]">
           <div className="container-page">

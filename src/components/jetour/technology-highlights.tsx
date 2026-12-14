@@ -14,35 +14,9 @@ export type TechnologyHighlight = {
   image: string;
   imageMobile?: string;
   alt: string;
-  /**
-   * Сонгогч дээр харагдах БОГИНО шошго. Аль нэг зүйлд байвал зурвас нь
-   * нэртэй сонгогч болж, «01 / 03» тоолуур гарна. Байхгүй бол зурвас нь
-   * өмнөх шигээ нимгэн зам хэвээр.
-   */
   label?: string;
 };
 
-/**
- * Технологийн онцлох — слайдер.
- *
- * Зохиомж (десктоп ба утас нэг зарчим, зөвхөн эрэмбэ өөр):
- *  • Толгой голлоно: том хөнгөн үсэг, доор нэг мөр тайлбар.
- *  • Десктоп — зүүнд том зураг, баруунд нэр ба өгүүлбэр.
- *  • Утас — зургийн карт, доор нь голлосон нэр/өгүүлбэр.
- *
- * Хөдөлгөөн:
- *  • Чиглэлтэй — слайд бүр идэвхтэйгээсээ ХАМГИЙН ДӨТ талд байрлана
- *    (`cyclicOffset`), тул баруун тийш дарвал шинэ зураг баруунаас гүйж
- *    орно; цикл эргэлтэд ч бүх слайдаар ухарч буцахгүй.
- *  • Гүн — зураг слайдаасаа удаан хөдөлж (parallax) орон зайн мэдрэмж өгнө.
- *  • Текст — зураг ирсний дараа нэр → өгүүлбэр жижиг зөрүүтэй дээшээ гарна
- *    (CSS: `is-active` класс анимацийг дахин ажиллуулна).
- *  • Чирэхэд зураг хуруу дагаж 1:1 хөдөлнө.
- *
- * Хүртээмж: одоогийн слайдыг фокус хөдөлгөлгүй мэдэгдэнэ (`role="status"`),
- * сум ба зурвасын хэсгүүд жинхэнэ товч, хөдөлгөөн мэдрэмтгий үед эффект
- * унтарч зөвхөн эцсийн төлөв харагдана.
- */
 export function TechnologyHighlights({
   id = "technology",
   eyebrow,
@@ -51,29 +25,16 @@ export function TechnologyHighlights({
   aspect,
   layout,
   items,
-  originalArt,
 }: {
-  /** Хэсгийн `id` — нэг хуудсанд хоёр слайдер байвал давхардуулахгүйн тулд. */
   id?: string;
   eyebrow?: string;
   title: string;
   subtitle?: string;
-  /**
-   * Кадрын харьцаа — ЭХ ЗУРГИЙНХ. Байхгүй бол 1.89 (анхдагч).
-   * Зөв тавихад зураг тайрагдахгүй: X1-ийн эх зураг 1.74, T2-ынх 2.49 тул
-   * нийтлэг 1.89 нь тус тус 8% ба 24% тайрч байсан.
-   */
   aspect?: number;
-  /**
-   * Харагдацын хувилбар. `"editorial"` — техникийн танилцуулга: зураг 68%,
-   * баруунд «01 / 03» → нэр → үзүүлэлт гэсэн шатлал, зурвас нам гүй.
-   */
   layout?: "editorial" | "overlay";
   items: TechnologyHighlight[];
-  originalArt?: boolean;
 }) {
   const total = items.length;
-  /** Одоогийн ба өмнөх слайд — өмнөхийг циклийн "үсрэлт"-ийг илрүүлэхэд хэрэглэнэ */
   const [nav, setNav] = useState({ active: 0, from: 0 });
   const { active, from } = nav;
 
@@ -86,15 +47,12 @@ export function TechnologyHighlights({
   const prev = useCallback(() => step(-1), [step]);
   const goTo = useCallback((i: number) => setNav((s) => ({ active: i, from: s.active })), []);
 
-  /* Чирэх явцын шилжилт — зураг хуруу дагаж хөдөлнө, тавихад байрандаа суана */
   const [dragDx, setDragDx] = useState(0);
   const dragging = dragDx !== 0;
   const swipe = useDragSwipe({ onNext: next, onPrev: prev, threshold: 48, onMove: setDragDx });
 
-  /* Гарын сумаар удирдах — тайз фокустай үед */
   const onKeyDown = arrowKeyNav({ next, prev });
 
-  /* Дараагийн зургийг урьдчилан татна — гүйж орж ирэхэд хоосон гарахгүй */
   const preloaded = useRef(new Set<string>());
   useEffect(() => {
     if (total < 2) return;
@@ -111,7 +69,6 @@ export function TechnologyHighlights({
   if (total === 0) return null;
 
   const cur = items[active];
-  /** Аль нэг зүйлд богино шошго байвал зурвас нь нэртэй сонгогч болно */
   const labelled = items.some((f) => Boolean(f.label));
   const editorial = layout === "editorial";
   const overlay = layout === "overlay";
@@ -119,7 +76,7 @@ export function TechnologyHighlights({
   return (
     <section
       id={id}
-      className={`x50tech scroll-mt-16${layout ? ` x50tech--${layout}` : ""}${originalArt ? " x50tech--original-art" : ""}`}
+      className={`x50tech scroll-mt-16${layout ? ` x50tech--${layout}` : ""}`}
       aria-label={title}
       style={aspect ? ({ "--tech-aspect": String(aspect) } as React.CSSProperties) : undefined}
     >
@@ -143,8 +100,6 @@ export function TechnologyHighlights({
           {items.map((f, i) => {
             const off = cyclicOffset(i, active, total);
             const isActive = off === 0;
-            /* Циклийн цаагуур үсэрсэн слайд — харагдахгүй газраа шууд
-               байрлалаа авна, эс тэгвээс дэлгэцийг хөндлөн гарна. */
             const frozen = dragging || slideJumped(i, from, active, total);
             const photo = {
               src: f.image,
@@ -152,7 +107,6 @@ export function TechnologyHighlights({
               fill: true,
               loading: "lazy",
               draggable: false,
-              unoptimized: originalArt,
               sizes: overlay ? "100vw" : "(max-width: 1023px) 100vw, 62vw",
               className: "x50tech__img",
             } as const;
@@ -162,7 +116,6 @@ export function TechnologyHighlights({
               <article
                 key={f.id}
                 className={`x50tech__row${isActive ? " is-active" : ""}`}
-                data-image={overlay ? f.image : undefined}
                 aria-hidden={!isActive}
                 style={{
                   transform: `translateX(calc(${off * 100}% + ${dragDx}px))`,
@@ -170,7 +123,6 @@ export function TechnologyHighlights({
                 }}
               >
                 <div className="x50tech__media">
-                  {/* Гүний давхарга — зураг слайдаасаа 8% удаан хөдөлнө */}
                   <div
                     className="x50tech__parallax"
                     style={overlay ? undefined : {
@@ -187,17 +139,14 @@ export function TechnologyHighlights({
                       <Image
                         {...photo}
                         alt={f.alt}
-                        placeholder={originalArt ? "empty" : "blur"}
-                        blurDataURL={originalArt ? undefined : BLUR_DATA_URL}
+                        placeholder="blur"
+                        blurDataURL={BLUR_DATA_URL}
                       />
                     )}
                   </div>
                 </div>
 
                 <div className="x50tech__copy">
-                  {/* Шатлалын эхний зэрэглэл — байрлалын жижиг тэмдэглэгээ.
-                      Нэр ба үзүүлэлт хоёр ижил жинтэй харагдахаас сэргийлж,
-                      уншигчид "хаана байгаагаа" шууд мэдэгдэнэ. */}
                   {editorial && total > 1 && (
                     <p className="x50tech__index" aria-hidden>
                       <span className="x50tech__index-now">
@@ -246,8 +195,6 @@ export function TechnologyHighlights({
                 aria-current={i === active}
                 className="x50tech__seg"
               >
-                {/* Нэртэй сонгогч: зурвасын доор богино шошго. Шошгогүй
-                    загварт `<span>` гарахгүй тул харагдац өмнөх шигээ. */}
                 {labelled && (
                   <span className="x50tech__seg-label">{f.label ?? f.title}</span>
                 )}
@@ -256,8 +203,6 @@ export function TechnologyHighlights({
           </div>
         )}
 
-        {/* Байрлалын жижиг тоолуур — зөвхөн нэртэй сонгогчтой хувилбарт.
-            Хэсгийн хамгийн тод элемент болохгүйн тулд маш нам гүм. */}
         {!overlay && labelled && total > 1 && (
           <p className="x50tech__counter" aria-hidden>
             <span className="x50tech__counter-now">
@@ -267,7 +212,6 @@ export function TechnologyHighlights({
           </p>
         )}
 
-        {/* Одоогийн слайдыг фокус хөдөлгөлгүй мэдэгдэнэ (дэлгэц уншигчид) */}
         {total > 1 && (
           <p className="sr-only" role="status" aria-atomic="true">
             {`${active + 1} / ${total} — ${cur?.title ?? ""}`}

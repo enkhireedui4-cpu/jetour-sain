@@ -5,14 +5,6 @@ import { createPano, type Pano } from "./pano";
 import { ViewerLoading } from "./viewer-loading";
 import type { InteriorPano, InteriorTrim } from "@/lib/model-interior";
 
-/**
- * Салоны 360° панорам — `Spin360`-ийн «Салон» таб.
- *
- * Анх нээхэд л зураг татна. Тайзны хэмжээнээс хамааран гурван хэмжээний
- * аль нэгийг сонгоно: утас/жижиг тайз → 2048, ердийн → 4096, том дэлгэц +
- * хулгана + ≥8192 текстур → эх хэмжээ. Обивк солиход WebGL контекст, харах
- * чиглэл хэвээр — зөвхөн текстур солигдоно.
- */
 export function CabinPano({ pano: data, alt, active, touchTilt = false }: {
   pano: InteriorPano;
   alt: string;
@@ -66,7 +58,6 @@ export function CabinPano({ pano: data, alt, active, touchTilt = false }: {
     view.load(textureFor(current, cv, view));
   }, [current, retry]);
 
-  // Таб буцаж нээгдэхэд далд байсан canvas хэмжээгээ дахин авна.
   useEffect(() => { if (active) pano.current?.resize(); }, [active]);
 
   return <>

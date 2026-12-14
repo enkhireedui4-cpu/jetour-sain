@@ -43,7 +43,6 @@ type Props = {
   className?: string;
 };
 
-// Нарийн цагийн оронд өдрийн хэсэг — сонголт хялбар, showroom утсаар баталгаажуулна
 const TIME_OF_DAY = [
   { value: "Өглөө (10:30–12:00)", label: "Өглөө" },
   { value: "Өдөр (12:00–16:00)", label: "Өдөр" },
@@ -51,15 +50,6 @@ const TIME_OF_DAY = [
   { value: "Хэзээ ч болно", label: "Хэзээ ч болно" },
 ];
 
-/**
- * Салбар · огноо · өдрийн хэсэг · харилцах хэрэгсэл (Messenger/WhatsApp) —
- * анхдагчаар ХААЛТТАЙ.
- *
- * Тест драйвын тусдаа хуудсыг хассан (нэгдсэн нэг маягт болов) тул эдгээр
- * талбарыг ямар ч дуудалт асаадаггүй. Анхдагчийг `true` орхивол шинэ хуудас
- * нэмэхэд санамсаргүйгээр дахин гарч ирэх урхи болно. Оператор залгахдаа
- * салбар, цагийг тодруулна.
- */
 export function EnhancedLeadForm({
   type = "info-request",
   title = "Мэдээлэл авах",
@@ -184,13 +174,11 @@ export function EnhancedLeadForm({
         throw new Error(data.error || "Хүсэлт илгээхэд алдаа гарлаа");
       }
       setSubmitted(true);
-      // Meta Pixel — Lead conversion (boost/retargeting-д ашиглана)
       if (!data.duplicate) {
       trackMetaEvent("Lead", {
         content_name: type,
         content_category: form.model || undefined,
       });
-      // GA4 — generate_lead (хувийн бус: төрөл + загвар; нэр/утас ОРУУЛАХГҮЙ)
       trackGaEvent("generate_lead", {
         lead_type: type,
         model: form.model || undefined,
@@ -275,11 +263,6 @@ export function EnhancedLeadForm({
           {title}
         </h2>
       </div>
-      {/* Дэд гарчиг: 12px (`text-xs`) байсныг 13px + уужим мөрийн зайтай
-          болгов. Тэр хэмжээ нь «X50 — тест драйв» гэсэн нэг мөрийн шошгод
-          тохирч байсан ч дэд гарчиг нь одоо үнэ цэнийг тайлбарлах бүтэн догол
-          мөр болсон: утсан дээр 12px-ээр 5 мөр болж, уншихад хүндэрч байв.
-          Өнгө нь #666C77 → #54585F (4.83:1 → 7.15:1). */}
       {subtitle && (
         <p
           className={`text-[13px] leading-relaxed ${
@@ -290,7 +273,6 @@ export function EnhancedLeadForm({
         </p>
       )}
 
-      {/* Хариу өгөх амлалт — илгээхээс ӨМНӨ харагдана (санаа зовнилыг бууруулна) */}
       <div
         className={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 mb-1 ${
           isDark ? "bg-white/[0.06]" : "bg-[#F5F5F6]"
@@ -302,16 +284,12 @@ export function EnhancedLeadForm({
         </p>
       </div>
 
-      {/* Name + Phone */}
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label="Нэр *" labelClass={labelClass}>
           <div className={`flex items-center gap-2.5 rounded-xl px-4 py-3 transition-all ${inputBg}`}>
             <User className={`w-3.5 h-3.5 ${iconColor}`} />
             <input
               type="text"
-              /* `name` + `autoComplete` — утсан дээр хөтөч/нууц үг хадгалагч
-                 нэр, дугаарыг автоматаар санал болгоно. Үүнгүйгээр хэрэглэгч
-                 бүгдийг гараар шивдэг — гол хөрвүүлэлтийн зам дээрх шууд саад. */
               name="name"
               autoComplete="name"
               value={form.name}
@@ -329,7 +307,6 @@ export function EnhancedLeadForm({
               type="tel"
               name="phone"
               autoComplete="tel"
-              /* Монголын дугаар 8 оронтой цэвэр тоо — утсанд тоон гар гарна */
               inputMode="numeric"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -341,7 +318,6 @@ export function EnhancedLeadForm({
         </Field>
       </div>
 
-      {/* Email (optional) */}
       {showEmailField && (
         <Field label="И-мэйл" labelClass={labelClass}>
           <div className={`flex items-center gap-2.5 rounded-xl px-4 py-3 transition-all ${inputBg}`}>
@@ -359,7 +335,6 @@ export function EnhancedLeadForm({
         </Field>
       )}
 
-      {/* Model */}
       {showModelField && (
         <Field label="Сонирхож буй загвар" labelClass={labelClass}>
           <div className={`flex items-center gap-2.5 rounded-xl px-4 py-3 transition-all ${inputBg}`}>
@@ -380,7 +355,6 @@ export function EnhancedLeadForm({
         </Field>
       )}
 
-      {/* Branch */}
       {showBranchField && (
         <Field
           label="Салбар / Showroom"
@@ -406,7 +380,6 @@ export function EnhancedLeadForm({
         </Field>
       )}
 
-      {/* Date + Time */}
       {(showDateField || showTimeField) && (
         <div className="grid sm:grid-cols-2 gap-3">
           {showDateField && (
@@ -453,7 +426,6 @@ export function EnhancedLeadForm({
         </div>
       )}
 
-      {/* Contact method */}
       {showContactMethod && (
         <Field label="Харилцах хэрэгсэл" labelClass={labelClass}>
           <div className="grid grid-cols-3 gap-2">
@@ -482,7 +454,6 @@ export function EnhancedLeadForm({
         </Field>
       )}
 
-      {/* Message */}
       {showMessageField && (
         <Field label="Нэмэлт мэдээлэл" labelClass={labelClass}>
           <div className={`flex items-start gap-2.5 rounded-xl px-4 py-3 transition-all ${inputBg}`}>

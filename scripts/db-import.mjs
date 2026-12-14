@@ -1,14 +1,3 @@
-// scripts/db-import.mjs
-//
-// `db/content.json`-оос агуулгыг өгөгдлийн санд буулгана.
-// Ажиллуулах:  npm run db:import
-//
-// ЗАН ҮЙЛ:
-//   · `upsert` — дахин ажиллуулахад аюулгүй (idempotent).
-//   · Файлд БАЙХГҮЙ бичлэгийг УСТГАХГҮЙ. Тиймээс шинэ сервер дээр агуулга
-//     татахад ч, локал дээр нэг загварыг сэргээхэд ч ижил ажиллана.
-//     (Устгах нь буруу файлаар бүх агуулгыг арчих эрсдэлтэй.)
-//   · `Lead` ба `AdminUser`-ыг ХӨНДӨХГҮЙ — экспортод ч байхгүй.
 import { PrismaClient } from "@prisma/client";
 import { readFileSync } from "node:fs";
 
@@ -34,8 +23,6 @@ for (const key of ["carModels", "newsArticles", "promotions"]) {
   }
 }
 
-/** `detailsJson`/`specsJson` нь мөр — бүтэн JSON эсэхийг ЭХЛЭЭД батална,
-    ингэснээр эвдэрсэн агуулга DB-д орохгүй. */
 function assertJsonField(rows, field, label) {
   for (const r of rows) {
     if (r[field] === undefined) continue;

@@ -13,7 +13,6 @@ type Props = {
 };
 
 export function Gallery({ images, alt }: Props) {
-  /** Одоогийн ба өмнөх зураг — өмнөхийг циклийн "үсрэлт"-ийг илрүүлэхэд хэрэглэнэ */
   const [nav, setNav] = useState({ active: 0, from: 0 });
   const { active, from } = nav;
   const [paused, setPaused] = useState(false);
@@ -31,8 +30,6 @@ export function Gallery({ images, alt }: Props) {
 
   useEffect(() => {
     if (paused || images.length <= 1) return;
-    // WCAG 2.2.2. Hero-той ижил бодлого: хөдөлгөөн мэдрэмтгий
-    // хэрэглэгчид огт эхлүүлэхгүй — зогсоох хяналт хайх хэрэггүй болно.
     if (
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -45,11 +42,9 @@ export function Gallery({ images, alt }: Props) {
 
   const accentColor = "#E20A17";
 
-  /* Чирэх явцын шилжилт — зураг хуруу дагаж хөдөлнө, тавихад байрандаа суана */
   const [dragDx, setDragDx] = useState(0);
   const dragging = dragDx !== 0;
 
-  // Хулганаар чирэх / хуруугаар шудрах
   const swipe = useDragSwipe({
     onNext: next,
     onPrev: prev,
@@ -58,10 +53,6 @@ export function Gallery({ images, alt }: Props) {
     onMove: setDragDx,
   });
 
-  /* Гарын жолоодлого — сум/цэг рүү фокуслаад ←/→ дарахад зураг солигдоно,
-     Home/End нь эхний/сүүлийн зураг руу үсэрнэ (Hero, Models слайдертай
-     ижил хэв). Товчлуурын keydown нь энэ саванд бөмбөрч дээрх зохицуулагчид
-     хүрнэ — глобал сумыг булаахгүй (зөвхөн энэ галерейд фокустай үед). */
   const onKeyDown = arrowKeyNav({
     next,
     prev,
@@ -79,21 +70,12 @@ export function Gallery({ images, alt }: Props) {
       onKeyDown={images.length > 1 ? onKeyDown : undefined}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      /* Гарын хэрэглэгч Tab-аар сум/цэг рүү ормогц зогсоно. Өмнө нь зөвхөн
-         хулгана зогсоодог байсан тул гараар явж буй хүн 4.5 секунд тутам
-         доороосоо зураг солигдох нөхцөлд үлддэг байв (WCAG 2.2.2). */
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      /* `aria-roledescription` нь ГЭНЕРИК бус role шаарддаг. Энэ нь энгийн
-         <div> тул `role="group"` + нэргүйгээр бол уг атрибут зүгээр л
-         үл тоомсорлогдоно — тиймээс гурвыг хамт өгөв. */
       role="group"
       aria-roledescription="carousel"
       aria-label={`${alt} — зургийн цомог`}
     >
-      {/* Хэвтээ гулсалт: зураг бүр идэвхтэйгээсээ хамгийн дөт талд зогсож,
-          солигдоход хажуугаасаа гүйж орно (fade биш). Циклээр эргэхэд ч
-          зөвхөн нэг дэлгэцийн зайд хөдөлнө. Чирэх үед хуруу дагана. */}
       {images.map((src, i) => {
         const off = cyclicOffset(i, active, images.length);
         const frozen = dragging || slideJumped(i, from, active, images.length);
@@ -104,7 +86,6 @@ export function Gallery({ images, alt }: Props) {
             className="absolute inset-0 transition-transform duration-500 ease-out"
             style={{
               transform: `translateX(calc(${off * 100}% + ${dragDx}px))`,
-              /* Чирч байх зуур шилжилт байвал зураг хуруунаас хоцорно */
               ...(frozen ? { transition: "none" } : null),
             }}
             aria-hidden={off !== 0}
@@ -124,12 +105,10 @@ export function Gallery({ images, alt }: Props) {
         );
       })}
 
-      {/* Image counter */}
       <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full text-xs font-display font-bold bg-[#17181B]/80 text-white backdrop-blur-sm">
         {String(active + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
       </div>
 
-      {/* Side navigation arrows */}
       {images.length > 1 && (
         <>
           <button
@@ -159,9 +138,6 @@ export function Gallery({ images, alt }: Props) {
         </>
       )}
 
-      {/* Bottom progress dots — харагдах зурвас нимгэн ч ХҮРЭЛТИЙН бай нь
-          ≥24px (WCAG 2.5.8). Товч нь тунгалаг hit-area, дотор нь өнгөт зурвас —
-          padding нь өнгийг тархаахгүйгээр байг томсгоно. */}
       {images.length > 1 && (
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-0.5 z-10">
           {images.map((_, i) => (
@@ -185,9 +161,6 @@ export function Gallery({ images, alt }: Props) {
         </div>
       )}
 
-      {/* Зогссон үед л зарлана. Байнга "polite" байвал авто-солилт нь
-          4.5 секунд тутам уншигчийг тасалж, хуудсыг ашиглах боломжгүй
-          болгоно — зарлахгүй байснаас дор. */}
       <p className="sr-only" aria-live={paused ? "polite" : "off"}>
         {active + 1} / {images.length}
       </p>

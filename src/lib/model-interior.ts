@@ -1,23 +1,6 @@
-/**
- * Салоны 360° панорам — загвар бүрийн equirectangular (2:1) зураг.
- *
- * DB-ийн `spin360`-д биш, энд: панорам нь кодтой хамт ирдэг статик файл
- * (`public/models/<id>/interior/`), admin-аас засах агуулга биш. Ингэснээр
- * Neon-д импорт хийх шаардлагагүй.
- *
- * Хэмжээ: `small` — утас/жижиг тайз, `base` — ердийн, `large` — том дэлгэц
- * (≥8192 текстур). Нэгээс олон обивк байвал салон горимд сонголт гарна.
- *
- * Эх сурвалж:
- * · T1, T1 PHEV, T2, T2 PHEV — JETOUR Global-ийн 360° салоны зургийг 2:1 WebP болгосон.
- * · G700 — jetourglobal.com/G700-ийн krpano cube (l3, 2304px нүүр) хавтгайг
- *   нийлүүлж equirectangular болгосон. Зурагт рендер хийсэн студийн бүдэг
- *   «Magic ship» тэмдэг (дээвэр, зүүн дээд) эх файлд нь байгаа.
- */
 export type InteriorTrim = {
   id: string;
   name: string;
-  /** Сонголтын товчны дэвсгэр (CSS background) */
   swatch: string;
   small: string;
   base: string;

@@ -1,10 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-/**
- * Дэд хуудсуудын нэгдсэн, цайвар, тансаг гарчгийн блок.
- * Хар/gradient hero-гийн оронд — цагаан суурь, том type scale, уужим зай.
- */
 export function PageHeader({
   title,
   eyebrow,
@@ -13,12 +9,6 @@ export function PageHeader({
   align = "left",
 }: {
   title: string;
-  /**
-   * Гарчгийн дээрх жижиг шошго — СОНГОЛТОТ.
-   *
-   * Дамжуулаагүй бол огт гарахгүй тул одоо байгаа хуудсууд
-   * (`/models`, `/privacy`, `/terms`) хөндөгдөхгүй.
-   */
   eyebrow?: string;
   lead?: string;
   back?: { href: string; label: string };

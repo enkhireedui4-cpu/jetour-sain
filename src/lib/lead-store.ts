@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { type LeadPayload, leadTypeLabels } from "@/lib/leads";
 import { privateKey, safeErrorCode } from "@/lib/request-security";
 
-export function canonicalLead(lead: LeadPayload) {
+function canonicalLead(lead: LeadPayload) {
   let phone = lead.phone.replace(/\D/g, "");
   if (phone.length === 11 && phone.startsWith("976")) phone = phone.slice(3);
   const keys = ["type", "name", "phone", "email", "model", "branch", "date", "time", "contactMethod", "message", "vehiclePrice", "downPayment", "termMonths", "interestRate", "monthlyPayment"] as const;

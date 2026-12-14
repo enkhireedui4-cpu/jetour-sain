@@ -25,20 +25,12 @@ export type VehicleCardModel = {
 const priceOf = (m: VehicleCardModel) =>
   m.startingPrice ? `${m.startingPrice}-с эхлэн` : m.priceNote ?? m.price ?? "Тун удахгүй";
 
-/**
- * Каталогийн загварын карт — showroom маягийн минимал.
- *
- * Зорилго нь ганцхан: машиныг таниулж, дэлгэрэнгүй хуудас руу оруулах.
- * Тиймээс дэлгэрэнгүй техник үзүүлэлт энд байхгүй (тэр нь загварын хуудсанд).
- */
 export function VehicleCard({ model }: { model: VehicleCardModel }) {
   const coming = model.status === "coming-soon";
   const href = `/models/${model.id}`;
 
   return (
     <article className="vcard">
-      {/* Зураг — тунгалаг cutout, бүх загварт ижил хэмжээст талбай тул
-          машинууд харагдацаараа ойролцоо хэмжээтэй болно. */}
       <div className="vcard__media">
         {model.image && <Image
           src={model.image}
@@ -53,10 +45,8 @@ export function VehicleCard({ model }: { model: VehicleCardModel }) {
 
       </div>
 
-      {/* Мэдээлэл — нэр, нэг богино тодорхойлолт, үнэ */}
       <div className="vcard__body">
         <h2 className="vcard__name">
-          {/* Картын бүх талбайг холбоос болгоно (stretched link) */}
           <Link href={href} className="vcard__link">
             {model.name.replace("JETOUR ", "")}
           </Link>

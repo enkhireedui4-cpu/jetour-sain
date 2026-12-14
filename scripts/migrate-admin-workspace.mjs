@@ -11,7 +11,6 @@ const statements = migration.split(";").map((statement) => statement.trim()).fil
 const db = new PrismaClient({ datasourceUrl, log: [] });
 try {
   await db.$transaction(statements.map((statement) => db.$executeRawUnsafe(statement)), { timeout: 30000 });
-  // Backfill only the new column. Legacy invalid JSON and records without a branch stay unchanged.
   let cursor;
   for (;;) {
     const rows = await db.lead.findMany({

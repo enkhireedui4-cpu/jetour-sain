@@ -10,7 +10,6 @@ function BrandList({ id }: { id?: string }) {
     <ul id={id} className={styles.list}>
       {BRAND_NAVIGATION.map(brand => {
         const content = <>
-          {/* Official SAIN Motors wordmarks already have a compact transparent canvas. */}
           <img src={brand.logo} alt="" width={40} height={24} className={styles.brandLogo} />
           <span className={styles.brandText}>
             <span data-brand-name>{brand.name}</span>
@@ -78,7 +77,7 @@ export function BrandSwitcher({ open, onOpenChange, triggerRef, overHero }: {
       aria-hidden={!open}
     >
       <div className={styles.company}>
-        <span>SAIN Motors</span>
+        <img src="/logos/sain-motors-black.png" alt="SAIN Motors" width={760} height={199} className={styles.companyLogo} />
         <a href={COMPANY_HOME}>Компанийн сайт руу <ArrowRight size={14} aria-hidden="true" /></a>
       </div>
       <p className={styles.heading}>Манай брэндүүд</p>

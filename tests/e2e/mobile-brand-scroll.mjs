@@ -9,8 +9,6 @@ const output = "local-mobile-brand-scroll";
 const browser = await chromium.launch({ headless: true, channel: process.env.BROWSER_CHANNEL || "chrome" });
 await mkdir(output, { recursive: true });
 
-// A real pointerdown must not let the hidden desktop switcher close the mobile
-// accordion. Programmatic scrollIntoView does not exercise this regression.
 async function swipe(page, session, direction) {
   const { width, height } = page.viewportSize();
   const x = Math.round(width / 2);
@@ -56,7 +54,6 @@ try {
         assert.ok(bounds && bounds.y >= 64 && bounds.y + bounds.height <= viewport.height, "finger swipes must reach the last brand");
         await page.screenshot({ path: `${output}/${route === "/" ? "home" : "t2"}-${viewport.width}.png` });
 
-        // Exercise a real brand tap while keeping navigation local to this test.
         await context.route("https://sainmotors.mn/mn/brands/hongqi/", request => request.fulfill({ status: 200, contentType: "text/html", body: "<h1>Brand destination</h1>" }));
         await last.tap();
         await page.waitForURL("https://sainmotors.mn/mn/brands/hongqi/");

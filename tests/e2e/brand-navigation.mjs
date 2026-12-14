@@ -13,8 +13,6 @@ const names = ["JETOUR", "SOUEAST", "CHERY", "BYD", "RIDDARA", "AITO", "212", "F
 
 try {
   for (const route of ["/", "/models/t2"]) {
-    // Hero video keeps fetching media ranges; the navbar's effect-driven API is a
-    // reliable hydration boundary instead of waiting for global network silence.
     const modelsReady = page.waitForResponse(response => response.url().endsWith("/api/public/models") && response.ok());
     await page.goto(base + route, { waitUntil: "domcontentloaded" });
     await modelsReady;

@@ -8,7 +8,6 @@ import { Menu, X, ChevronDown, ArrowRight } from "lucide-react";
 import { compareModelDisplayOrder, modelMenuImage } from "@/lib/model-media";
 import { openQuickLead } from "@/components/jetour/quick-lead";
 import { BrandSwitcher, MobileBrands } from "./brand-navigation";
-import { COMPANY_HOME } from "@/lib/brand-navigation";
 import brandStyles from "./brand-navigation.module.css";
 
 type RouteNavItem = { label: string; href: string; type: "route" };
@@ -27,9 +26,6 @@ const NAV_LINKS: NavItem[] = [
     type: "dropdown",
     items: [
       { label: "Брэнд", href: "/brand", type: "route" },
-      /* «Дилер» гэдэг нь салбарын төрлийг л хэлдэг, хэрэглэгчид тэнд ЮУ
-         байгааг хэлдэггүй. Шоурум (борлуулалт) ба сервис төв (засвар) хоёрыг
-         нэрлэвэл цэснээс шууд ойлгогдоно. */
       { label: "Шоурум ба Сервис төв", href: "/dealer", type: "route" },
     ],
   },
@@ -45,38 +41,21 @@ const NAV_LINKS: NavItem[] = [
   { label: "Мэдээ", href: "/news", type: "route" },
 ];
 
-/** "Загварууд"-ын дэд цэсийг `openMenu`-д нэрлэх түлхүүр */
 const MODELS_MENU = "Загварууд";
 const BRANDS_MENU = "sain-brands";
 
-/* `heroImage` нь `modelMenuImage`-ын нөөц зам — тусгай cutout байхгүй загварт
-   hero рүү унана, зураггүй нүх үлдэхгүй. */
 type NavModel = { id: string; name: string; heroImage: string };
 
-/** Дэд цэсний идэвхтэй хуудсыг тодруулах — тухайн route дотор байгаа эсэх */
 const isActiveRoute = (pathname: string, href: string) =>
   href !== "/" && !href.startsWith("/#") && pathname.startsWith(href);
 
-/**
- * `hero` — тухайн хуудсын дээд талд бүтэн дэлгэцийн hero зураг байгаа эсэх.
- * ЗӨВХӨН тийм үед navbar дээр нь тунгалаг хөвнө (scroll хийх хүртэл).
- *
- * Өмнө нь энэ шийдвэрийг `usePathname() === "/"`-ээр дотооддоо гаргадаг байв.
- * Гэвч нүүр нь СТАТИК prerender хийгддэг бөгөөд build үед `usePathname()` нь
- * `/` биш (null) буцаадаг тул prerender хийсэн HTML цагаан navbar-аар гарч,
- * client дээр scroll хийх хүртэл цагаан хэвээр гацдаг байсан (алдаа). Prop-оор
- * дамжуулснаар prerender үед ч утга ТОДОРХОЙ — нүүр анхнаасаа тунгалаг гарна. */
 export function Navbar({ hero = false }: { hero?: boolean } = {}) {
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  /* "Загварууд"-ын дэд цэсний жагсаалт. `/api/public/models` нь яг nav/footer/
-     lead-форм гуравт зориулсан хөнгөн хариулт бөгөөд 10 минут кэштэй тул
-     footer-тэй ижил хүсэлт хөтчийн кэшээс шууд ирнэ. */
   const [navModels, setNavModels] = useState<NavModel[]>([]);
-  // Гадна дарахад цэс хаахад ашиглана
   const navRef = useRef<HTMLDivElement>(null);
   const brandTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
@@ -97,9 +76,6 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Route солигдоход бүх цэсийг хаана. Effect дотор биш, render үед шууд тохируулна
-  // (React-ийн "prop солигдоход state-ээ зохицуулах" хэв маяг) — ингэснээр цэс
-  // хаагдсан хувилбар нь нэг ч удаа зурагдахгүй, cascading render гарахгүй.
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
@@ -107,7 +83,6 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
     setOpenMenu(null);
   }
 
-  // Гадна дарахад — хаана
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
@@ -118,7 +93,6 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
     return () => document.removeEventListener("mousedown", handler);
   }, [openMenu]);
 
-  // Close hidden breakpoint-specific content when moving between layouts.
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1280px)");
     const closeMenus = () => { setOpen(false); setOpenMenu(null); };
@@ -126,7 +100,6 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
     return () => query.removeEventListener("change", closeMenus);
   }, []);
 
-  // Escape closes the disclosure and returns keyboard focus to its trigger.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -140,9 +113,6 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
     return () => document.removeEventListener("keydown", handler);
   }, [open, openMenu]);
 
-  /* Hero дээрх тунгалаг төрх — дэд цэс НЭЭГДЭХЭД цуцлагдана.
-     Үгүй бол цагаан үсэгтэй тунгалаг navbar-ын доор цагаан самбар нээгдэж,
-     хоёр давхарга зөрчилдөж, цэсний нэрс уншигдахаа больдог байв. */
   const overHero = hero && !scrolled && !open && !openMenu;
 
   const handleAnchor = (href: string) => {
@@ -174,36 +144,18 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
       }`}
     >
       <div className="container-page flex items-center justify-between h-16 gap-3">
-        <div className={brandStyles.logoGroup}>
-          <Link href="/" onClick={() => { setOpen(false); setOpenMenu(null); }} className={brandStyles.logoLink} aria-label="JETOUR — Нүүр хуудас">
-            <img src={overHero ? "/logos/jetour-white.png" : "/logos/jetour-black.png"} alt="JETOUR" width={1920} height={374} className="h-7 w-auto" />
-          </Link>
+        <Link href="/" onClick={() => { setOpen(false); setOpenMenu(null); }} className={brandStyles.logoGroup} aria-label="JETOUR · SAIN Motors — Нүүр хуудас">
+          <img src={overHero ? "/logos/jetour-white.png" : "/logos/jetour-black.png"} alt="" width={1920} height={374} className="h-7 w-auto" />
           <span className={brandStyles.divider} data-hero={overHero} aria-hidden="true" />
-          <a href={COMPANY_HOME} className={brandStyles.logoLink} aria-label="SAIN Motors — Компанийн сайт">
-            <img src={overHero ? "/logos/sain-motors-logo.png" : "/logos/sain-motors-black.png"} alt="SAIN Motors" width={760} height={199} className="h-[26px] w-auto" />
-          </a>
-        </div>
+          <img src={overHero ? "/logos/sain-motors-logo.png" : "/logos/sain-motors-black.png"} alt="" width={760} height={199} className="h-[26px] w-auto" />
+        </Link>
 
-        {/* Desktop nav */}
         <nav className="hidden xl:flex items-center gap-7" aria-label="Үндсэн цэс">
-          {/* Загварууд — хүрэхэд бүтэн өргөнтэй самбар нээгдэж, загвар бүр
-              зураг + нэрээрээ гарна (үнэ, тайлбар байхгүй — зөвхөн таних).
-              Товч нь ХОЛБООС хэвээр: дарвал /models руу очно.
-
-              Самбар нь энэ жижиг блокийн ДОТОР биш, `<header>`-ийн шууд хүүхэд
-              болж доор рендерлэгдэнэ — үгүй бол бүтэн өргөн авч чадахгүй.
-              Хаах нь `<header>`-ийн `onMouseLeave` дээр: самбар нь header-ийн
-              DOM удам тул түүн рүү орох үед mouseleave АСАХГҮЙ. */}
           <div className="relative" onMouseEnter={() => setOpenMenu(MODELS_MENU)}>
             <Link
               href="/models"
               aria-current={pathname.startsWith("/models") ? "page" : undefined}
               aria-expanded={openMenu === MODELS_MENU}
-              /* `aria-haspopup` ХАСАВ. Тэр нь "цэс нээгдэнэ" гэж мэдэгддэг ба
-                 дэлгэц уншигч цэсний навигаци (сумны товчлуур, role="menuitem")
-                 хүлээдэг. Гэтэл самбар нь role-гүй энгийн <ul>, дотор нь 8
-                 энгийн холбоос — menuitem тэг (хэмжсэн). Худал мэдэгдэл байв.
-                 `aria-expanded` дангаараа disclosure хэвийг зөв илэрхийлнэ. */
               className={`flex items-center gap-1 text-sm font-medium transition-colors relative group py-5 ${linkBase} ${
                 pathname.startsWith("/models") || openMenu === MODELS_MENU ? linkActive : ""
               }`}
@@ -263,11 +215,6 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
                 <button
                   onClick={() => setOpenMenu((v) => (v === l.label ? null : l.label))}
                   aria-expanded={openMenu === l.label}
-                  /* `aria-haspopup` ХАСАВ. Тэр нь "цэс нээгдэнэ" гэж мэдэгддэг ба
-                     дэлгэц уншигч цэсний навигаци (сумны товчлуур, role="menuitem")
-                     хүлээдэг. Гэтэл самбар нь role-гүй энгийн <ul>, дотор нь 8
-                     энгийн холбоос — menuitem тэг (хэмжсэн). Худал мэдэгдэл байв.
-                     `aria-expanded` дангаараа disclosure хэвийг зөв илэрхийлнэ. */
                   className={`flex items-center gap-1 text-sm font-medium transition-colors relative py-5 ${linkBase} ${
                     openMenu === l.label || l.items.some((it) => isActiveRoute(pathname, it.href))
                       ? linkActive
@@ -315,12 +262,6 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
           <BrandSwitcher open={!open && openMenu === BRANDS_MENU} onOpenChange={value => setOpenMenu(value ? BRANDS_MENU : null)} triggerRef={brandTriggerRef} overHero={overHero} />
         </nav>
 
-        {/* Desktop CTA — хурдан хүсэлтийн цонх нээнэ. Бүтэн маягт
-            /info-request-д хэвээр байгаа; энд зөвхөн нэр, утас асууна.
-
-            Шошго нь hero-ийнхтэй ЗӨРҮҮТЭЙ байх ёстой: хоёулаа ижил цонх
-            нээдэг тул нэг дэлгэцэнд «Хүсэлт үлдээх» хоёр удаа гарч,
-            аль нь ялгаатай юм бол гэсэн эргэлзээ төрүүлж байв. */}
         <button
           type="button"
           onClick={openQuickLead}
@@ -333,12 +274,9 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
           Зөвлөгөө авах
         </button>
 
-        {/* Mobile menu toggle */}
         <button
           ref={mobileTriggerRef}
           type="button"
-          /* Хүрэлтийн бай 44×44 (WCAG 2.5.8) — өмнө 40px байв. `-mr-2.5` нь
-             нэмсэн зайг гадагш нөхөж, дүрсний оптик байрлалыг хөндөхгүй. */
           className={`xl:hidden shrink-0 grid place-items-center h-11 w-11 -mr-2.5 ${
             overHero ? "text-white" : "text-[#17181B]"
           }`}
@@ -351,15 +289,8 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
         </button>
       </div>
 
-      {/* ── Mega menu — загваруудын хэвтээ эгнээ ──
-          Зөвхөн зураг + нэр. Үнэ, тайлбар байхгүй: энэ нь навигаци, каталог биш.
-          `<header>`-ийн шууд хүүхэд тул бүтэн өргөн авна. */}
       {openMenu === MODELS_MENU && navModels.length > 0 && (
         <div className="hidden xl:block absolute top-full left-0 right-0 bg-white border-t border-[#E7E7EA] shadow-[0_24px_50px_-24px_rgba(23,24,27,0.28)]">
-          {/* Цомхон: найман загвар ҮРГЭЛЖ нэг эгнээнд. Самбар нь `lg`-ээс дээш л
-              гарах тул хамгийн нарийн тохиолдол 1024px — тэнд ч нэг нүд ~120px
-              болж, нэр (11px) багтана. Хоёр эгнээ болговол өндөр 305px хүрч,
-              нүүр рүү харах замыг бөглөж эхэлдэг. */}
           <div className="container-page py-5">
             <ul className="grid grid-cols-8 gap-x-3 gap-y-4">
               {navModels.map((m) => {
@@ -372,9 +303,6 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
                       aria-current={active ? "page" : undefined}
                       className="group flex flex-col items-center gap-1.5 rounded-lg px-1 py-1.5 transition-colors hover:bg-[#F5F5F6]"
                     >
-                      {/* `side.png` нь ~2.6–3.2 харьцаатай. Нүдийг 3:1 болгосон нь
-                          хамгийн өргөн машиныг багтаах ба доогуур нь хоосон зай
-                          үлдээхгүй — самбар нам, цомхон болно. */}
                       <span className="relative block w-full aspect-[3/1]">
                         <Image
                           src={modelMenuImage(m)}
@@ -400,16 +328,9 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
         </div>
       )}
 
-      {/* Mobile drawer */}
       {open && (
         <div id="mobile-navigation" className="xl:hidden bg-white border-t border-[#E7E7EA] shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain">
           <nav className="container-page py-3 flex flex-col" aria-label="Мобайл цэс">
-            {/* Загварууд — дарахад ЭНД задарч, машинууд хоёр баганаар гарна.
-                Хуудас руу үсрэхийн оронд цэсэн дотроо сонгоно: хэрэглэгч нэг
-                товшилтоор хүссэн загвар руугаа шууд очно.
-
-                Хүрэлтийн бай: нүд бүр ~90×160px (≥48dp), хооронд 12px зай —
-                мобайлын хүрэлтийн шаардлагаас дээгүүр. */}
             <button
               type="button"
               onClick={() => setOpenMenu((v) => (v === MODELS_MENU ? null : MODELS_MENU))}
@@ -521,8 +442,6 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
               )
             )}
             <MobileBrands open={openMenu === BRANDS_MENU} onOpenChange={value => setOpenMenu(value ? BRANDS_MENU : null)} />
-            {/* Утасны дугаар энд БАЙХГҮЙ: хөвөгч улаан товч нь сайтын тогтмол
-                холбогдох цэг тул цэсэнд давтахгүй. Энэ товч нь хурдан хүсэлт. */}
             <button
               type="button"
               onClick={() => {

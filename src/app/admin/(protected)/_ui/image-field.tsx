@@ -20,7 +20,6 @@ export function ImagePreview({ url, mobileUrl, label, alt = "" }: { url: string;
         </div>
       </div>
       <div className={`workspace-image-frame${phone || useMobile ? " is-phone" : ""}`}>
-        {/* The preview requests the same-origin image directly with the admin session. */}
         <img src={image} alt={alt} loading="lazy" />
       </div>
     </div>

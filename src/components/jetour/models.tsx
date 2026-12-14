@@ -21,63 +21,15 @@ type M = CmsCarModel;
 
 const shortName = (m: M) => m.name.replace(/^JETOUR\s+/i, "");
 
-/* --- Хөдөлгөөний тогтмолууд --------------------------------------------- */
-
-/**
- * Шилжилтийн хугацаа (мс) — жинтэй, тайван automotive хэмнэл.
- * Утсанд арай богино: жижиг дэлгэц дээр ижил хугацаа удаан мэдрэгддэг.
- */
 const DURATION = 980;
-const DURATION_SMALL = 900;
+const DURATION_SMALL = 1200;
 const durationFor = (vw: number) => (vw < 640 ? DURATION_SMALL : DURATION);
-/**
- * Хөдөлгөөн мэдрэмтгий хэрэглэгчид зориулсан хугацаа.
- *
- * Машины хэвтээ гулсалт нь энэ хэсгийн ҮНДСЭН харагдац — түүнийг богино
- * түлхэлт + бүдгэрэлтээр солих нь агуулгыг нь өөрчилнө. Иймд зам нь БҮТЭН
- * хэвээр, зөвхөн хугацаа нь богиносоно.
- *
- * Гэхдээ хэт богиносгохгүй: вестибуляр цочролыг тодорхойлдог зүйл бол ХУРД,
- * хугацаа биш. Анхны 320мс нь ≈4000px/с оргил хурд өгдөг байсан бол энэ нь
- * ≈3100px/с — бүтэн гулсалтаа хадгалж, цочролыг нь мэдэгдэхүйц бууруулна.
- */
 const DURATION_REDUCED = 780;
-/**
- * Хөдөлгөөний муруй — МАССЫН мэдрэмж өгөх нь гол зорилго.
- *
- * Өмнөх `cubic-bezier(0.22, 1, 0.36, 1)` (болон түүнтэй төстэй expo-out
- * муруйнууд) замынхаа 40%-ийг ЭХНИЙ 10% хугацаанд туулаад, үлдсэнийг нь
- * мөлхдөг. Тиймээс машин "гэнэт үсэрч ирээд" удаан суудаг мэт мэдрэгддэг.
- *
- * Өмнөх `cubic-bezier(0.5, 0.02, 0.32, 1)` нь замынхаа 91%-ийг эхний 70%
- * хугацаанд туулж дуусгаад үлдсэнийг мөлхдөг байв — өөрөөр хэлбэл машин
- * голдоо эрт хүрч, сүүлдээ зөвхөн "суудаг". Энэ муруй ирж БУУХ хэсгийг нь
- * уртасгана: эцсийн 30% хугацаанд замынхаа 18.5%-ийг тайван туулна (өмнө нь
- * 8.9%). Оргил хурд нь бас бага (18.6 vs 22.9) тул шидэлт багатай.
- *
- * 10 хэсэгт задалсан хурд: 1.8 → 5.1 → 9.1 → 13.7 → 17.5 → 18.6 (оргил)
- * → 15.8 → 10.8 → 5.9 → 1.8. Аажим хурдалж, дундаа намхан оргилдоо хүрч,
- * урт жигд буулттай — огцом зогсолт ч, хэтрэлт (bounce) ч байхгүй.
- */
 const EASING = "cubic-bezier(0.5, 0.02, 0.55, 1)";
 
-/**
- * Машин ЦОНХНООС БҮРЭН гарах зай (px).
- *
- * Хувиар (110%) авбал машины хайрцгаас л гарна — тайз нь дэлгэц дүүрэн учир
- * ирмэг дээр хэсэг нь харагдсаар үлдэнэ. Тиймээс бодит хэмжээнээс тооцно:
- * цонхны хагас + машины хагас + бага зэрэг нөөц.
- */
 const exitDistance = (carWidth: number) =>
   Math.ceil(window.innerWidth / 2 + carWidth / 2) + 24;
 
-/**
- * Гарч буй / орж ирж буй машины замнал. dir=+1 → шинэ нь БАРУУНААС ирнэ.
- *
- * `from` нь гараа авах агшинд машин чирэлтээр аль хэдийн явсан зай (px).
- * Үүнээс эхлүүлснээр чирээд тавихад машин 0 руу үсэрч буцаад дараа нь
- * гарахгүй — хуруунаас салсан яг тэр байрлалаасаа үргэлжлүүлнэ.
- */
 const outKeyframes = (dir: 1 | -1, dist: number, from = 0): Keyframe[] => [
   { transform: `translate3d(${from}px, 0, 0)` },
   { transform: `translate3d(${-dir * dist}px, 0, 0)` },
@@ -87,21 +39,8 @@ const inKeyframes = (dir: 1 | -1, dist: number): Keyframe[] => [
   { transform: "translate3d(0px, 0, 0)" },
 ];
 
-/**
- * Дугуйн эргэлт — машины хөдөлгөөнтэй ФИЗИКИЙН хамааралтай.
- *
- * Өнхрөх нөхцөл: дугуйн доод цэг газартай харьцангуй хөдөлгөөнгүй. Тиймээс
- * эргэлтийн өнцөг = явсан зам / тойрог × 360°. Зүүн тийш явахад (dir=+1)
- * дугуй цагийн зүүний ЭСРЭГ (CSS-д сөрөг) эргэнэ.
- *
- * Машин, дугуй хоёр НЭГ л timeline дээр, ижил easing-тэй тул хурдасч,
- * удаашрахдаа хамт хөдөлнө — "наасан" мэдрэмж үүсэхгүй.
- */
 const wheelSpinDeg = (dir: 1 | -1, dist: number, wheelPx: number) => {
   if (wheelPx <= 0) return 0;
-  /* Бүтэн эргэлт рүү бөөрөнхийлнө: тайван байдалд дугайны зураг кузовынхаа
-     дугуйтай ЯГ давхцаж, "наасан" давхарга огт мэдэгдэхгүй болно.
-     Бодит өнхрөлтөөс ±10% зөрөх нь нүдэнд мэдэгдэхгүй. */
   const turns = Math.max(1, Math.round(dist / (Math.PI * wheelPx)));
   return -dir * turns * 360;
 };
@@ -111,40 +50,12 @@ const spinKeyframes = (deg: number, from = 0): Keyframe[] => [
   { transform: `translate(-50%, -50%) rotate(${deg}deg)` },
 ];
 
-/**
- * Чирэх үеийн дугуйн эргэлт — өнхрөх нөхцлөөс шууд гарна:
- * өнцөг = явсан зам / тойрог × 360°. Зүүн тийш (dx < 0) чирэхэд сөрөг.
- */
 const rollDegFor = (dx: number, wheelPx: number) =>
   wheelPx > 0 ? (dx / (Math.PI * wheelPx)) * 360 : 0;
 
-/**
- * Шилжилтийн төлөв.
- *  • active   — голд байгаа загвар
- *  • outgoing — гарч яваа загвар (-1 бол шилжилт дууссан, навигаци нээлттэй)
- *  • dir      — +1: хуучин нь ЗҮҮН тийш гарч, шинэ нь БАРУУНААС ирнэ
- *               -1: хуучин нь БАРУУН тийш гарч, шинэ нь ЗҮҮНЭЭС ирнэ
- *  • from     — гарч яваа машин чирэлтээр аль хэдийн явсан зай (px).
- *               Сум/гараар шилжихэд 0. Анимаци эндээс эхэлнэ.
- */
 type Nav = { active: number; outgoing: number; dir: 1 | -1; from: number };
 
-/* ============================================================
-   Нүүр — JETOUR загвар сонгогч (premium automotive configurator)
-
-   Зохиомж: зүүнд нэр/ангилал/CTA, баруунд гол үзүүлэлт, доор нь том
-   хажуу дүрс, хамгийн доор нь хөнгөн сонгогч. Десктоп дээр бүхэлдээ
-   нэг дэлгэцэнд багтахаар тайзны өргөнийг боломжит өндрөөр хязгаарлав.
-
-   Хөдөлгөөн: машин нь Web Animations API-аар ФИЗИКЭЭР хэвтээ гулсана.
-   Зөвхөн `transform` хөдөлдөг — opacity-гүй (тайз `overflow: hidden` тул
-   машин ирмэг дээрээ өөрөө таслагдана). Ингэснээр "cross-fade" мэдрэмж
-   огт үүсэхгүй: гарч буй машин ирмэг хүртэл бүрэн тодоороо явна.
-   ============================================================ */
 export function Models({ models: allModels }: { models: M[] }) {
-  /* Зөвхөн хажуу талын зурагтай загварууд — дутуу/өөр маягийн зураг эгнээг
-     эвдэнэ. Одоогоор бүх загвар зурагтай. Шинэ загвар нэмэхэд `MODEL_SIDE`-д
-     нэг мөр бичихэд л энэ хэсэгт орж ирнэ. */
   const models = allModels
     .filter(hasModelSideImage)
     .sort(compareModelDisplayOrder);
@@ -154,27 +65,22 @@ export function Models({ models: allModels }: { models: M[] }) {
   const runningRef = useRef<Animation[]>([]);
   const railRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
-  /** Шилжилтийн эффект дотроос уншихад хэрэгтэй — `nav`-ыг хамааралд оруулахгүй */
   const activeRef = useRef(0);
 
   const total = models.length;
   const safeActive = Math.min(nav.active, Math.max(total - 1, 0));
-  /** Шилжилт явж байхад шинэ навигаци хүлээж авахгүй — анимаци давхарлахгүй */
   const busy = nav.outgoing !== -1;
 
-  /* Рендерийн үед ref бичих нь React-ийн дүрэм зөрчинө — эффектээр тольдоно */
   useEffect(() => {
     activeRef.current = safeActive;
   }, [safeActive]);
 
-  /** Индексээр шилжих — чиглэлийг дуудагч тал өгнө (цикл дээр ч зөв ажиллана) */
   const go = useCallback((to: number, dir: 1 | -1, from = 0) => {
     setNav((s) =>
       s.outgoing !== -1 || to === s.active ? s : { active: to, outgoing: s.active, dir, from }
     );
   }, []);
 
-  /** Сум / гар / шудрахад — циклээр */
   const step = useCallback(
     (dir: 1 | -1, from = 0) =>
       setNav((s) =>
@@ -192,11 +98,6 @@ export function Models({ models: allModels }: { models: M[] }) {
   const next = useCallback(() => step(1), [step]);
   const prev = useCallback(() => step(-1), [step]);
 
-  /* --- Гулсалт --------------------------------------------------------
-     useLayoutEffect: React нь шинэ машиныг аль хэдийн голд (transform: none)
-     байрлуулсан байдаг ч энэ нь будагдахаас ӨМНӨ ажиллаж, анимацийг
-     эхлүүлнэ. WAAPI нь эхлэлийн кадраа өөрөө зааж өгдөг тул CSS transition
-     шиг "хоёр кадр хүлээх" заль шаардлагагүй — эхлэл нь баталгаатай. */
   useLayoutEffect(() => {
     if (nav.outgoing === -1) return;
 
@@ -208,11 +109,6 @@ export function Models({ models: allModels }: { models: M[] }) {
     const opts: KeyframeAnimationOptions = { duration, easing: EASING };
     const dist = exitDistance((inEl ?? outEl)?.getBoundingClientRect().width ?? 0);
 
-    /* Кузов ба дугуй — ЯГ нэг сонголт (duration/easing) дээр. Дугайнууд нь
-       кузовын дотор байрладаг тул хэвтээ шилжилтийг өвлөнө; энд зөвхөн
-       өөрсдийн эргэлтийг нэмнэ. */
-    /* `fromPx` — чирэлтээр аль хэдийн явсан зай. Кузов болон дугуй хоёулаа
-       ЯГ тэр байрлал/өнцгөөсөө үргэлжилнэ; эс бөгөөс 0 руу үсрэх нь мэдэгдэнэ. */
     const spinOf = (el: HTMLDivElement | null, fromPx = 0) =>
       Array.from(el?.querySelectorAll<HTMLElement>(".mdlsel__wheel") ?? []).map((w) => {
         const wpx = w.getBoundingClientRect().width;
@@ -232,7 +128,6 @@ export function Models({ models: allModels }: { models: M[] }) {
     const done = Promise.allSettled(anims.map((a) => a.finished));
 
     let cancelled = false;
-    // Нөөц таймер: таб нуугдсан үед WAAPI-ийн `finished` удаж болзошгүй
     const guard = window.setTimeout(() => {
       if (!cancelled) setNav((s) => (s.outgoing === -1 ? s : { ...s, outgoing: -1 }));
     }, duration + 120);
@@ -249,36 +144,18 @@ export function Models({ models: allModels }: { models: M[] }) {
     };
   }, [nav.active, nav.outgoing, nav.dir]);
 
-  /* --- Анхны харагдах агшин: машин ТАЙЗАН ДЭЭР ОРЖ ИРНЭ ----------------
-     Хэсэг эхний удаа харагдмагц идэвхтэй машин баруунаас гулсаж, дугуй нь
-     өнхөрч ирнэ — загвар солих үеийн ЯГ ТЭР зам, ЯГ ТЭР easing. Шинэ
-     хөдөлгөөний систем нэмээгүй: `inKeyframes` / `spinKeyframes`-ээ дахин
-     ашиглана.
-
-     Яагаад хэрэгтэй вэ: хуудас ачаалахад машин аль хэдийн голдоо зогсчихсон
-     байдаг тул хэрэглэгч гулсалт байдгийг мэдэхгүй. Нэг удаа орж ирснээр
-     «энэ машин хөдөлдөг» гэдгийг заана — улмаар сум/шудрах хоёрыг хайна.
-
-     Зөвхөн НЭГ УДАА (`revealedRef`), зөвхөн шилжилт явахгүй байхад, мөн
-     хөдөлгөөн багасгасан горимд ОГТ ажиллахгүй. */
   const revealedRef = useRef(false);
 
   useEffect(() => {
     const sec = sectionRef.current;
     if (!sec || revealedRef.current) return;
 
-    // Хөдөлгөөн багасгасан бол ердөө л «үзсэн» гэж тэмдэглээд гарна
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       revealedRef.current = true;
       sec.dataset.revealed = "";
       return;
     }
 
-    /* Бүх СЕКЦИЙГ биш, ТАЙЗЫГ (машины хэсэг) ажиглана.
-       Учир: десктоп дээр секц өндөр (~860px), машин доод хэсэгт байрладаг тул
-       секцийн 35% харагдахад машин ХАРАГДАХААС ӨМНӨ (fold-оос доор) орж ирж
-       дуусдаг байв — хэрэглэгч огт үзэлгүй өнгөрдөг. Тайзыг ажигласнаар машин
-       жинхэнэ харагдаж эхлэх агшинд гүүж орно (утас, десктоп хоёуланд адил). */
     const stage = sec.querySelector<HTMLElement>(".mdlsel__stage") ?? sec;
 
     const io = new IntersectionObserver(
@@ -286,15 +163,12 @@ export function Models({ models: allModels }: { models: M[] }) {
         if (!entry.isIntersecting || revealedRef.current) return;
         revealedRef.current = true;
         io.disconnect();
-        /* Нэрийн тэмдэг машинтай ЗЭРЭГ томорч гарна (CSS: `[data-revealed]`).
-           React-ийн төлөв биш — нэг удаагийн DOM тэмдэг, дахин рендерлэхгүй. */
         sec.dataset.revealed = "";
 
         const el = carRefs.current[activeRef.current];
         if (!el) return;
 
         const dist = exitDistance(el.getBoundingClientRect().width);
-        /* Солилтоос (980мс) арай урт: энэ нь «ирэлт», яаралгүй байх ёстой */
         const opts: KeyframeAnimationOptions = { duration: 1180, easing: EASING };
 
         el.animate(inKeyframes(1, dist), opts);
@@ -303,10 +177,6 @@ export function Models({ models: allModels }: { models: M[] }) {
           w.animate(spinKeyframes(wheelSpinDeg(1, dist, wpx)), opts);
         });
       },
-      /* Тайзны 45% харагдмагц — энэ үед машин viewport-д ~1/3 орж, нүдэнд
-         тод болсон байдаг (хэмжсэн: carTop≈760/900). Хэрэглэгч машиныг харж
-         байх агшинд гүүж орж ирнэ. Илүү бага босго (0.22) дээр десктопын
-         өндөр секцэд машин fold-оос доор орж ирж дуусдаг байв. */
       { threshold: 0.45 }
     );
 
@@ -314,12 +184,6 @@ export function Models({ models: allModels }: { models: M[] }) {
     return () => io.disconnect();
   }, []);
 
-  /* Сонгогдсон бяцхан зургийг эгнээнийхээ ГОЛД аваачна (§12).
-
-     `scrollIntoView` ашиглахгүй: тэр нь зөвхөн энэ савыг биш, ЭЦЭГ бүх
-     гүйдэг элементийг (мөн хуудсыг өөрийг нь) хөдөлгөдөг тул утсан дээр
-     загвар солиход хуудас үсэрдэг. Энд зөвхөн эгнээний `scrollLeft`-ийг
-     өөрчилнө — хуудас байрандаа хэвээр. */
   useEffect(() => {
     const rail = railRef.current;
     const el = rail?.querySelectorAll<HTMLElement>(".mdlsel__thumb")[safeActive];
@@ -328,9 +192,6 @@ export function Models({ models: allModels }: { models: M[] }) {
     const max = rail.scrollWidth - rail.clientWidth;
     if (max <= 0) return; // гүйх зайгүй (ширээний өргөн) — хөндөхгүй
 
-    /* jetourglobal-ын thumbs swiper шиг ЗӨВХӨН бүтэн зүйлээр: эгнээнд
-       `perView` (5 / утсанд 3) зүйл багтана; идэвхтэйг аль болох голд нь,
-       гэхдээ хэзээ ч хагас машин харагдахгүй (алхам бүр бүтэн өргөнөөр). */
     const w = el.offsetWidth;
     const perView = Math.max(1, Math.round(rail.clientWidth / w));
     const first = Math.max(
@@ -344,18 +205,10 @@ export function Models({ models: allModels }: { models: M[] }) {
     rail.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
   }, [safeActive, models.length]);
 
-  /* --- Чирэх явцын хөдөлгөөн ------------------------------------------
-     Машин хуруу дагаж 1:1 хөдөлж, дугуй нь явсан замынхаа хэрээр өнхөрнө.
-     Босгонд хүрвэл WAAPI нь яг тэр байрлалаас нь аваад гүйцээнэ; хүрэхгүй
-     бол машин зөөлөн байрандаа буцаж суана. */
   const [dragDx, setDragDx] = useState(0);
   const dragging = dragDx !== 0;
-  /** Дугуйн диаметр (px) — чирэлт эхлэхэд нэг удаа хэмжинэ */
   const [wheelPx, setWheelPx] = useState(0);
 
-  /* `onNext`/`onPrev` нь ЭНЭ рендерийн `dragDx`-ийг барина. Хук нь гараа
-     авахад эхлээд `onMove(0)`, дараа нь `onNext()` дууддаг — сүүлийн
-     рендерийн утга тул чирэлтийн эцсийн шилжилт яг энд байна. */
   const swipe = useDragSwipe({
     onNext: () => step(1, dragDx),
     onPrev: () => step(-1, dragDx),
@@ -367,9 +220,6 @@ export function Models({ models: allModels }: { models: M[] }) {
     onMove: setDragDx,
   });
 
-  /* Чирэлтийг "дарлаа" гэж андуурахгүй: тайзан дээр хуруу/хулгана 8px-ээс их
-     хөдөлсөн бол машин дээрх холбоосын шилжилтийг цуцална. Ингэснээр шудрахад
-     санамсаргүйгээр дэлгэрэнгүй хуудас руу үсрэхгүй. */
   const pressRef = useRef({ x: 0, y: 0 });
   const onStagePressStart = (e: React.PointerEvent) => {
     pressRef.current = { x: e.clientX, y: e.clientY };
@@ -402,16 +252,11 @@ export function Models({ models: allModels }: { models: M[] }) {
       aria-label="JETOUR загварууд"
     >
       <div className="mdlsel__inner">
-        {/* Нэр нь харагдах тэмдэг (`.mdlsel__marks`) болж машины ард гарна —
-            jetourglobal шиг тусдаа текст гарчиггүй. Дэлгэц уншигч, хайлтад
-            зориулж нэр/ангилал нуугдмал хэвээр. */}
         <div className="sr-only" aria-live="polite">
           <h2>{shortName(m)}</h2>
           <p>{m.tagline}</p>
         </div>
 
-        {/* --- Тайз: машинууд давхарлан байрлана. Голынх нь `transform: none`,
-                бусад нь тайзны гадна. Гулсалтыг WAAPI хийнэ. --- */}
         <div
           role="group"
           aria-roledescription="carousel"
@@ -421,9 +266,6 @@ export function Models({ models: allModels }: { models: M[] }) {
           {...(total > 1 ? swipe.handlers : {})}
           onPointerDownCapture={onStagePressStart}
         >
-          {/* Нэрийн тэмдэг — машины АРД (DOM-д машинаас өмнө). Гулсахгүй:
-              байрандаа томорч орж ирээд (zoom-in), гарч яваа нь жижгэрч
-              алга болно — jetourglobal.com-ын загвар сонгогчийн зарчим. */}
           <div className="mdlsel__marks" aria-hidden>
             {models.map((mm, i) => {
               const wm = modelWordmark(mm.id);
@@ -449,7 +291,6 @@ export function Models({ models: allModels }: { models: M[] }) {
 
           {models.map((mm, i) => {
             const isActive = i === safeActive;
-            /* Зэргэлдээ загваруудыг урьдчилан ачаална — гулсалт хоосон гарахгүй */
             const near =
               i === 0 ||
               Math.abs(i - safeActive) <= 1 ||
@@ -463,23 +304,15 @@ export function Models({ models: allModels }: { models: M[] }) {
                   carRefs.current[i] = el;
                 }}
                 className="mdlsel__car"
-                /* Зөвхөн эцсийн байрлал. Шилжилтийн замыг WAAPI зурна.
-                   Хүлээж буй машинууд `50vw + 100%`-д зогсоно: ямар ч өргөнтэй
-                   цонхонд цонхны гадна баталгаатай (тайз дэлгэц дүүрэн тул
-                   хувь дангаараа хангалтгүй). */
                 style={
                   {
                     transform: isActive
                       ? `translate3d(${dragDx}px, 0, 0)`
                       : "translate3d(calc(50vw + 100%), 0, 0)",
-                    /* Чирч байхад 1:1 дагана; тавихад (босго хүрээгүй үед)
-                       зөөлөн буцна. Шилжилт явж байхад унтарна — WAAPI-тай
-                       зөрчилдөхгүй. */
                     transition:
                       isActive && !busy && !dragging
                         ? "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)"
                         : "none",
-                    /* Дугуйн өнхрөлт — `.mdlsel__wheel` үүнийг өвлөнө */
                     ...(isActive && dragging
                       ? { "--roll": `${rollDegFor(dragDx, wheelPx)}deg` }
                       : null),
@@ -487,20 +320,10 @@ export function Models({ models: allModels }: { models: M[] }) {
                 }
                 aria-hidden={!isActive}
               >
-                {/* Кузов + дугуй нэг хайрцагт. Хайрцгийн харьцаа нь эх
-                    зургийнхтай ижил тул зураг яг дүүрч, дугуйн хувиар өгсөн
-                    байрлал нь пиксел түвшинд таарна. */}
                 <div
                   className="mdlsel__carbox"
                   style={{ aspectRatio: String(CAR_IMAGE_RATIO[mm.id] ?? 2.9) }}
                 >
-                  {/* Хүрэлцэх сүүдэр — машиныг шалан дээр ТАВИНА.
-                      Хэмжээ нь зохиомол биш: дугуйн зангуунаас шууд гарна —
-                      төв нь хоёр дугуйн дунд, өндөр нь дугуйн ДООД цэг дээр
-                      (yPct + hPct/2). Иймд загвар бүрийн (богино X1, урт
-                      G700) сүүдэр яг дугуйнхаа доор сууна.
-                      Кузовын хайрцган дотор тул машинтайгаа хамт гулсана.
-                      DOM-д зургаас ӨМНӨ — ард нь үлдэнэ. */}
                   {wheels && (
                     <span
                       className="mdlsel__ground"
@@ -516,10 +339,6 @@ export function Models({ models: allModels }: { models: M[] }) {
                     />
                   )}
 
-                  {/* Шилний ард нэрийн тэмдэг харагдахгүй: хажуу зургийн цонх
-                      тунгалаг тул машины нүхгүй дүрсийг (`matte.webp`, 1КБ)
-                      дэвсгэрийн өнгөөр доор нь тавина. jetourglobal-ын
-                      car.png-ийн шил тунгалаг биш — үр дүн нь ижил. */}
                   {modelWordmark(mm.id) && (
                     <span
                       className="mdlsel__matte"
@@ -567,9 +386,6 @@ export function Models({ models: allModels }: { models: M[] }) {
                       </span>
                     ))}
 
-                  {/* Машин өөрөө дэлгэрэнгүй хуудас руу хөтөлнө — тусдаа
-                      товч хэрэггүй. Зөвхөн голын машинд; чирэлтийн дараах
-                      дарлагыг `cancelIfDragged` таслана. */}
                   {isActive && (
                     <Link
                       href={`/models/${mm.id}`}
@@ -586,21 +402,12 @@ export function Models({ models: allModels }: { models: M[] }) {
         </div>
 
         {metrics.length > 0 && (
-          /* ЧУХАЛ: энд `key` тавихгүй. Түлхүүр солигдвол `MetricNumber`
-             дахин холбогдож, өмнөх утгаа мартах тул тоолол алга болно.
-             Шилжилтийг блок нь бус, тоо бүр өөрөө хийнэ. */
           <dl className="mdlsel__metrics">
             {metrics.map((s, i) => (
               <div key={s.label} className="mdlsel__metric">
                 <dt className="mdlsel__metric-label">{s.label}</dt>
                 <dd className="mdlsel__metric-value">
-                  {/* Нэрийн ДАРАА (160мс), дараа нь багана бүр 70мс
-                      зөрүүтэй — гурван тоо нэгэн зэрэг биш, зүүнээс
-                      баруун тийш дараалан тогтоно (§7). */}
                   <MetricNumber value={s.value} delay={160 + i * 70} />
-                  {/* Нэгжид ТУСДАА класс: `.mdlsel__metric-value span`
-                      гэсэн сонгогч нь тооны span-ыг ч барьж, түүнийг
-                      нэгжийн хэмжээ рүү (0.44em) буулгаж байсан. */}
                   {s.unit && <span className="mdlsel__metric-unit">{s.unit}</span>}
                 </dd>
               </div>
@@ -608,7 +415,6 @@ export function Models({ models: allModels }: { models: M[] }) {
           </dl>
         )}
 
-        {/* --- Доод сонгогч: сум | бяцхан зургууд | сум --- */}
         <div className="mdlsel__rail">
           <button
             type="button"
@@ -645,10 +451,6 @@ export function Models({ models: allModels }: { models: M[] }) {
                 </>
               );
 
-              /* Сонгогдсон загвар — ХОЛБООС (дэлгэрэнгүй рүү).
-                 Бусад нь — ТОВЧ (тухайн загварыг сонгоно). Ингэснээр нэг
-                 дарлагаар сонгож, дахин дарлагаар дэлгэрэнгүй рүү орно;
-                 чиглэлтэй шилжилтийн логик хэвээр үлдэнэ. */
               return selected ? (
                 <Link
                   key={mm.id}
@@ -664,8 +466,6 @@ export function Models({ models: allModels }: { models: M[] }) {
                   type="button"
                   disabled={busy}
                   aria-label={`${shortName(mm)} загварыг сонгох`}
-                  /* Чиглэл нь индексийн зөрүүгээр: баруун талын загвар
-                     дарвал баруунаас, зүүн талынх бол зүүнээс орж ирнэ */
                   onClick={() => go(i, i > safeActive ? 1 : -1)}
                   className="mdlsel__thumb"
                 >

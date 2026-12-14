@@ -9,14 +9,8 @@ import { JsonLd } from "@/components/jetour/json-ld";
 import ModelDetailClient from "./model-detail-client";
 import { PhevFaq } from "./phev-faq";
 
-// ISR — 10 мин (600 сек). Next-ийн segment config нь literal байх ёстой,
-// import хийсэн тогтмол ажиллахгүй тул тоог шууд бичнэ.
 export const revalidate = 600;
 
-/**
- * Брошюрын PDF public дотор байхгүй байхад товч 404 руу аваачихгүйн тулд —
- * файл байхгүй бол brochure-ыг цэвэрлэнэ. PDF-ээ нэмэнгүүт товч өөрөө гарч ирнэ.
- */
 function withExistingBrochure(model: CmsCarModel): CmsCarModel {
   const brochure = model.details.brochure;
   if (!brochure?.startsWith("/")) return model;
@@ -24,9 +18,9 @@ function withExistingBrochure(model: CmsCarModel): CmsCarModel {
   return { ...model, details: { ...model.details, brochure: undefined } };
 }
 
-// JETOUR Global G700, Magnetic Ride Control + Air Suspension.
 const g700Suspension: ModelSectionItem = {
   image: "/models/g700/tech/suspension.webp",
+  imageMobile: "/models/g700/tech/suspension-m.webp",
   label: "Түдгэлзүүлэлт",
   title: "MRC амортизатор ба агаарын түдгэлзүүлэлт",
   text: "Энэ тоноглолтой хувилбарт кузовын өндөр болон амортизаторын хатуулгийг тохируулах боломжтой.",
@@ -42,8 +36,7 @@ function withG700Suspension(model: CmsCarModel): CmsCarModel {
     details: {
       ...model.details,
       sections: sections.map((section) =>
-        section.id === "power" && section.kind === "strip" &&
-          !section.items.some((item) => item.image === g700Suspension.image)
+        section.id === "power" && !section.items.some((item) => item.image === g700Suspension.image)
           ? { ...section, items: [...section.items, g700Suspension] }
           : section,
       ),
@@ -67,7 +60,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { title, description } = modelSeo(model);
 
   return {
-    // absolute: layout-ын «%s | JETOUR» template-ийг давхардуулахгүй.
     title: { absolute: title },
     description,
     alternates: { canonical: `/models/${model.id}` },
@@ -91,9 +83,6 @@ export default async function ModelDetailPage({ params }: Props) {
 
   return (
     <>
-      {/* Машины бүтэцтэй өгөгдөл — үнэ (`offers`), хөдөлгүүр, суудлын тоо
-          зэрэг нь `src/lib/schema.ts` дотор DB-ээс задардаг. Хуучин хувилбар
-          нь үнэгүй байсан тул хайлтын хариултад үнэ гардаггүй байв. */}
       <JsonLd data={vehicleSchema(model)} />
       <JsonLd
         data={breadcrumbList([

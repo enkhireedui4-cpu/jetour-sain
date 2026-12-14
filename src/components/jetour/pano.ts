@@ -1,14 +1,3 @@
-/* ══════════════════════════════════════════════════════════════
-   САЛОНЫ ПАНОРАМ — equirectangular (2:1) зургийг WebGL-ээр харуулна.
-
-   WebGL дүрслэл нь бүтэн дэлгэцийн нэг гурвалжин, фрагмент шейдер ашиглана.
-
-   · Зөвхөн өөрчлөгдөхөд зурна (байнгын rAF гогцоо БИШ).
-   · Хүрэлцэх дэлгэц: энгийн горимд босоо шудралт хуудсыг гүйлгэнэ.
-     Түгжээтэй салонд босоо болон хэвтээ чиглэлд панорамыг эргүүлнэ.
-   · WebGL байхгүй бол зургийг хавтгайгаар, хэвтээ гүйлгэж харуулна.
-   ══════════════════════════════════════════════════════════════ */
-
 export type Pano = {
   maxTextureSize: number;
   load(url: string): void;
@@ -32,8 +21,6 @@ const VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 const FS = `precision highp float;
 uniform sampler2D tex; uniform vec2 res, tsz; uniform float yaw, pitch, fov;
 const float PI = 3.141592653589793;
-/* Catmull-Rom (9 дээж): зураг дэлгэцэнд томордог тул энгийн шугаман
-   дээж бүдгэрүүлнэ — энэ нь ирмэгийг хурц хадгална. */
 vec4 crisp(vec2 uv){
   vec2 sp = uv * tsz;
   vec2 t1 = floor(sp - 0.5) + 0.5;
@@ -62,8 +49,6 @@ void main(){
 }`;
 
 const RAD = Math.PI / 180;
-/** Босоо харах өнцөг — хэвтээ нь ~110° байхаар тайзны харьцаанаас.
- *  Босоо утсанд 92°-аар хязгаарлана (цааш бол ирмэг сунана). */
 const fovFor = (w: number, h: number) =>
   Math.min(92 * RAD, Math.max(60 * RAD, 2 * Math.atan(Math.tan(55 * RAD) / (w / Math.max(1, h)))));
 const PITCH_MAX = 38 * RAD;
@@ -115,7 +100,6 @@ export function createPano(canvas: HTMLCanvasElement, opts: Opts): Pano {
 
   function upload() {
     if (!gl || !ok || !img) return;
-    // GPU-ийн хязгаарыг хүндэтгэнэ; WebGL1-д давтагдах текстур 2-ын зэрэгт байх ёстой.
     let source: TexImageSource = img;
     tw = img.naturalWidth;
     th = img.naturalHeight;
@@ -150,7 +134,6 @@ export function createPano(canvas: HTMLCanvasElement, opts: Opts): Pano {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       return;
     }
-    /* WebGL-гүй: хавтгай зураг, хэвтээ гүйнэ. */
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.fillStyle = "#f4f4f4";
@@ -168,7 +151,6 @@ export function createPano(canvas: HTMLCanvasElement, opts: Opts): Pano {
   };
   const deg = () => (((yaw / RAD) % 360) + 360) % 360;
 
-  /* ---------- Чирэх ---------- */
   let on = false, id = -1, lx = 0, ly = 0, lt = 0, v = 0;
   const perPx = () => fovFor(canvas.clientWidth, canvas.clientHeight) / Math.max(1, canvas.clientHeight);
   const down = (e: PointerEvent) => {
@@ -183,7 +165,6 @@ export function createPano(canvas: HTMLCanvasElement, opts: Opts): Pano {
     if (!on || e.pointerId !== id) return;
     const dx = e.clientX - lx;
     const dt = Math.max(1, e.timeStamp - lt);
-    /* Зургийг «барьж» чирнэ: баруун тийш чирэхэд зүүн тал харагдана. */
     yaw -= dx * perPx();
     if (e.pointerType !== "touch" || opts.touchTilt) {
       pitch = Math.min(PITCH_MAX, Math.max(-PITCH_MAX, pitch + (e.clientY - ly) * perPx()));

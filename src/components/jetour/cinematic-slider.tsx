@@ -9,18 +9,10 @@ import { BLUR_DATA_URL } from "@/lib/image";
 import { useDragSwipe } from "@/hooks/use-drag";
 import { cyclicOffset, slideJumped } from "@/lib/slider";
 
-/* ============================================================
-   Төрлүүд
-   ============================================================ */
-
 export type CinematicSlide = {
-  /** Десктопын зураг (16:9) */
   image: string;
-  /** Утасны зураг (9:16). Байвал lg-ээс доош үүнийг харуулна. */
   imageMobile?: string;
-  /** Зураг тус бүрийн alt — байхгүй бол slider-ийн alt + дугаар */
   alt?: string;
-  /** Заавал биш текст давхарга */
   headline?: string;
   description?: string;
   cta?: { label: string; href: string };
@@ -28,28 +20,15 @@ export type CinematicSlide = {
 
 type Props = {
   slides: CinematicSlide[];
-  /** Screen reader-т зориулсан ерөнхий тайлбар (загварын нэр) */
   alt: string;
-  /** Автомат гүйлт (default: true) */
   autoplay?: boolean;
-  /** Автомат гүйлтийн хугацаа, мс (default: 5000) */
   interval?: number;
-  /** Эхний зургийг priority-гээр ачаалах (hero дээр true) */
   priority?: boolean;
   className?: string;
 };
 
-/* ============================================================
-   Хөдөлгөөний тохиргоо — компонентын гадна, дахин үүсэхгүй
-   ============================================================ */
-
-/** cubic-bezier(0.22, 1, 0.36, 1) — Apple/Porsche маягийн зөөлөн гарц */
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/**
- * Текстийн давхарга. Гарц нь зургаас хамаагүй хурдан (0.3s vs 0.8s) —
- * зураг сольж дуусахаас нааш текст аль хэдийн уншигдахгүй болсон байна.
- */
 const textVariants: Variants = {
   enter: { opacity: 0, y: 22 },
   center: (delay: number) => ({
@@ -60,14 +39,9 @@ const textVariants: Variants = {
   exit: { opacity: 0, y: -12, transition: { duration: 0.3, ease: "linear" } },
 };
 
-/** Stagger — гарчиг → 120мс дараа тайлбар → 220мс дараа товч */
 const TEXT_DELAY = { headline: 0.2, description: 0.32, cta: 0.42 } as const;
 
 const SWIPE_DISTANCE = 60;
-
-/* ============================================================
-   Зураг — десктоп/утас хос хувилбар
-   ============================================================ */
 
 const SlideImage = memo(function SlideImage({
   slide,
@@ -78,8 +52,6 @@ const SlideImage = memo(function SlideImage({
   alt: string;
   priority?: boolean;
 }) {
-  // alt-ыг spread дотор биш, тус тусад нь бичнэ — a11y linter spread-ийг тандаж
-  // чаддаггүй тул ингэснээр "alt байхгүй" гэсэн хуурамч дуудлага гарахгүй.
   const imgAlt = slide.alt ?? alt;
   const common = {
     fill: true as const,
@@ -101,10 +73,6 @@ const SlideImage = memo(function SlideImage({
     );
   }
 
-  /* Хос хувилбартай үед `sizes`-д нөгөө талыг 1px гэж зарлана.
-     `lg:hidden` нь зөвхөн ХАРАГДАЦЫГ хаадаг — браузер зургийг татсаар байдаг.
-     Тиймээс ширээний хэрэглэгч утасны 9:16 зургийг (мөн эсрэгээр) дэмий
-     татаж, hero-гийн LCP хоёр дахин хүндэрдэг байв. */
   return (
     <>
       <Image
@@ -125,10 +93,6 @@ const SlideImage = memo(function SlideImage({
   );
 });
 
-/* ============================================================
-   Үндсэн компонент
-   ============================================================ */
-
 export function CinematicSlider({
   slides,
   alt,
@@ -140,7 +104,6 @@ export function CinematicSlider({
   const reduce = useReducedMotion();
   const count = slides.length;
 
-  /** Одоогийн ба өмнөх слайд — өмнөхийг циклийн "үсрэлт"-ийг илрүүлэхэд хэрэглэнэ */
   const [nav, setNav] = useState({ active: 0, from: 0 });
   const { active: index, from } = nav;
   const [paused, setPaused] = useState(false);
@@ -161,11 +124,6 @@ export function CinematicSlider({
   const next = useCallback(() => go(1), [go]);
   const prev = useCallback(() => go(-1), [go]);
 
-  /**
-   * Чирэх явцын хэвтээ шилжилт (px) — зураг хуруу дагаж 1:1 хөдөлж, дараагийн
-   * зураг хажуугаасаа хамт орж ирнэ. Тавихад 0 болж, CSS шилжилт нь ойрын
-   * слайд руу зөөлөн бэхэлнэ.
-   */
   const [dragDx, setDragDx] = useState(0);
   const dragging = dragDx !== 0;
 
@@ -178,7 +136,6 @@ export function CinematicSlider({
     onMove: setDragDx,
   });
 
-  /* ── Автомат гүйлт — hover, drag, далд таб, reduced-motion үед зогсоно ── */
   useEffect(() => {
     if (!autoplay || reduce || paused || dragging || count < 2) return;
     const t = window.setInterval(() => {
@@ -187,7 +144,6 @@ export function CinematicSlider({
     return () => window.clearInterval(t);
   }, [autoplay, reduce, paused, dragging, count, interval, next, index]);
 
-  /* ── Дараагийн зургийг урьдчилан татах ── */
   useEffect(() => {
     if (count < 2) return;
     const upcoming = slides[(index + 1) % count];
@@ -198,7 +154,6 @@ export function CinematicSlider({
     img.src = src;
   }, [index, count, slides]);
 
-  /* ── Клавиатур ── */
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === "ArrowRight") {
@@ -214,8 +169,6 @@ export function CinematicSlider({
 
   const hasText = Boolean(active.headline || active.description || active.cta);
 
-  /* Ken Burns — идэвхтэй зураг харагдаж байх хугацаандаа тайван томорно.
-     Шилжилтийн замд саад болохгүйн тулд зөвхөн `scale`, шугаман хурдтай. */
   const kenBurnsMs = Math.max(interval + 3000, 8000);
 
   return (
@@ -231,16 +184,12 @@ export function CinematicSlider({
       onBlur={() => setPaused(false)}
       className={`absolute inset-0 overflow-hidden outline-none ${className}`}
     >
-      {/* Чирэх давхарга — хяналтын товчнууд үүний гадна тул чирэхэд хөдлөхгүй.
-          Слайд бүр байрандаа зэрэг зогсдог тул чирэхэд хоёулаа харагдана. */}
       <div
         className={`absolute inset-0 ${count > 1 ? swipe.className : ""}`}
         style={count > 1 ? swipe.style : undefined}
         {...(count > 1 ? swipe.handlers : {})}
       >
         {slides.map((s, i) => {
-          /* Слайд бүр идэвхтэйгээсээ хамгийн дөт талд зогсоно — цикл эргэлтэд
-             ч зөвхөн нэг дэлгэцийн зайд, зөв чиглэлд гүйнэ. */
           const off = cyclicOffset(i, index, count);
           const frozen = dragging || slideJumped(i, from, index, count);
 
@@ -267,7 +216,6 @@ export function CinematicSlider({
         })}
       </div>
 
-      {/* ── Текст давхарга — зургаас тусдаа, өөрийн stagger-тай ── */}
       {hasText && (
         <div className="absolute inset-x-0 bottom-0 z-10 pointer-events-none">
           <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
@@ -324,7 +272,6 @@ export function CinematicSlider({
         </div>
       )}
 
-      {/* ── Хяналт ── */}
       {count > 1 && (
         <>
           <button
@@ -342,7 +289,6 @@ export function CinematicSlider({
             <ChevronRight className="w-5 h-5" />
           </button>
 
-          {/* Цэгүүд — 4px зурвас, гэхдээ 44px товших талбайтай */}
           <div
             className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1"
             role="tablist"
@@ -368,7 +314,6 @@ export function CinematicSlider({
         </>
       )}
 
-      {/* Screen reader-т одоогийн слайдыг мэдэгдэнэ */}
       <p className="sr-only" aria-live="polite">
         {index + 1} / {count}
       </p>

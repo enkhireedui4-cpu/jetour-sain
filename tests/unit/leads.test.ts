@@ -3,9 +3,7 @@ import { z } from "zod";
 import {
   leadSchema,
   leadTypes,
-  leadTypeLabels,
   getLeadValidationMessage,
-  type LeadPayload,
 } from "@/lib/leads";
 
 describe("leadSchema", () => {
@@ -32,7 +30,6 @@ describe("leadSchema", () => {
   });
 
   it("counts only digits, so formatted phones are accepted", () => {
-    // "+976 8811-2233" → 11 digits
     expect(leadSchema.safeParse({ ...base, phone: "+976 8811-2233" }).success).toBe(true);
   });
 

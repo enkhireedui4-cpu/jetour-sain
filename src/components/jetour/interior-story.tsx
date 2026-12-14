@@ -3,26 +3,13 @@ import { BLUR_DATA_URL } from "@/lib/image";
 
 export type InteriorStoryFeature = {
   image: string;
-  /** Зураг тус бүрийн фокус — тайрахад гол дэлгэрэнгүй хадгалагдана */
   objectPosition?: string;
   title: string;
   text: string;
-  /** Батлагдсан үзүүлэлт — жижиг chip болж гарна */
   chips?: { value: string; label: string }[];
-  /** true бол бүх өргөнөө эзэлж, хаалтын том дүр болно */
   wide?: boolean;
 };
 
-/**
- * Дотор салоны editorial story.
- *
- * Нэг DOM, хоёр зохиомж — зураг давхар татагдахгүй:
- *  • Утас  (grid-cols-2): [01 | 02] / [03 бүтэн] / [04 бүтэн]
- *  • Десктоп (grid-cols-3): [01 | 02 | 03] / [04 бүтэн]
- *
- * Зургууд нь эх хэмжээгээрээ (616px өргөн) тул томсгохгүй; харьцааг эхийнхтэй
- * (0.82) ойр 4:5 болгож тайралтыг бага байлгав.
- */
 export function InteriorStory({
   title,
   lead,
@@ -38,7 +25,6 @@ export function InteriorStory({
       className="bg-white scroll-mt-16 py-[clamp(32px,4vw,56px)] overflow-hidden"
     >
       <div className="container-page">
-        {/* Толгой — авсаархан, гарчиг зайг залгихгүй */}
         <div className="pb-4 lg:pb-5 mb-6 lg:mb-8 border-b border-[#E7E7EA]">
           <h2 className="font-extrabold tracking-[-0.02em] leading-[1.08] text-[#17181B] text-[clamp(28px,3vw,40px)]">
             {title}
@@ -81,13 +67,9 @@ export function InteriorStory({
                     placeholder="blur"
                     blurDataURL={BLUR_DATA_URL}
                     style={{ objectPosition: f.objectPosition ?? "center" }}
-                    /* Маш нам гүм hover — 1.03 хэмжээ, 0.5с */
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
 
-                  {/* Бүтэн өргөний хаалтын дүр — текст нь зураг дээр overlay
-                      болж, доор дахин блок эзлэхгүй (босоо зай ~100px хэмнэнэ).
-                      Уншигдац: доод талд зөөлөн scrim. */}
                   {isWide && (
                     <>
                       <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 via-black/30 to-transparent pointer-events-none" />

@@ -4,8 +4,6 @@ import { getPromotionById, getAllPromotions, getCarModelById } from "@/lib/cms";
 import { localImageSize } from "@/lib/image-size";
 import OfferDetailClient from "./offer-detail-client";
 
-// ISR — 10 мин (600 сек). Next-ийн segment config нь literal байх ёстой,
-// import хийсэн тогтмол ажиллахгүй тул тоог шууд бичнэ.
 export const revalidate = 600;
 
 type Props = { params: Promise<{ id: string }> };
@@ -39,12 +37,9 @@ export default async function OfferDetailPage({ params }: Props) {
   const offer = await getPromotionById(id);
   if (!offer) notFound();
 
-  // Санал холбогдох загварын брошюр (PDF) байвал татах товч харуулна.
   const model = offer.modelId ? await getCarModelById(offer.modelId) : null;
   const brochure = model?.details.brochure ?? null;
 
-  /* Постерын харьцаа — `next/image`-д хэрэгтэй. Постерууд өөр өөр
-     харьцаатай тул тоог хатуу бичихгүй, файлаас уншина. */
   const posterSize = await localImageSize(offer.poster);
 
   return (

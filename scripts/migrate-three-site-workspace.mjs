@@ -11,7 +11,6 @@ try {
   const migration = readFileSync(new URL("../prisma/sql/three-site-workspace.sql", import.meta.url), "utf8");
   const statements = migration.split(";").map(statement => statement.trim()).filter(Boolean);
   db = new PrismaClient({ datasourceUrl, log: [] });
-  // The statements come from the checked-in migration file.
   await db.$transaction(statements.map(statement => db.$executeRawUnsafe(statement)), { timeout: 30_000 });
   console.info("Three-site workspace tables are ready.");
 } catch (error) {

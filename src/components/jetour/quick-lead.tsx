@@ -5,29 +5,14 @@ import { X } from "lucide-react";
 import { trackMetaEvent } from "./meta-pixel";
 import { trackGaEvent } from "./google-analytics";
 
-/**
- * Хурдан хүсэлт — НЭР ба УТАС хоёр талбар, өөр юу ч байхгүй.
- *
- * ЯАГААД ТУСДАА КОМПОНЕНТ. `EnhancedLeadForm` нь загвар, салбар, огноо, цаг,
- * харилцах хэрэгсэл, зурвас гэсэн долоон нэмэлт талбартай. Хуудсан дээрх
- * бүтэн маягтад тэр нь зөв, харин «Хүсэлт үлдээх» дарсан хүнд хэт их саад.
- * Энд зөвхөн холбогдоход хэрэгтэй хоёр л зүйлийг асууна.
- *
- * ДУУДАХ АРГА нь window-ийн үйл явдал. Provider-ээр бүх модыг ороохгүйгээр
- * сайтын аль ч товч `openQuickLead()`-ыг дуудаж чадна. Компонент нь
- * `layout.tsx`-д НЭГ л удаа холбогдоно.
- */
-
 const EVENT = "jetour:quick-lead";
 
-/** Сайтын аль ч газраас хурдан хүсэлтийн цонхыг нээнэ */
 export function openQuickLead() {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(EVENT));
   }
 }
 
-/** API-ийн дүрэмтэй ижил: 7–12 орон (`src/lib/leads.ts`) */
 function phoneIsValid(value: string): boolean {
   const digits = value.replace(/\D/g, "");
   return digits.length >= 7 && digits.length <= 12;
@@ -43,7 +28,6 @@ export function QuickLead() {
 
   const nameRef = useRef<HTMLInputElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  /** Нээхийн өмнөх фокус — хаахад тэр товч руугаа буцна */
   const returnTo = useRef<HTMLElement | null>(null);
 
   const close = useCallback(() => {
@@ -63,7 +47,6 @@ export function QuickLead() {
     return () => window.removeEventListener(EVENT, onOpen);
   }, []);
 
-  /* Нээлттэй үед: араас нь гүйлгэхгүй, Esc хаана, фокус эхний талбарт */
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -75,7 +58,6 @@ export function QuickLead() {
         close();
         return;
       }
-      /* Фокусын урхи — Tab нь цонхны гадна гарахгүй */
       if (e.key !== "Tab" || !cardRef.current) return;
       const items = cardRef.current.querySelectorAll<HTMLElement>(
         'button, input, [href], [tabindex]:not([tabindex="-1"])'
@@ -127,7 +109,6 @@ export function QuickLead() {
       if (!res.ok || !data.ok || !data.saved) throw new Error(data.error || "Хүсэлт илгээхэд алдаа гарлаа.");
       if (!data.duplicate) {
       trackMetaEvent("Lead", { content_name: "quick-lead" });
-      // GA4 — generate_lead (хувийн бус: зөвхөн эх сурвалж; нэр/утас ОРУУЛАХГҮЙ)
       trackGaEvent("generate_lead", { lead_type: "quick-lead" });
       }
       setDone(true);

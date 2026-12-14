@@ -37,53 +37,31 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-
-  /* === JETOUR — Clean white premium palette ===
-     Нэг accent: Jetour улаан. Суурь: цагаан / цайвар саарал. Текст: near-black. */
   --color-jetour-red: #E20A17;
   --color-jetour-red-dark: #C00813;
-  --color-jetour-ink: #17181B;        /* near-black, гарчиг */
-  --color-jetour-body: #54585F;       /* dark gray, бичвэр */
-  --color-jetour-muted: #666C77;      /* туслах — AA-passing (≈4.6:1 on white) */
+  --color-jetour-ink: #17181B;
+  --color-jetour-body: #54585F;
+  --color-jetour-muted: #666C77;
   --color-jetour-white: #FFFFFF;
-  --color-jetour-paper: #F5F5F6;      /* цайвар саарал section */
-  --color-jetour-line: #E7E7EA;       /* border */
-  --color-jetour-dark: #121316;       /* dark section (footer г.м) */
+  --color-jetour-paper: #F5F5F6;
+  --color-jetour-line: #E7E7EA;
+  --color-jetour-dark: #121316;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);   /* 20px — showcase/large containers */
-
-  /* Semantic feedback (functional only — never decorative) */
+  --radius-2xl: calc(var(--radius) + 8px);
   --color-success: #16A34A;
   --color-success-bg: #F0FDF4;
   --color-destructive-bg: #FEF2F2;
-
-  /* === Хөдөлгөөний token — ХЭМЖИЛТЭЭР тогтоосон ======================
-     Өмнөх утгууд (150/250/450/800 + cubic-bezier(0.16,1,0.3,1)) нь бодит
-     кодтой НИЙЦЭХГҮЙ байсан: `--duration-base` 0 удаа, `--duration-slower`
-     0 удаа хэрэглэгдсэн бөгөөд давамгайлах муруй нь өөр байв. Иймд token-ыг
-     кодоос хэмжсэн бодит утгаар дахин суурилуулав — ингэснээр token нь хэн ч
-     дагадаггүй систем биш, жинхэнэ хэв маягийг тодорхойлно.
-
-     Хэмжилт (globals.css дахь `transition` заалтууд):
-       200ms ×9 · 260ms ×7 · 420ms ×3 · 900ms ×2
-       cubic-bezier(0.22, 1, 0.36, 1) ×16  ← давамгай
-       cubic-bezier(0.5, 0.02, 0.32, 1) ×5 ← том, кино маягийн шилжилт     */
-
-  /* Үндсэн муруй — хурдан гараад зөөлөн зогсоно (UI-ийн 90%) */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Урт зам туулах объектод — эхлэл нь ажиглагдахуйц удаан */
   --ease-cinema: cubic-bezier(0.5, 0.02, 0.32, 1);
 
-  --mo-fast: 200ms;    /* өнгө, хүрээ, hover — байрлал хөдөлдөггүй */
-  --mo-base: 260ms;    /* энгийн UI: нээх/хаах, тодрол */
-  --mo-slow: 420ms;    /* байрлал/хэмжээ өөрчлөгдөх */
-  --mo-cinema: 900ms;  /* машин тайз дамжих зэрэг том зам */
-
-  /* Хуучин нэрс — өмнөх кодыг эвдэхгүйн тулд шинэ утга руу заана */
+  --mo-fast: 200ms;
+  --mo-base: 260ms;
+  --mo-slow: 420ms;
+  --mo-cinema: 900ms;
   --ease-premium: var(--ease-out);
   --duration-fast: var(--mo-fast);
   --duration-base: var(--mo-base);
@@ -142,21 +120,16 @@
     font-family: var(--font-inter), system-ui, sans-serif;
     line-height: 1.6;
   }
-  /* Гарчигийг цэвэр, нэг font (Inter), italic-гүй — Монгол үсэгт тохиромжтой */
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-inter), system-ui, sans-serif;
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
-
-  /* Keyboard focus — бүх интерактив элементэд ижил, тод харагдана */
   :focus-visible {
     outline: 2px solid #E20A17;
     outline-offset: 2px;
     border-radius: 4px;
   }
-
-  /* Хөдөлгөөн мэдрэмтгий хэрэглэгчид — бүх анимацийг унтраана */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -165,37 +138,21 @@
       scroll-behavior: auto !important;
     }
   }
-
-  /* Дээрх дүрэм БҮХ шилжилтийг унтраадаг. Гэвч зарим хөдөлгөөн нь чимэглэл
-     биш МЭДЭЭЛЭЛ байдаг — жишээ нь слайдер аль зүг рүү шилжсэнийг заадаг.
-     Тэдгээрийг энд буцааж нээнэ.
-
-     Энэ блок нь ЗААВАЛ `@layer base` ДОТОР, дээрх дүрмийн ДАРАА байх ёстой:
-     `!important`-ийн хувьд давхаргын эрэмбэ УРВУУ болдог тул давхаргагүй
-     газар бичсэн `!important` нь давхаргатайдаа ялагддаг. Өмнө нь файлын
-     сүүлд бичсэн байсан тул огт ажиллаагүй. */
   @media (prefers-reduced-motion: reduce) {
     .ex-showcase__slide {
       transition-duration: var(--mo-slow) !important;
     }
-
-    /* Гүний parallax нь зөвхөн гоо сайхны давхарга — бүрэн хасна */
     .ex-showcase__parallax {
       transition-duration: 0.01ms !important;
       transform: none !important;
       left: 0;
       width: 100%;
     }
-
-    /* Hero — чиглэл нь мэдээлэл тул шилжилт үлдэнэ, гүний давхарга хасагдана */
     .hero__slide,
     .cin__slide,
     .x50tech__row {
       transition-duration: var(--mo-slow) !important;
     }
-
-    /* Технологийн текстийн гарц ба гүний давхарга нь чимэглэл — бүрэн хасна:
-       текст шууд эцсийн төлөвтэйгээ харагдана. */
     .x50pf__slide.is-active .x50pf__feature-title,
     .x50pf__slide.is-active .x50pf__text,
     .ex-showcase__caption {
@@ -210,8 +167,6 @@
       left: 0;
       width: 100%;
     }
-
-    /* Ken Burns нь зөвхөн гоо сайхны давхарга — бүрэн хасна */
     .cin__kb,
     .cin__kb.is-active {
       transform: none !important;
@@ -226,44 +181,19 @@
   }
 }
 
-/* ============================================================
-   Layout primitives — нэг л хэмжээс, бүх хуудсанд ижил
-   ============================================================ */
-
-/* Хуудасны гол багана.
-   `100vw - 40px` нь хажуугийн зайд 20px-ийн ДООД хязгаар тавина: 94vw дангаараа
-   утсан дээр 3vw буюу 390px дэлгэцэнд ердөө ~12px үлдээдэг байв. min() хамгийн
-   багыг сонгодог тул энэ гишүүн зөвхөн ~667px-ээс доош ялна — таблет (94vw ≈
-   23px) болон десктоп (1280px таг) хөндөгдөхгүй. */
 .container-page {
   margin-inline: auto;
   width: min(1280px, 94vw, 100vw - 40px);
 }
 
-/* Section-ий босоо амьсгал — жижиг/том хоёр хэмнэл */
-/* Хэсгийн босоо амьсгал. Өмнө 64→112px байсныг 48→72px болгов: аудитаар
-   "Онцлох боломжууд" ба "Хүсэлт" хэсгийн 27–29% нь зөвхөн padding байсан. */
 .section-pad {
   padding-block: clamp(3rem, 5vw, 4.5rem);
 }
+
 .section-pad-sm {
   padding-block: clamp(2.25rem, 3.5vw, 3.25rem);
 }
 
-/* ============================================================
-   Typography scale — fluid, бүх хуудсанд ижил шатлал
-   ============================================================ */
-
-/* Hero гарчиг: 44 → 72px */
-.type-display {
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.02;
-  font-size: clamp(2.75rem, 6vw, 4.5rem);
-  text-wrap: balance;
-}
-
-/* Хуудасны H1: 36 → 56px */
 .type-h1 {
   font-weight: 800;
   letter-spacing: -0.025em;
@@ -272,7 +202,6 @@
   text-wrap: balance;
 }
 
-/* Section гарчиг: 32 → 48px */
 .type-h2 {
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -281,7 +210,6 @@
   text-wrap: balance;
 }
 
-/* Картын гарчиг: 22 → 28px */
 .type-h3 {
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -289,97 +217,46 @@
   font-size: clamp(1.375rem, 2vw, 1.75rem);
 }
 
-/* Body-гийн удиртгал догол — 17-18px, уужим line-height */
 .type-lead {
   font-size: clamp(1.0625rem, 1.4vw, 1.125rem);
   line-height: 1.7;
   color: #54585F;
 }
 
-/* Туслах / meta текст — 14px */
 .type-small {
   font-size: 0.875rem;
   line-height: 1.5;
   color: #54585F;
 }
 
-/* Display helper — нэг font (Inter), цэвэр */
 .font-display {
   font-family: var(--font-inter), system-ui, sans-serif;
   letter-spacing: -0.01em;
 }
 
-/* Гарчгуудыг босоо бичлэгээр харуулна. */
 .font-display.italic,
 h1.italic, h2.italic, h3.italic, h4.italic {
   font-style: normal;
 }
 
-/* Solid accent text (gradient-ийн оронд) */
-.text-gradient-premium,
-.text-gradient-electric {
-  background: none;
-  -webkit-background-clip: border-box;
-  background-clip: border-box;
-  color: #E20A17;
-}
-
-/* Hero overlay — content уншигдахуйц, зургийг дарахгүй зөөлөн */
-.hero-overlay {
-  background:
-    linear-gradient(180deg, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0.05) 35%, rgba(0,0,0,0.55) 100%);
-}
-
-.hero-overlay-light {
-  background:
-    linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.75) 40%, transparent 70%);
-}
-
-/* Subtle grid texture (бараг үл мэдэг) */
-.bg-grid {
-  background-image:
-    linear-gradient(rgba(23,24,27,0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(23,24,27,0.02) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-/* Glass — цайвар */
-.glass-premium {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(231, 231, 234, 0.9);
-  box-shadow: 0 10px 30px -18px rgba(23, 24, 27, 0.18);
-}
-
-.glass-dark {
-  background: rgba(18, 19, 22, 0.8);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-/* ============================================================
-   Buttons — нэг систем: primary (улаан) / ink / outline / light
-   Бүгд ижил өндөр, ижил радиус, focus/active/disabled төлөвтэй
-   ============================================================ */
-
 .btn-electric-jetour,
 .btn-primary-jetour,
 .btn-ink-jetour,
-.btn-outline-jetour,
-.btn-outline-light {
+.btn-outline-jetour {
   font-family: var(--font-inter), sans-serif;
   font-weight: 600;
   letter-spacing: 0.01em;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease,
     transform 0.15s ease, box-shadow 0.2s ease;
 }
+
 .btn-electric-jetour:active,
 .btn-primary-jetour:active,
 .btn-ink-jetour:active,
-.btn-outline-jetour:active,
-.btn-outline-light:active {
+.btn-outline-jetour:active {
   transform: scale(0.98);
 }
+
 .btn-electric-jetour:disabled,
 .btn-primary-jetour:disabled,
 .btn-ink-jetour:disabled,
@@ -389,13 +266,13 @@ h1.italic, h2.italic, h3.italic, h4.italic {
   transform: none;
 }
 
-/* Primary CTA = улаан */
 .btn-electric-jetour,
 .btn-primary-jetour {
   background: #E20A17;
   color: #FFFFFF;
   box-shadow: 0 10px 24px -12px rgba(226, 35, 26, 0.5);
 }
+
 .btn-electric-jetour:hover:not(:disabled),
 .btn-primary-jetour:hover:not(:disabled) {
   background: #C00813;
@@ -403,42 +280,28 @@ h1.italic, h2.italic, h3.italic, h4.italic {
   box-shadow: 0 14px 30px -12px rgba(226, 35, 26, 0.55);
 }
 
-/* Secondary = near-black solid */
 .btn-ink-jetour {
   background: #17181B;
   color: #FFFFFF;
 }
+
 .btn-ink-jetour:hover:not(:disabled) {
   background: #000000;
   transform: translateY(-1px);
 }
 
-/* Outline = ink border (secondary) */
 .btn-outline-jetour {
   background: transparent;
   color: #17181B;
   border: 1.5px solid #D9DADE;
 }
+
 .btn-outline-jetour:hover:not(:disabled) {
   border-color: #17181B;
   background: #17181B;
   color: #FFFFFF;
 }
 
-/* Outline (dark зургийн дээр) */
-.btn-outline-light {
-  background: rgba(255,255,255,0.08);
-  color: #FFFFFF;
-  border: 1.5px solid rgba(255,255,255,0.6);
-  backdrop-filter: blur(8px);
-}
-.btn-outline-light:hover {
-  background: #FFFFFF;
-  color: #17181B;
-  border-color: #FFFFFF;
-}
-
-/* Eyebrow label — жижиг, нам гүм */
 .eyebrow {
   font-family: var(--font-inter), sans-serif;
   font-weight: 600;
@@ -448,74 +311,34 @@ h1.italic, h2.italic, h3.italic, h4.italic {
   color: #666C77;
 }
 
-.eyebrow-electric {
-  color: #E20A17;
-}
-
-/* Харанхуй эсвэл улаан дэвсгэр дээрх eyebrow.
-   Tailwind-ийн `text-white` нь `@layer utilities` дотор байдаг тул
-   давхаргагүй `.eyebrow`-д ДАРАГДДАГ — badge хэзээ ч цагаан болоогүй,
-   #666C77 хэвээр үлдэж #17181B дээр 3.36:1, #E20A17 дээр 1.08:1 болж
-   байв (хэмжсэн). Модификатор нь мөн давхаргагүй тул найдвартай дарна. */
-.eyebrow-invert {
-  color: #FFFFFF;
-}
-
-/* Улаан ТЕКСТ цайвар саарал (#F5F5F6) дэвсгэр дээр.
-   Брэндийн #E20A17 нь тэр дэвсгэр дээр 4.49:1 — AA-гийн 4.5 босгоос
-   0.01-ээр дутдаг (цагаан дээр 4.90:1 тул асуудалгүй). Энэ нь ердөө
-   2% бараан бөгөөд нүдэнд ялгарахгүй, харин 4.70:1 болно.
-   Брэндийн үндсэн улааныг ӨӨРЧЛӨӨГҮЙ — зөвхөн энэ тохиолдолд. */
 .text-brand-on-grey {
   color: #DC0A16;
 }
 
-/* Card hover lift — премиум зөөлөн гүн. Амарч байхад нимгэн нэвчихүүн
-   сүүдэр карт "хөвж" буй мэдрэмж өгнө; hover дээр илүү өргөн, гүн бүрхүүл.
-   Хоёулаа том радиус, бага тунгалагшилтай тул хатуу хайрцаг биш, цэвэр
-   premium харагдана (зураг гол баатар хэвээр). */
 .card-lift {
   box-shadow: 0 1px 2px rgba(23, 24, 27, 0.04), 0 12px 32px -22px rgba(23, 24, 27, 0.18);
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
 }
+
 .card-lift:hover {
   transform: translateY(-6px);
   box-shadow: 0 2px 6px rgba(23, 24, 27, 0.05), 0 30px 56px -26px rgba(23, 24, 27, 0.30);
 }
 
-/* Scroll-driven reveal */
 @keyframes reveal-up {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.reveal {
-  animation: reveal-up 0.8s var(--ease-premium) both;
-}
 
-/* Grid item cascade — --index-ээр дараалж орж ирнэ */
 .stagger {
   animation: reveal-up 0.7s var(--ease-premium) both;
   animation-delay: calc(var(--index, 0) * 80ms);
 }
 
-/* Crossfade layer — өнгө сонголт, hero slide */
 .crossfade {
   transition: opacity var(--duration-slow) ease-in-out;
 }
 
-/* Skeleton loading — CMS агуулга ачаалж байх үед */
-@keyframes skeleton-sweep {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-.skeleton {
-  background: linear-gradient(90deg, #F5F5F6 25%, #ECECEE 50%, #F5F5F6 75%);
-  background-size: 200% 100%;
-  animation: skeleton-sweep 1.5s ease-in-out infinite;
-  border-radius: var(--radius-lg);
-}
-
-/* Skip-to-content — keyboard хэрэглэгчид зориулсан */
 .skip-link {
   position: absolute;
   left: 50%;
@@ -530,91 +353,43 @@ h1.italic, h2.italic, h3.italic, h4.italic {
   border-radius: 0 0 12px 12px;
   transition: transform var(--duration-fast) ease;
 }
+
 .skip-link:focus {
   transform: translate(-50%, 0);
   outline: 2px solid #E20A17;
   outline-offset: 2px;
 }
 
-/* Scrollbar */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
+
 ::-webkit-scrollbar-track { background: #F5F5F6; }
+
 ::-webkit-scrollbar-thumb {
   background: #C9CACE;
   border-radius: 8px;
 }
-/* Хулгана scrollbar дээр байхад бүтэн үйлдвэрийн үнднээр улаан босоо
-   зурвас гарч, баруун захад анхаарал татаж байв. Улаан нь зөвхөн
-   бодит UI-д (идэвхтэй зурвас, CTA) — scrollbar нь нейтраль байна. */
+
 ::-webkit-scrollbar-thumb:hover { background: #A9ADB2; }
 
-/* Selection */
 ::selection {
   background: rgba(226, 35, 26, 0.18);
   color: #17181B;
 }
 
-.text-balance { text-wrap: balance; }
-
-/* Хажуугийн scroll bar-гүй хэвтээ гүйлгэх туузнууд */
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
 
-/* Range slider — санхүүжилтийн тооцоолуур гэх мэт */
-input[type="range"].range-jetour {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 4px;
-  border-radius: 9999px;
-  background: linear-gradient(
-    to right,
-    #E20A17 0%,
-    #E20A17 var(--range-progress, 50%),
-    #E7E7EA var(--range-progress, 50%),
-    #E7E7EA 100%
-  );
-  cursor: pointer;
-}
-input[type="range"].range-jetour::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 9999px;
-  background: #FFFFFF;
-  border: 2px solid #E20A17;
-  box-shadow: 0 2px 8px rgba(23, 24, 27, 0.18);
-  transition: transform 0.15s ease;
-}
-input[type="range"].range-jetour::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
-}
-input[type="range"].range-jetour::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border-radius: 9999px;
-  background: #FFFFFF;
-  border: 2px solid #E20A17;
-  box-shadow: 0 2px 8px rgba(23, 24, 27, 0.18);
-}
-
-/* === Өнгөний сонголт (студи маяг) — загварын хуудасны #colors секц ===
-   Дэвсгэр нь сонгосон өнгөөр өнгөлөгдөж зөөлөн солигдоно, ард нь том
-   сүүдэрлэсэн англи үг, зүүн талд босоо swatch, машин голдоо. */
 .color-studio {
   position: relative;
   overflow: hidden;
-  /* Өнгө солиход дэвсгэрийн шилжилт зургийн crossfade-тай нэг хэмнэлээр */
   transition: background 0.5s ease-out;
-  /* Доод зайг багасгав — swatch-ууд дэлгэцээс гарч байсан */
   padding: clamp(40px, 5vw, 72px) 0 clamp(24px, 3vw, 44px);
-  /* Тогтмол navbar-ыг хассан үлдсэн дэлгэцийг бүтнээр эзэлнэ */
   min-height: calc(100vh - 4rem);
   min-height: calc(100svh - 4rem);
   display: flex;
@@ -630,21 +405,15 @@ input[type="range"].range-jetour::-moz-range-thumb {
   padding: 0 32px;
 }
 
-/* ============================================================
-   Гадна үзэмж / Дотор салон — нэг дизайн системийн блок: гарчиг + том зураг.
-   Хоёр хэсэг ижил хэмнэл, ижил гарчгийн хэмжээтэй байхын тулд.
-   ============================================================ */
 .showcase-section {
   padding-top: clamp(64px, 7vw, 96px);
   overflow: hidden;
 }
 
-/* Гарчиг зургийн дотор орох үед — зураг бүтэн хэмжээгээрээ, дээр нь зай авахгүй */
 .showcase-section--bleed {
   padding-top: 0;
 }
 
-/* Зургийн дээрх гарчиг — контейнерын хаялбартай тэгшилнэ */
 .showcase-title {
   position: absolute;
   inset-inline: 0;
@@ -653,7 +422,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   pointer-events: none;
 }
 
-/* Аль ч зураг дээр уншигдахуйц байлгах зөөлөн бараан scrim */
 .showcase-title-scrim {
   position: absolute;
   inset-inline: 0;
@@ -669,7 +437,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   pointer-events: none;
 }
 
-/* Хоёр класстай сонголт — эх файл дахь дараалалаас үл хамааран хүчинтэй */
 .showcase-head__title.showcase-head__title--on-image {
   color: #FFFFFF;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
@@ -689,11 +456,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: #17181B;
 }
 
-/* ============================================================
-   Өнгөний сонголт — "hall" хувилбар (X70 Plus-аас бусад загвар).
-   Дэвсгэртэй студи фото тул тунгалаг PNG-ийн студи хувилбар тохирохгүй.
-   Шатлал: машин → сонгогч → өнгөний нэр → арын watermark.
-   ============================================================ */
 .color-hall {
   position: relative;
   overflow: hidden;
@@ -701,7 +463,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   padding: clamp(44px, 6.5vw, 84px) 0 clamp(40px, 5.5vw, 72px);
 }
 
-/* Арын том англи үг — watermark төдий. Машины дэлгэрэнгүйг халхлахгүй */
 .color-hall__word {
   position: absolute;
   top: 50%;
@@ -719,8 +480,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   user-select: none;
 }
 
-/* Хэсгийн дотоод багана. .container-page-тай ижил өргөн, гэхдээ энэ хэсэг нь
-   бүтэн өргөний watermark агуулдаг тул өргөнөө өөрөө эзэмшинэ. */
 .color-hall__inner {
   position: relative;
   z-index: 2;
@@ -728,7 +487,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   margin-inline: auto;
 }
 
-/* Editorial гарчиг — зүүн тэгшилсэн (машин голдоо → зохиомжийн асимметр) */
 .color-hall__eyebrow {
   margin: 0 0 6px 0;
   font-size: 13px;
@@ -739,8 +497,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: #17181B;
 }
 
-/* Сонгогдсон өнгөний албан ёсны нэр — бүтээгдэхүүний мэдээлэл, гарчиг биш.
-   min-height нь нэр солигдоход мөр хөдлөхгүй байхыг батална. */
 .color-hall__name {
   margin: 0;
   min-height: 27px;
@@ -751,8 +507,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: #54585F;
   animation: color-name-in 0.28s ease-out;
 }
-
-/* Дотор салоны hotspot картын зөөлөн гарц — маш нимгэн, зөвхөн opacity + 4px */
 
 @keyframes color-name-in {
   from {
@@ -769,7 +523,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   height: clamp(300px, 62vh, 640px);
 }
 
-/* Сонгогч — цайвар шилэн "pill". Утсанд шаардлагатай бол хэвтээ гүйнэ. */
 .color-hall__picker {
   margin: clamp(20px, 2.8vw, 32px) 0 0;
   display: flex;
@@ -785,12 +538,11 @@ input[type="range"].range-jetour::-moz-range-thumb {
   overflow-x: auto;
   scrollbar-width: none;
 }
+
 .color-hall__picker::-webkit-scrollbar {
   display: none;
 }
 
-/* Бөөрөнхий, ижил хэмжээтэй swatch. inset highlight нь металлик мэдрэмж өгч,
-   цагаан/мөнгөлөг өнгө ч дэвсгэрээс салж харагдана. */
 .color-hall__swatch {
   flex: 0 0 auto;
   width: 44px;
@@ -825,19 +577,11 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
-/* ------------------------------------------------------------
-   --compact — авсаархан, голлосон сонгогч (G700).
-   Хайрцаггүй: swatch-ууд шууд дэвсгэр дээр. Градиент/сүүдэргүй,
-   сонгогдсоныг хос ринг (дотор нимгэн цайвар + гадна 2px хар) илэрхийлнэ.
-   ------------------------------------------------------------ */
 .color-hall--compact {
-  /* Цэвэр цагаан дэвсгэр (градиентгүй) — машин бүрэн тодроно */
   background: #FFFFFF;
   padding: clamp(30px, 3.6vw, 44px) 0 clamp(22px, 2.6vw, 34px);
 }
 
-/* Загварын нэр — хэсгийн эхний мөр. Hero-ийн H1-ийг давхардуулахгүйн тулд
-   гарчиг биш, зүгээр текст (SEO-д хоёр H1 гарахгүй). */
 .color-hall--compact .color-hall__model {
   margin: 0 0 10px 0;
   text-align: center;
@@ -859,13 +603,10 @@ input[type="range"].range-jetour::-moz-range-thumb {
   font-size: clamp(56px, 10vw, 150px);
 }
 
-/* Шатлал: гарчиг → шошго → swatch → нэр → зураг.
-   Зайнууд: гарчиг→шошго 10px, шошго→swatch 24px, swatch→нэр 8px, нэр→зураг 28px. */
 .color-hall--compact .color-hall__stage {
   margin-top: 28px;
 }
 
-/* Хайрцаг/pill-гүй, голлосон нэг мөр. Утсанд шаардвал хэвтээ гүйнэ. */
 .color-hall--compact .color-hall__picker {
   margin: 24px auto 0;
   gap: 14px;
@@ -890,7 +631,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   border-color: rgba(23, 24, 27, 0.38);
 }
 
-/* Сонгогдсон өнгөний нэр — swatch-уудын доор, голлосон */
 .color-hall__name--under {
   margin-top: 8px;
   min-height: 22px;
@@ -900,10 +640,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: #17181B;
 }
 
-/* ============================================================
-   Хэсгийн том гарчиг — бүх media section-д нэг ижил хэмжээ/жин/caps.
-   (Өнгөний сонголт / Гадна үзэмж / Дотор салон / Онцлох боломжууд гэх мэт)
-   ============================================================ */
 .section-title-lg {
   margin: 0;
   font-size: clamp(28px, 3.2vw, 42px);
@@ -914,17 +650,11 @@ input[type="range"].range-jetour::-moz-range-thumb {
   text-wrap: balance;
 }
 
-/* Өнгөний сонголтын гарчиг — том, тод; дэвсгэрийн аяснаас хамаарч
-   inline-аар цагаан ↔ ink болно. */
 .color-studio__eyebrow {
   margin-bottom: clamp(18px, 2.2vw, 30px);
   transition: color 0.5s ease-out;
 }
 
-/* Машин голдоо, өнгө сонгогч доор нь голлож — configurator-ын хэвшсэн зохиомж.
-   Бүх өнгөнд машины хэмжээ/байрлал ижил (stage хөдлөхгүй). */
-/* Мөрийг дэлгэц дүүрэн болгов — тайз болон swatch эгнээ нь контейнерын
-   1360px хязгаараас үл хамааран дэлгэцийн яг голд байрлана. */
 .color-studio__row {
   position: relative;
   display: flex;
@@ -934,7 +664,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   margin-left: calc(50% - 50vw);
 }
 
-/* Өнгө сонгогч — доод талд голлосон хэвтээ эгнээ */
 .color-studio__swatches {
   order: 2;
   display: flex;
@@ -945,7 +674,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   flex-shrink: 0;
 }
 
-/* Товч — ≥40px хүрэлцэх талбай, харагдах хэсэг нь дотроо жижиг цэг */
 .color-studio__swatch {
   display: flex;
   flex-direction: column;
@@ -986,7 +714,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   outline-width: 2px;
 }
 
-/* Өнгөний нэр — маш нам гүм, авсаархан туслах шошго */
 .color-studio__name {
   font-size: 11px;
   font-weight: 500;
@@ -1003,26 +730,12 @@ input[type="range"].range-jetour::-moz-range-thumb {
   opacity: 1;
 }
 
-/* Машины тайз — хоёр талдаа амьсгалтай (дэлгэцийн 90%).
-   Зураг object-cover-оор өргөнөө эзэлж, тунгалаг PNG-ийн дээд/доод хоосон
-   зай л тайрагдана — машин бүтнээрээ, тайрагдалгүй харагдана. */
-/* Тайзны өндөр — гарчиг, swatch, padding-ийг хассан үлдсэн дэлгэцэнд багтана.
-   280px нь толгой+сонгогчийн эзлэх зай; ингэснээр аль ч десктоп дээр
-   өнгө сонгогч доогуур унахгүй, бүх секц нэг дэлгэцэнд харагдана. */
 .color-studio__stage {
   order: 1;
   position: relative;
-  /* object-cover тул машины харагдах ХЭМЖЭЭ нь тайзны ӨРГӨНӨӨС хамаарна
-     (scale = өргөн / 1920). Тиймээс машиныг томруулахын тулд өргөнийг
-     дэлгэц дүүрэн болгов — машин ~11% том харагдана. Машин зургийн 59%
-     өргөнийг эзэлдэг тул хажуу тал тайрагдахгүй хэвээр. */
   width: min(100vw, 1700px);
   margin-inline: auto;
   min-width: 0;
-  /* Тайзны ӨНДӨР нь машины эргэн тойрны амьсгалыг тодорхойлно (дээд/доод
-     хоосон зай хэдийг тайрахыг). Үлдсэн дэлгэцийг бүтнээр эзэлж, секц нь
-     100svh-4rem-д яг багтана: 278px = гарчиг(45+30) + gap(22) + swatch(63) +
-     padding(72+44). Хэмжилтээр 275px тул 3px нөөцтэй. */
   height: min(clamp(240px, 42vw, 760px), calc(100svh - 4rem - 278px));
   min-height: 240px;
   overflow: hidden;
@@ -1030,16 +743,12 @@ input[type="range"].range-jetour::-moz-range-thumb {
 
 @media (max-width: 640px) {
   .color-studio {
-    /* Утсанд дэлгэц дүүрэн албадах шаардлагагүй — агуулгаараа л өндөрлөнө */
     min-height: 0;
   }
   .color-studio__inner {
     padding: 0 20px;
   }
   .color-studio__stage {
-    /* Утсанд өргөнөөс хамаарсан намхан зурвас. Харьцаа нь 16:9-өөс хэзээ ч
-       нарийсахгүй — эс тэгвээс object-cover хажуу талыг тайрч машины
-       хамар/сүүлийг иддэг. */
     width: 100%;
     height: min(clamp(180px, 50vw, 300px), calc(100vw / 1.7778));
     min-height: 0;
@@ -1053,10 +762,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
-/* ============================================================
-   Гадна үзэмж — editorial showcase (premium automotive)
-   Зураг нь гол баатар; шошго, тайлбар, контрол нь түүнийг дэмжинэ.
-   ============================================================ */
 .ex-showcase {
   position: relative;
   overflow: hidden;
@@ -1064,7 +769,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: #FFFFFF;
 }
 
-/* --- Хэсгийн шошго (гарчиг биш — тэмдэглэгээ) --- */
 .ex-showcase__label {
   padding: clamp(28px, 4vw, 44px) clamp(20px, 5vw, 32px) clamp(14px, 2vw, 20px);
 }
@@ -1079,7 +783,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: #FFFFFF;
 }
 
-/* --- Тайз --- */
 .ex-showcase__stage {
   position: relative;
   width: 100%;
@@ -1087,23 +790,15 @@ input[type="range"].range-jetour::-moz-range-thumb {
   overflow: hidden;
 }
 
-/* Утасны 9:16 хувилбартай слайдерт (одоогоор Гадна үзэмжид байхгүй) */
 .ex-showcase__stage--tall {
   aspect-ratio: 9 / 16;
 }
 
-/* Слайдын гулсалт.
-   Өмнөх `cubic-bezier(0.16, 1, 0.3, 1)` нь замынхаа 75%-ийг эхний 20%
-   хугацаанд туулдаг expo-out муруй — "шидэгдээд зогсох" мэт мэдрэгдэнэ.
-   Энэ муруй нь аажим хурдалж, урт жигд буулттай: 780мс-д тайван, жинтэй.
-   (Нүүрний загвар солих хөдөлгөөнтэй ижил зарчим.) */
 .ex-showcase__track {
   position: relative;
   height: 100%;
 }
 
-/* Слайд бүр идэвхтэйгээсээ хамгийн дөт талд зогсоно (JS-ээс `off`) —
-   цикл эргэлтэд ч зөвхөн нэг дэлгэцийн зайд хөдөлнө. */
 .ex-showcase__slide {
   position: absolute;
   inset: 0;
@@ -1112,12 +807,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   will-change: transform;
 }
 
-/* Зураг слайдаасаа УДААН хөдөлнө (parallax).
-   Слайд 100% гүйхэд энэ давхарга 12% л шилжинэ — хоёр өөр хурдтай давхарга
-   болж, хавтгай гулсалт биш ГҮНТЭЙ хөдөлгөөн мэдрэгдэнэ.
-
-   `width: 124%` + зүүн шилжилт нь ЗӨВХӨН тэр 12%-ийн зөрүүг нөхөх зорилготой:
-   үүнгүйгээр гулсах агшинд слайдын ирмэг дээр хоосон зурвас гарна. */
 .ex-showcase__parallax {
   position: absolute;
   top: 0;
@@ -1128,7 +817,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   will-change: transform;
 }
 
-/* --- Доод мөр: тайлбар + контрол --- */
 .ex-showcase__foot {
   display: flex;
   align-items: flex-end;
@@ -1137,13 +825,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   padding: clamp(16px, 2.4vw, 24px) clamp(20px, 5vw, 32px) clamp(24px, 3vw, 36px);
 }
 
-/* Тайлбар нь зураг СУУСНЫ ДАРАА гарч ирнэ: 250мс хүлээгээд 460мс-д дээшээ
-   хөвж тодрох. Ингэснээр "зураг ирлээ → дараа нь түүний тайлбар" гэсэн
-   дараалал мэдрэгдэнэ. Технологи ба салоны хэсэгтэй ижил хэмнэл, ижил муруй
-   — хуудасны хөдөлгөөн нэг гартай болно.
-
-   `key={active}` тул слайд солигдоход элемент дахин mount болж анимаци
-   дахин ажиллана. */
 .ex-showcase__caption {
   min-width: 0;
   animation: ex-showcase-fade 460ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
@@ -1223,7 +904,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: rgba(255, 255, 255, 0.35);
 }
 
-/* Прогресс — хэсэг бүр нь дарж шилжих товч (хуучин цэгүүдийн үүрэг хэвээр) */
 .ex-showcase__progress {
   display: flex;
   gap: 6px;
@@ -1255,14 +935,9 @@ input[type="range"].range-jetour::-moz-range-thumb {
   background: #FFFFFF;
 }
 
-/* --- Десктоп: шошго/доод мөр зургийн дээр давхарлана --- */
 @media (min-width: 1024px) {
   .ex-showcase__stage {
     aspect-ratio: auto;
-    /* Дэлгэц дүүрэн — тогтмол navbar (4rem)-ыг хассан үлдсэн талбайг яг
-       бүтнээр эзэлнэ: секц рүү гүйхэд цагаан цэсний доор зай ч үлдэхгүй,
-       хөрш секц ч цухуйхгүй. Хэт өндөр цонхонд (харьцаа < 1.25) машины
-       хамар/сүүл тайрагдахаас 1.25 хязгаар хамгаална. */
     height: min(calc(100vh - 4rem), calc(100vw / 1.25));
     height: min(calc(100svh - 4rem), calc(100vw / 1.25));
   }
@@ -1280,7 +955,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   .ex-showcase__label {
     top: 0;
     left: 0;
-    /* Тайз нь navbar-ын доор эхэлдэг тул энгийн дээд зай хангалттай */
     padding: clamp(34px, 3.4vw, 52px) clamp(32px, 4vw, 64px) 0;
   }
 
@@ -1289,8 +963,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
     bottom: 0;
     padding: 0 clamp(32px, 4vw, 64px) clamp(28px, 3vw, 44px);
   }
-
-  /* Зөөлөн scrim — текст/контрол аль ч зураг дээр уншигдана */
   .ex-showcase::before,
   .ex-showcase::after {
     content: "";
@@ -1313,15 +985,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
-/* --- УТАС: шошго/тайлбар мөн ЗУРГИЙН ДЭЭР ---
-   Өмнө нь утсан дээр шошго зургийн дээр, тайлбар доор — тусдаа хар зурвас
-   болж, зураг хоёр хар хайрцгийн хооронд шахагдаж байв. Ширээн дээр аль
-   хэдийн зураг дээр давхарладаг тул утсыг ч ижил зарчимд оруулав: блок нь
-   нэг бүтэн зураг шиг уншигдана.
-
-   Зөвхөн X50-д хамаарна () — бусад загварын утасны
-   харагдац өмнөх шигээ хэвээр. Зөвхөн БАЙРЛАЛ хөндөгдөнө: фонтын хэмжээ,
-   сум, тоолуур, прогресс нь тухайн загварынхаа хэвээрээ. */
 @media (max-width: 1023.98px) {
   [data-model="x50"] .ex-showcase__label,
   [data-model="x50"] .ex-showcase__foot {
@@ -1339,8 +1002,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
     bottom: 0;
     padding: 0 clamp(20px, 5vw, 32px) clamp(16px, 4.5vw, 24px);
   }
-
-  /* Уншигдацын scrim — ширээнийхтэй ижил, зөвхөн нимгэн (утасны кадр бага) */
   [data-model="x50"] .ex-showcase::before,
   [data-model="x50"] .ex-showcase::after {
     content: "";
@@ -1373,9 +1034,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
-/* ============================================================
-   Нүүр хуудасны HERO — premium automotive: зураг гол, UI хоёрдогч
-   ============================================================ */
 .hero {
   --hero-pad-b: clamp(4.5rem, 9vh, 8rem);
   position: relative;
@@ -1386,9 +1044,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   background: #0E0E10;
 }
 
-/* Загварын хуудасны толгойн слайдер (CinematicSlider).
-   Слайд бүр идэвхтэйгээсээ хамгийн дөт талд зогсдог тул чирэхэд дараагийн
-   зураг хажуугаасаа хамт орж ирнэ (өмнө нь 16% + бүдгэрэлт байв). */
 .cin__slide {
   position: absolute;
   inset: 0;
@@ -1397,8 +1052,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   will-change: transform;
 }
 
-/* Ken Burns — идэвхтэй зураг харагдаж байх хугацаандаа тайван томорно.
-   Хугацааг JS-ээс (`transitionDuration`) өгнө: авто-гүйлтийн интервалаас хамаарна. */
 .cin__kb {
   position: absolute;
   inset: 0;
@@ -1412,15 +1065,11 @@ input[type="range"].range-jetour::-moz-range-thumb {
   transform: scale(1.07);
 }
 
-/* Hero-гийн зургийн зурвас — слайд бүр хажуу булангаасаа гүйж орно.
-   Өмнө нь зөвхөн opacity crossfade байсан тул чиглэл мэдрэгддэггүй байв. */
 .hero__track {
   position: absolute;
   inset: 0;
 }
 
-/* Слайд бүр идэвхтэйгээсээ хамгийн дөт талд зогсоно (JS-ээс `off`).
-   Тиймээс цикл эргэхэд ч зөвхөн нэг дэлгэцийн зайд хөдөлнө. */
 .hero__slide {
   position: absolute;
   inset: 0;
@@ -1429,7 +1078,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   will-change: transform;
 }
 
-/* Зурвасаас 10%-иар илүү өргөн — гүний шилжилтэд ирмэг хоосрохгүй */
 .hero__parallax {
   position: absolute;
   top: 0;
@@ -1440,8 +1088,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   will-change: transform;
 }
 
-/* Доод scrim — текст уншигдахуйц болгох хамгийн бага хэмжээ.
-   Хуучин from-black/75 + хэвтээ 0.62 давхар overlay-г нэгтгэж зөөлрүүлэв. */
 .hero__scrim {
   position: absolute;
   inset: 0;
@@ -1471,7 +1117,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: rgba(255, 255, 255, 0.72);
 }
 
-/* Гарчиг — 32px (утас) → 72px (том дэлгэц). Дэлгэцийг дийлдэггүй, гэхдээ хүчтэй. */
 .hero__title {
   margin: 0;
   font-size: clamp(2rem, 4.2vw, 4.5rem);
@@ -1498,7 +1143,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   margin-top: clamp(20px, 2.8vh, 36px);
 }
 
-/* Товчнууд — авсаархан, машинаас илүү анхаарал татахгүй */
 .hero__btn {
   display: inline-flex;
   align-items: center;
@@ -1512,9 +1156,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
-/* Үндсэн үйлдэл — дүүргэсэн JETOUR улаан. Цагаан текст #E20A17 дээр
-   4.90:1 (14px/600 — AA-гийн 4.5 босгыг давна). Хоёрдогч нь зөвхөн
-   тойрогтой: хоёр товч ижил жинтэй өрсөлдөхгүй. */
 .hero__btn--red {
   background: #E20A17;
   color: #FFFFFF;
@@ -1535,7 +1176,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: #FFFFFF;
 }
 
-/* Сум — жижиг, нам гүм */
 .hero__arrow {
   position: absolute;
   top: 50%;
@@ -1560,7 +1200,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: #FFFFFF;
 }
 
-/* Индикатор — нимгэн прогресс зурвас */
 .hero__dots {
   position: absolute;
   bottom: clamp(20px, 3vh, 34px);
@@ -1599,40 +1238,19 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
-/* ============================================================
-   Нүүр — JETOUR загвар сонгогч (premium automotive configurator)
-
-   Геометр: толгой (нэр | үзүүлэлт) → том тайз → доод сонгогч.
-   Машинууд тайзан дээр давхарлаж байрлана; сонголт солигдоход зөвхөн
-   `transform`/`opacity` хөдөлнө — layout хэзээ ч дахин тооцогдохгүй.
-   ============================================================ */
 .mdlsel {
-  /* --- Студийн token систем ------------------------------------------
-     Хэмжилт: найман загварын кузовын дундаж гэрэлтэлт 0.038–0.246 буюу
-     БҮГД бараан. Цагаан/тод машин байхгүй тул дэвсгэрийг гүнзгийрүүлэхэд
-     загвар бүрийн тодрол САЙЖИРНА (эсрэгээр биш). Иймд өмнөх 1–2%-ийн
-     ялгааг орхиж, ойлгогдохуйц ΔL* 4–10 болгов.
-     Бүх өнгө нейтрал-сэрүүн, ханалт нь маш бага (RGB зөрүү ≤ 11). --- */
-  --mdl-studio-top: #E9ECEF;       /* орчны хана */
-  --mdl-studio-mid: #F7F8FA;       /* машины түвшин — хамгийн гэрэлтэй */
-  --mdl-studio-floor: #DFE3E8;     /* студийн шал */
-  --mdl-rail: #DCE0E6;             /* сонгогчийн бүс — тусдаа давхарга */
+  --mdl-studio-top: #E9ECEF;
+  --mdl-studio-mid: #F7F8FA;
+  --mdl-studio-floor: #DFE3E8;
+  --mdl-rail: #DCE0E6;
 
-  --mdl-text: #17181B;             /* --color-jetour-ink */
-  /* Шалны аяс гүнзгийрсэн тул хуучин #666C77 нь 3.6:1 болж AA унана.
-     #596270 нь хамгийн бараан гадаргуу (#DCE0E6) дээр ч 4.6:1 өгнө. */
+  --mdl-text: #17181B;
   --mdl-muted: #596270;
-  --mdl-line: #CBD2DA;             /* тонтой гадаргуу дээр харагдах заагч */
+  --mdl-line: #CBD2DA;
   --mdl-control: rgba(255, 255, 255, 0.72);
   --mdl-hover: #FFFFFF;
   --mdl-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --mdl-dur: 560ms;
-
-  /* Гурван давхарга — CSS арга барил нь бус, ОРЧИН нь мэдрэгдэх ёстой:
-       1. Машины ард зөөлөн гэрлийн талбар (radial) — кузовыг тусгаарлана.
-       2. Босоо аяс: хана → машины гэрэлтэй түвшин → шал → сонгогчийн бүс.
-          Шилжилт бүр олон цэгтэй тул 8-бит зурвасжилт үүсэхгүй.
-       3. Хажуугийн маш нарийн уналт — тайзны төв рүү анхаарал татна. */
   background:
     radial-gradient(88% 60% at 50% 45%, #FBFCFD 0%, rgba(251, 252, 253, 0) 72%),
     linear-gradient(
@@ -1655,26 +1273,10 @@ input[type="range"].range-jetour::-moz-range-thumb {
     );
   padding-block: clamp(1.25rem, 2.15vw, 2.5rem);
   overflow: hidden;
-
-  /* Машины хайрцгийн өргөн — гурван хязгаарын хамгийн бага нь: дээд хэмжээ,
-     дэлгэцийн өргөн, БОЛОН үлдэж буй босоо зай. Сүүлийнх нь хэсгийг ямар ч
-     өндөртэй цонхон дээр нэг дэлгэцэнд багтаана.
-
-     78vw → 84vw (≈+8%): машин бол энэ хэсгийн гол баатар, түүнийг томруулах
-     нь хамгийн шууд арга. Босоо нөөцийг 24rem → 25rem болгов — толгойд
-     «Дэлгэрэнгүй үзэх» нэмэгдсэн тул. */
-  /* Нэрийн тэмдэг (`.mdlsel__marks`): БҮХ загварт ИЖИЛ өндөр — машины
-     өргөний 8.8%. Хамгийн урт X70 PLUS (10.8:1) утсанд ч 94vw-д багтах
-     дээд хэмжээ нь энэ (0.94 / 10.8 ≈ 0.087). Дээд ирмэг нь дээврээс
-     6%-ийн ДЭЭР тул доод ~1/3-ийг дээвэр халхална (jetourglobal зарчим).
-     Тайзанд дээр нь `--mark-k` (3%) амьсгал нэмнэ. */
   --mark-cap: 0.088;
   --mark-lift: 0.06;
   --mark-k: 0.03;
   --car-w: min(1280px, 84vw, max(320px, (100svh - 28rem) / (1 / 2.55 + var(--mark-k))));
-  /* Бүх хажуу зургийн хамгийн НАРИЙН харьцаа 2.571 (G700 / T1 PHEV). Түүнээс
-     нарийн байхад `contain` дээр машин БҮР өргөнөөрөө дүүрч, ижил уртад
-     харагдана — загвар солиход хэмжээ нь үсрэхгүй. */
   --car-ar: 2.55;
 }
 
@@ -1714,7 +1316,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   outline-offset: 3px;
 }
 
-/* Тоо, шошго тус бүр нэг шугамд тэгширнэ. */
 .mdlsel__metrics {
   display: grid;
   grid-auto-flow: column;
@@ -1726,7 +1327,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   text-align: center;
 }
 
-/* DOM нь нэр → утга (dl семантик); харагдац нь эргэж, том тоо дээрээ гарна */
 .mdlsel__metric {
   display: grid;
   grid-template-rows: subgrid;
@@ -1734,7 +1334,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   min-width: 0;
 }
 
-/* DOM дараалал нь нэр → утга (dl семантик), харагдац нь эргэнэ */
 .mdlsel__metric-value {
   grid-row: 1;
 }
@@ -1754,8 +1353,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   white-space: nowrap;
 }
 
-/* Тоолж буй тоо. `inline-block` — `transform` нь inline элементэд үйлчлэхгүй.
-   Өргөн нь `tabular-nums`-аас тогтвортой тул орон нэмэгдсэн ч нэгж чичрэхгүй. */
 .mdlsel__metric-num {
   display: inline-block;
   will-change: transform;
@@ -1763,8 +1360,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
 
 .mdlsel__metric-unit {
   margin-left: 4px;
-  /* Нэгж нь тооны 0.44 хувь — гэхдээ жижиг дэлгэцэнд 9px хүртэл буурдаг
-     байсан тул доод хязгаар тавив. */
   font-size: max(10.5px, 0.44em);
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -1785,44 +1380,26 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: var(--mdl-muted);
 }
 
-/* --- Тайз ---
-   Тайз нь ДЭЛГЭЦ ДҮҮРЭН (100vw) бөгөөд зөвхөн ирмэг дээрээ таслана. Ингэснээр
-   машин "үл үзэгдэх хана"-нд алга болохгүй, дэлгэцийн ирмэгээр жинхэнэ гарч
-   явна (reference сайтынхтай адил). Машин өөрөө голдоо `--car-w` өргөнтэй. */
 .mdlsel__stage {
   position: relative;
-  /* Толгой ↔ тайз: CTA нэмэгдсэн тул давхар зай үүсэхээс сэргийлж бага
-     зэрэг хумив (30 → 20px дээд хязгаар). */
   margin-top: 0;
-  /* Бүтэн өргөн — эцэг контейнерээс мулталж, цонхны хоёр ирмэг хүртэл */
   width: 100vw;
   margin-inline: calc(50% - 50vw);
   height: calc(var(--car-w) / var(--car-ar) + var(--car-w) * var(--mark-k));
   overflow: hidden;
 }
 
-/* --- Нэрийн тэмдэг — машины АРД ---
-   jetourglobal.com-ын нүүрний загвар сонгогчийг задалж авсан зарчим:
-     · тэмдэг бүр давхарлан байрлана; идэвхтэй нь animate.css-ийн `zoomIn`
-       (0.3 → 1, хагаст нь бүрэн тод), гарч яваа нь `zoomOut`, 1с;
-     · `transform-origin: top` — дээд ирмэгээсээ томорно;
-     · машин DOM-д ДАРАА нь тул тэмдгийн доод хагасыг дээвэр нь халхална.
-   Тэнд цагаан 60%-ийн тунгалаг PNG; манайд саарал дэвсгэр хэвээр, тэмдэг
-   нь хар (`--mark-op`). Урт нэр (X70 PLUS) дэлгэцийн 94%-д багтана. */
 .mdlsel__marks {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
+
 .mdlsel__mark {
-  /* Хамгаалалт: ямар ч дэлгэцэнд 94vw-ээс өргөн болохгүй (ердийн үед
-     `--mark-cap` л үйлчилнэ — бүгд ижил өндөр). */
   --mark-h: min(calc(var(--car-w) * var(--mark-cap)), calc(94vw / var(--mark-ar)));
   position: absolute;
   left: 0;
   right: 0;
-  /* Дээд ирмэг = дээвэр − 0.05×өргөн. Машин тайзны ёроолд (утсанд
-     `--mdl-stage-floor`-ын дээр) зогсдог тул доороос тооцно. */
   top: calc(100% - var(--mdl-stage-floor, 0px) - var(--car-w) * (var(--roof) + var(--mark-lift)));
   height: var(--mark-h);
   width: auto;
@@ -1833,16 +1410,16 @@ input[type="range"].range-jetour::-moz-range-thumb {
   user-select: none;
   -webkit-user-drag: none;
 }
+
 .mdlsel[data-revealed] .mdlsel__mark[data-state="in"] {
   opacity: var(--mark-op, 1);
   animation: mdlsel-mark-in 1s both;
 }
+
 .mdlsel[data-revealed] .mdlsel__mark[data-state="out"] {
   animation: mdlsel-mark-out 1s both;
 }
-/* Машины нүхгүй дүрс — шилээр тэмдэг нэвт харагдахаас сэргийлнэ.
-   Өнгө нь машины түвшний дэвсгэр (`--mdl-studio-mid`) тул тунгалаг шил
-   урьдынх шигээ харагдана. Ирмэг нь 2px хумигдсан — машинаас цухуйхгүй. */
+
 .mdlsel__matte {
   position: absolute;
   inset: 0;
@@ -1851,23 +1428,24 @@ input[type="range"].range-jetour::-moz-range-thumb {
   mask: var(--matte) center bottom / contain no-repeat;
   pointer-events: none;
 }
+
 @keyframes mdlsel-mark-in {
   from { opacity: 0; transform: scale3d(0.3, 0.3, 0.3); }
   50% { opacity: var(--mark-op, 1); }
   to { opacity: var(--mark-op, 1); transform: none; }
 }
+
 @keyframes mdlsel-mark-out {
   from { opacity: var(--mark-op, 1); transform: none; }
   50% { opacity: 0; transform: scale3d(0.3, 0.3, 0.3); }
   to { opacity: 0; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .mdlsel .mdlsel__mark[data-state="in"] { opacity: var(--mark-op, 1); animation: none !important; transform: none; }
   .mdlsel .mdlsel__mark[data-state="out"] { animation: none !important; opacity: 0; }
 }
 
-/* Ширээний дэлгэц: хэсэг цэсний доорх бүтэн дэлгэцийг эзэлж, агуулгаа
-   босоо голлуулна (jetourglobal-д `h-svh`). */
 @media (min-width: 768px) {
   .mdlsel {
     min-height: calc(100svh - 4rem);
@@ -1881,30 +1459,17 @@ input[type="range"].range-jetour::-moz-range-thumb {
   position: absolute;
   top: 0;
   bottom: 0;
-  /* Голлуулах нь margin-аар — ингэснээр `transform` нь ЗӨВХӨН анимацийнх
-     болж, WAAPI-ийн keyframe-үүд цэвэр байна. */
   left: 50%;
   width: var(--car-w);
   margin-left: calc(var(--car-w) / -2);
-  /* Замыг WAAPI зурна (`models.tsx`). Энд зөвхөн эцсийн байрлал —
-     CSS transition ЗОРИУДААР байхгүй: `transition-duration: 0.01ms` гэсэн
-     хүртээмжийн ерөнхий дүрэмд баригдаж, гулсалт алга болохоос сэргийлнэ. */
   will-change: transform;
 }
 
-/* Кузов + дугуйн НЭГДСЭН хайрцаг.
-   Хайрцгийн харьцаа = эх зургийн харьцаа тул зураг яг дүүрнэ; улмаар дугуйн
-   хувиар өгсөн байрлал (`--wx/--wy`) машины зурган дээрх бодит дугуйтай
-   дэлгэцийн ямар ч хэмжээнд таарна. Доогуураа тэгшилсэн тул машин бүр нэг
-   шугам дээр зогсоно — солиход дээш/доош үсрэхгүй. */
 .mdlsel__carbox {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  /* Дээгүүр аваачихад маш даруухан томрох — "энэ дарагдана" гэдгийг
-     ойлгуулах хэмжээнд л. `.mdlsel__car`-ын WAAPI шилжилттэй мөргөлдөхгүй:
-     өөр элемент дээр байна. */
   transition: transform var(--mo-slow) var(--ease-out);
 }
 
@@ -1914,15 +1479,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
-/* --- Хүрэлцэх сүүдэр ---
-   Машиныг «шалан дээр тавьдаг» ганц зүйл. Хэмжээ/байрлалыг нь `models.tsx`
-   дугуйн зангуунаас тооцож `--gx/--gy/--gw/--gh`-аар өгнө — загвар бүрт өөр.
-
-   Зориудаар ЗӨӨЛӨН: төв нь ердөө 0.22 хар, 76%-д бүрэн уусна. Тодорхой
-   ирмэгтэй сүүдэр нь наасан зураг мэт харагддаг; энэ нь орчны гэрэлтүүлэг
-   мэт л мэдрэгдэнэ. Нэмэлт `blur` шүүлтүүр ХЭРЭГЛЭЭГҮЙ — градиент өөрөө
-   зөөлөн бөгөөд шүүлтүүр нь шилжилтийн үед давхарга растержуулж, гүйцэтгэл
-   унагана. */
 .mdlsel__ground {
   position: absolute;
   left: var(--gx);
@@ -1940,7 +1496,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   pointer-events: none;
 }
 
-/* Машиныг бүхэлд нь дэлгэрэнгүй рүү хөтлөх холбоос (харагдах дүрсгүй) */
 .mdlsel__carlink {
   position: absolute;
   inset: 0;
@@ -1956,29 +1511,18 @@ input[type="range"].range-jetour::-moz-range-thumb {
   -webkit-user-drag: none;
 }
 
-/* --- Дугуй ---
-   Кузовын хайрцгийн ДОТОР байрлана: хэвтээ шилжилтийг эцгээсээ өвлөх тул
-   тусад нь зөөх шаардлагагүй — зөвхөн өөрийн эргэлт нэмэгдэнэ.
-   `translate(-50%, -50%)` нь төвийг нь `--wx/--wy` цэг дээр яг тавина,
-   `transform-origin: center center` нь тэнхлэгээрээ эргүүлнэ. */
 .mdlsel__wheel {
   position: absolute;
   left: var(--wx);
   top: var(--wy);
   width: var(--ww);
   height: var(--wh);
-  /* `--roll` — чирэх явцын өнхрөлт (машинаас өвлөнө). Шилжилтийн үед
-     WAAPI өөрөө удирдах тул энэ утга нөлөөлөхгүй. */
   transform: translate(-50%, -50%) rotate(var(--roll, 0deg));
   transform-origin: center center;
   will-change: transform;
   pointer-events: none;
 }
 
-/* --- Доод сонгогч — jetourglobal-ын thumbs swiper-ийн хэмжээ ---
-   Тэдний дэлгэцийн зурагнаас хэмжсэн (өргөний хувиар): нэг зүйлийн алхам
-   13.2%, машин 8.4%, бөөрөнхий сум 3.3%, машин ↔ нэр ~2.1%. Хүрээ, доогуур
-   зураас байхгүй — идэвхгүй нь бүдэг, идэвхтэй нь бүрэн тод. */
 .mdlsel__rail {
   margin-top: clamp(16px, 2.6svh, 30px);
   display: grid;
@@ -2018,9 +1562,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   cursor: default;
 }
 
-/* Нэг дэлгэцэнд ЯГ 5 бүтэн загвар (jetourglobal: slides-per-view 5, утсанд
-   3). Гараар гүйлгэхэд ч `mandatory` snap нь бүтэн зүйл дээр зогсооно —
-   ирмэг дээр хагас машин хэзээ ч үлдэхгүй. */
 .mdlsel__thumbs {
   --per-view: 5;
   display: flex;
@@ -2029,8 +1570,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   scroll-snap-type: x mandatory;
 }
 
-/* Багтвал голлоно, багтахгүй бол эхнээсээ гүйнэ (`justify-content: center`
-   нь халих үед эхний зүйлсийг хүрэх боломжгүй болгодог). */
 .mdlsel__thumb:first-child {
   margin-left: auto;
 }
@@ -2070,8 +1609,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   opacity: 1;
 }
 
-/* Нэр — tagline шиг том, энгийн бичиг (тэнд .26rem). Идэвхгүй нь бүдэг
-   саарал — 50%-ийн тунгалагшил цайвар дэвсгэр дээр уншигдахгүй болдог. */
 .mdlsel__thumb-name {
   font-size: clamp(15px, 1.45vw, 27px);
   font-weight: 500;
@@ -2086,14 +1623,11 @@ input[type="range"].range-jetour::-moz-range-thumb {
 }
 
 @media (max-width: 900px) {
-  /* `--car-ar`-ыг энд СОЛИХГҮЙ: 2.55-аас өргөн болмогц G700 / T1 PHEV
-     (2.571) өндрөөрөө багтаж, бусдаасаа богино харагдана. */
   .mdlsel {
     --car-w: min(1180px, 93vw);
   }
 }
 
-/* Утсан дээр загвар сонгогч толгойн цэсний доорх дэлгэцийг дүүргэнэ. */
 @media (max-width: 767.98px) {
   .mdlsel {
     --mdl-pad: clamp(16px, 5.12vw, 24px);
@@ -2232,7 +1766,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   box-shadow: 0 18px 40px -26px rgba(23, 24, 27, 0.35);
 }
 
-/* Бүх загварт ижил хэмжээст талбай — машины харагдац нормчлогдоно */
 .vcard__media {
   position: relative;
   aspect-ratio: 5 / 3;
@@ -2281,8 +1814,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: #111111;
 }
 
-/* Stretched link — картын аль ч хэсгийг дарж болно, гэхдээ доторх
-   товчнууд (z-index 3) дээгүүр үлдэнэ. */
 .vcard__link::after {
   content: "";
   position: absolute;
@@ -2322,23 +1853,9 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: #E20A17;
 }
 
-/* ============================================================
-   Premium Features — кинематик хэвтээ карусель (загварын хуудас)
-   Голд том актив зураг, хажуу талд хөрш зураг хэсэгчлэн.
-
-   Геометр нь бүхэлдээ `--pf-w` (актив слайдын өргөн, stage-ийн %) дээр
-   тулгуурлана. Слайд бүр stage-ийн голоос `--pf-offset × (100% + gap)`-аар
-   шилждэг тул хажуугийн зурвасын өргөн ((100% − --pf-w) / 2 − gap) өөрөө
-   гарна. Stage-ийн `aspect-ratio` = 1 / (--pf-w × 9/16) — ингэснээр актив
-   зураг яг 16:9 хэвээр, машин хэзээ ч тэлэхгүй/сунахгүй.
-   ============================================================ */
 .x50pf {
-  /* Актив зургийн өргөн. 88% → 94%: зураг мэдэгдэхүйц томорч, хажуугийн
-     зургийн цухуйлт (энэ хэсгийн ГОЛ онцлог) хэвээр үлдэнэ. */
   --pf-w: 94%;
   --pf-gap: 12px;
-  /* Хажуугийн зураг: 0.97 → 1 (актив болоход бага зэрэг "нээгдэнэ").
-     Хэмжээ нь голоосоо агшдаг тул харагдах зай = --pf-gap + шингэсэн хэсэг. */
   --pf-scale: 0.97;
   --pf-nav-size: 46px;
   --pf-nav-x: 10px;
@@ -2352,9 +1869,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   overflow: hidden;
 }
 
-/* --- Толгой --- */
-/* Толгой нь Технологийн хэсэгтэй НЭГ систем: голлосон, хөнгөн жинтэй.
-   Нэг хуудсан дээр хоёр өөр гарчгийн маяг байвал тогтворгүй харагдана. */
 .x50pf__head {
   margin-inline: auto;
   width: min(1560px, 94vw, 100vw - 40px);
@@ -2373,9 +1887,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
 }
 
 .x50pf__title {
-  /* Мөрийн хязгаар нь ГАРЧИГТ өөрт нь: толгой элемент дээр `ch` тавибал
-     ЭЦГИЙН фонтоор (16px) тооцогдож, 52px гарчиг цаг бусаар хоёр мөр
-     болдог ("ДОТООД / ОРЧИН").  нь голлуулна. */
   margin: 0 auto;
   max-width: 22ch;
   font-size: clamp(28px, 4.6vw, 52px);
@@ -2396,7 +1907,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: var(--pf-body);
 }
 
-/* --- Карусель --- */
 .x50pf__carousel {
   position: relative;
 }
@@ -2405,14 +1915,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   position: relative;
   margin-inline: auto;
   width: min(1560px, 94vw, 100vw - 40px);
-  /* Утас: зураг (16:9) + доорх текст.
-     Өмнө 116vw (375px-д 435px) байсан ч агуулгын хамгийн их нь 381px —
-     103px цагаан хоосон зай гардаг байв. Одоо 104vw (390px): хамгийн урт
-     слайдад 9px амьсгал үлдэнэ.
-
-     Мөрийн хязгаарлалт (line-clamp) ХЭРЭГЛЭХГҮЙ: тайлбар 119–175 тэмдэгт
-     тул 3 мөрөнд багтахгүй, "…" болж тасардаг байв. Агуулга бүтэн байх нь
-     хэдэн пиксел зайнаас чухал. */
   height: clamp(370px, 104vw, 620px);
   outline-offset: 6px;
 }
@@ -2425,9 +1927,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   margin-left: calc(var(--pf-w) / -2);
   display: flex;
   flex-direction: column;
-  /* 100% нь слайдын өөрийн өргөн — offset тус бүр нэг слайд + gap */
-  /* `--pf-drag` — чирэх явцын px шилжилт (stage-ээс өвлөнө). Индекс биш тул
-     тусад нь нэмнэ: слайд хуруу дагаж хөдөлж, тавихад 0 болно. */
   transform: translateX(
       calc(var(--pf-offset) * (100% + var(--pf-gap)) + var(--pf-drag, 0px))
     )
@@ -2463,7 +1962,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   overflow: hidden;
   border-radius: var(--pf-radius);
   background: #F5F5F6;
-  /* Голын том зурагт зөөлөн премиум гүн — тайзнаас "хөвж" гарах мэдрэмж */
   box-shadow: 0 18px 40px -28px rgba(23, 24, 27, 0.30);
 }
 
@@ -2471,7 +1969,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   object-fit: cover;
 }
 
-/* Уншигдацын gradient — зөвхөн текст зураг дээр байх үед (≥640px) */
 .x50pf__scrim {
   position: absolute;
   inset-inline: 0;
@@ -2489,18 +1986,12 @@ input[type="range"].range-jetour::-moz-range-thumb {
   transition: opacity 500ms var(--ease-out);
 }
 
-/* --- Слайдын текст: утсанд зургийн доор, ≥640px-д зураг дээр ---
-   Зөвхөн актив слайдын текст харагдана: хажуугийн зурвасаас тасархай
-   өгүүлбэр цухуйхгүй. */
 .x50pf__copy {
   min-height: 0;
   padding: clamp(12px, 2.8vw, 18px) 2px 0;
   opacity: 0;
 }
 
-/* Текстийн зөөлөн мандалт. `x50pf` (хөрш цухуйсан карусель) хэрэглэнэ.
-   `x50tech` нь зураг+текстийг НЭГ мөрөөр хамт шилжүүлдэг болсон тул
-   тэнд хэрэглэхээ больсон, гэхдээ нэрийг хөндөөгүй. */
 @keyframes x50tech-copy-in {
   from {
     opacity: 0;
@@ -2512,8 +2003,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
-/* Зураг сууж байх зуур текст нь дараа орж ирнэ: нэр → өгүүлбэр 70мс зөрүүтэй.
-   Технологийн хэсэгтэй ижил хэмнэл — хуудасны хөдөлгөөн нэг гартай болно. */
 .x50pf__slide.is-active .x50pf__copy {
   opacity: 1;
 }
@@ -2549,7 +2038,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: var(--pf-body);
 }
 
-/* --- Сум — нимгэн цагаан сум, бараан нейтрал суурь --- */
 .x50pf__nav {
   position: absolute;
   top: 50%;
@@ -2570,9 +2058,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
     transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Утсанд текст зургийн доор байдаг тул сумыг stage-ийн голд биш, зургийн
-   голд тааруулна. Зургийн өндөр = stage өргөн (94vw) × --pf-w (88%) × 9/16
-   = 46.5vw; түүний хагас нь 23.25vw. (<640px-д 94vw < 1560px тул тогтмол.) */
 .x50pf__nav {
   top: 23.25vw;
 }
@@ -2602,7 +2087,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   transform: translate(2px, -50%);
 }
 
-/* --- Тоолуур --- */
 .x50pf__foot {
   margin-inline: auto;
   width: min(1560px, 94vw, 100vw - 40px);
@@ -2612,8 +2096,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   justify-content: center;
 }
 
-/* Тоолуур ("01 / 05") илүүц: зурвас өөрөө байрлалыг заана. Дэлгэц уншигчид
-   зориулсан мэдэгдэл нь доор `role="status"`-аар тусад нь гарна. */
 .x50pf__counter {
   display: none;
 }
@@ -2634,9 +2116,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: #C5C8CC;
 }
 
-/* Технологийн хэсэгтэй ижил: зүүнээс дүүрдэг үргэлжилсэн зурвас.
-   Өргөн нь актив зургийн өргөнтэй (`--pf-w`) тэнцэнэ — зурвас нь тухайн
-   зургийн "хэр үзсэн" хэмжүүр гэдэг нь харцаар мэдэгдэнэ. */
 .x50pf__progress {
   display: flex;
   gap: 0;
@@ -2646,7 +2125,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
 
 .x50pf__seg {
   flex: 1 1 0;
-  /* Товшилтын бай 44px, харагдах зузаан 6px (өмнө 17×14 — хуруунд жижиг) */
   height: 44px;
   display: flex;
   align-items: center;
@@ -2665,14 +2143,11 @@ input[type="range"].range-jetour::-moz-range-thumb {
   transition: background-color var(--mo-base) ease;
 }
 
-/* Идэвхтэй ба түүнээс ӨМНӨХ бүх хэсэг өнгөтэй — "хэр үзсэн" нь харагдана.
-   Зөвхөн идэвхтэйг өнгөлбөл зурвас дундуур нүх шиг харагдана. */
 .x50pf__seg[aria-current="true"]::before,
 .x50pf__seg:has(~ .x50pf__seg[aria-current="true"])::before {
   background: #E2231A;
 }
 
-/* --- ≥640px: текст зураг дээр, stage нь актив зургаас өндрөө авна --- */
 @media (min-width: 640px) {
   .x50pf {
     --pf-w: 84%;
@@ -2683,8 +2158,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
     --pf-body: rgba(255, 255, 255, 0.86);
     --pf-kicker: rgba(255, 255, 255, 0.74);
   }
-
-  /* Толгой нь секцийн цагаан дэвсгэр дээр — өнгө нь ink хэвээр */
   .x50pf__head {
     --pf-ink: #17181B;
     --pf-body: #54585F;
@@ -2692,7 +2165,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 
   .x50pf__stage {
-    /* 16 / (--pf-w × 9) — актив зураг яг 16:9 (0.84 → 2.116) */
     height: auto;
     aspect-ratio: 2.116;
   }
@@ -2722,7 +2194,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 
   .x50pf__nav {
-    /* Актив ба хажуугийн зургийн зааг дээр — бага зэрэг давхарлана */
     top: 50%;
     --pf-nav-x: calc(50% - var(--pf-w) / 2 - var(--pf-nav-size) / 2);
   }
@@ -2737,7 +2208,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 
   .x50pf__stage {
-    /* 0.76 → 2.339 */
     aspect-ratio: 2.339;
   }
 }
@@ -2750,13 +2220,10 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 
   .x50pf__stage {
-    /* 0.67 → 2.654 (1560px өргөнд ≈ 588px өндөр) */
     aspect-ratio: 2.654;
   }
 }
 
-/* Хөдөлгөөн мэдрэмтгий хэрэглэгчид — масштаб/шилжилтгүй, зөвхөн солигдоно
-   (transition-ийг base layer дээр аль хэдийн 0.01ms болгосон). */
 @media (prefers-reduced-motion: reduce) {
   .x50pf {
     --pf-scale: 1;
@@ -2772,143 +2239,25 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
-.x50pf--original-art {
-  padding-block: clamp(2.75rem, 5vw, 5.5rem);
-}
-
-.x50pf--original-art .x50pf__stage {
-  display: grid;
-  grid-template: auto / minmax(0, 1fr);
-  height: auto;
-  aspect-ratio: auto;
-}
-
-.x50pf--original-art .x50pf__slide {
-  position: relative;
-  inset-block: auto;
-  display: grid;
-  grid-area: 1 / 1;
-  grid-template: auto / minmax(0, 1fr);
-}
-
-.x50pf--original-art .x50pf__slide.is-near {
-  opacity: 1;
-}
-
-.x50pf--original-art .x50pf__slide.is-active {
-  transform: translateX(var(--pf-drag, 0px));
-}
-
-.x50pf--original-art .x50pf__media {
-  grid-area: 1 / 1;
-  aspect-ratio: 16 / 9;
-  background: #96B2CD;
-  box-shadow: none;
-}
-
-.x50pf--original-art .x50pf__img {
-  object-fit: contain;
-}
-
-.x50pf--original-art .x50pf__copy {
-  --pf-ink: #FFF;
-  --pf-body: #F0F1F3;
-  position: relative;
-  grid-area: 1 / 1;
-  align-self: end;
-  inset: auto;
-  z-index: 2;
-  padding: clamp(1.25rem, 2.5vw, 2.5rem);
-  background: transparent;
-  transform: none;
-  pointer-events: none;
-}
-
-.x50pf--original-art .x50pf__feature-title {
-  font-size: clamp(1.25rem, 2.1vw, 2rem);
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.x50pf--original-art .x50pf__text {
-  margin-top: 0.5rem;
-  max-width: 60ch;
-  font-size: clamp(0.875rem, 1.1vw, 1rem);
-  line-height: 1.5;
-}
-
-.x50pf--original-art .x50pf__slide.is-active :is(.x50pf__feature-title, .x50pf__text) {
-  animation: none;
-}
-
-.x50pf--original-art .x50pf__nav {
-  grid-area: 1 / 1 / 2 / 2;
-  top: 50%;
-}
-
-@media (max-width: 639px) {
-  .x50pf--original-art .x50pf__media {
-    aspect-ratio: 4 / 5;
-  }
-
-  .x50pf--original-art .x50pf__img {
-    object-position: center 22%;
-  }
-
-  .x50pf--original-art .x50pf__nav {
-    top: 35%;
-  }
-}
-
-
-/* ============================================================
-   ТЕХНОЛОГИ — слайдер (десктоп ба утас нэг зохиомжтой)
-
-    • Толгой ГОЛЛОНО: том том үсэг, ХӨНГӨН жин (400), доор нэг мөр тайлбар.
-    • Десктоп — зүүнд том зураг, баруунд нэр ба өгүүлбэр (тэнхлэгээр голлоно).
-    • Утас — зургийн карт, доор нь голлосон нэр/өгүүлбэр.
-    • Сум нь зургийн хажууд; байрлалыг зүүнээс дүүрдэг зурвас заана.
-
-   ХӨДӨЛГӨӨН (гол шаардлага):
-    1. Чиглэлтэй: баруун тийш дарвал шинэ зураг БАРУУН булангаас гүйж орж,
-       хуучин нь зүүн тийш гарна. Зүүн тийш дарвал эсрэгээр. Слайд бүр
-       идэвхтэйгээсээ хамгийн дөт талд байрладаг тул чиглэл нь үргэлж зөв
-       (`cyclicOffset`) — цикл эргэлтэд ч бүх слайдаар ухарч буцахгүй.
-    2. Гүн: зураг слайдаасаа удаан хөдөлнө (parallax) — хавтгай гулсалт биш.
-    3. Текст нь зурагтай ХОЛБООТОЙ: зураг ирж суусны дараа нэр → өгүүлбэр
-       жижиг зөрүүтэйгээр (0 / 70мс) дээшээ гарч ирнэ. Ингэснээр "зураг
-       ирлээ, дараа нь түүний тайлбар" гэсэн шалтгаан-үр дагаврын мэдрэмж
-       үүснэ.
-    4. Хугацаа: слайд 620мс (жинтэй, automotive хэмнэл), текст 460мс.
-       Хөдөлгөөн мэдрэмтгий үед зөвхөн чиглэл үлдэж, текстийн эффект унтарна.
-   ============================================================ */
 .x50tech {
   --tech-ink: #17181B;
   --tech-muted: #54585F;
   --tech-line: #E7E7EA;
   --tech-slide: 660ms;
   --tech-ease: cubic-bezier(0.4, 0.01, 0.22, 1);
-  /* Кадрын харьцаа — ЭХ ЗУРГИЙНХ, компонентоос дамжина (тайралт 0%).
-     Анхдагч 1.89 нь X50-ийн эх зурагтай тохирно. */
   --tech-aspect: 1.89;
   background: #FFFFFF;
-  /* Editorial feature хэсэг — hero биш тул нягт (өмнө 56–116px байсан) */
   padding-block: clamp(40px, 4.6vw, 76px);
 }
 
-/* --- Толгой: голлосон, хөнгөн жинтэй --- */
 .x50tech__head {
-  /* Гарчиг ба композицийн хооронд хяналттай зай (өмнө 24–44px) */
   margin: 0 auto clamp(16px, 2.2vw, 30px);
   text-align: center;
 }
 
 .x50tech__title {
-  /* Мөрийн хязгаар нь гарчигт өөрт нь (толгой дээр `ch` тавибал эцгийн
-     фонтоор тооцогдоно).  нь голлуулна. */
   margin: 0 auto;
   max-width: 22ch;
-  /* Гарчгийн хөнгөн жин, тогтмол мөрийн зай. */
   font-size: clamp(28px, 4.6vw, 52px);
   font-weight: 400;
   line-height: 1.02;
@@ -2927,11 +2276,9 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: var(--tech-muted);
 }
 
-/* --- Тайз: слайд бүр дээр дээрээ, идэвхтэй нь голд --- */
 .x50tech__list {
   position: relative;
   overflow: hidden;
-  /* Өндөр = зургийн карт + текстийн зай (утас). Десктоп дээр доор дарагдана. */
   min-height: calc((100vw - 40px) / var(--tech-aspect) + 150px);
 }
 
@@ -2945,19 +2292,15 @@ input[type="range"].range-jetour::-moz-range-thumb {
   will-change: transform;
 }
 
-/* --- Зураг --- */
 .x50tech__media {
   position: relative;
   flex: 0 0 auto;
   width: 100%;
-  /* Эх зургуудын харьцаа — тайрахгүй */
   aspect-ratio: var(--tech-aspect);
   overflow: hidden;
   background: #F5F5F6;
 }
 
-/* Гүний давхарга: зураг слайдаасаа удаан хөдөлнө.
-   Хэвтээ 8%-ийн зөрүүг нөхөхийн тулд 116% өргөнтэй, зүүн -8%. */
 .x50tech__parallax {
   position: absolute;
   top: 0;
@@ -2972,7 +2315,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   object-fit: cover;
 }
 
-/* --- Текст --- */
 .x50tech__copy {
   min-width: 0;
   text-align: center;
@@ -2994,24 +2336,13 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: var(--tech-muted);
 }
 
-/* НЭГДСЭН ХӨДӨЛГӨӨН — зураг ба текст НЭГ editorial слайд болж хамт шилжинэ.
-   Өмнө нь текст 250/320мс сааталтай тусад нь мандаж, гарах текст нь шууд
-   алга болдог тул "зураг өөрчлөгдөхөд хуучин текст үлдсэн" мэдрэмж төрдөг
-   байв. Одоо мөр бүхэлдээ (зураг + текст) translate-ээр нүүнэ: гарах ба орох
-   нь ижил хэмнэлтэй, синхрон. Мөр нь ±100% тул хөрш слайдын текст кадраас
-   гадна байрлаж, харагдахгүй — тусад нь нуух шаардлагагүй. */
-
-/* --- Сум: зургийн хоёр захад --- */
 .x50tech__edge {
   position: absolute;
-  /* Зургийн картын босоо голд */
   top: calc((100vw - 40px) / var(--tech-aspect) / 2);
   transform: translateY(-50%);
   z-index: 3;
   display: grid;
   place-items: center;
-  /* Хөнгөн: нимгэн хүрээ, цайвар шилэн дэвсгэр, бараан сум.
-     Өмнө нь 44×56 хар тэгш дөрвөлжин зургийг дардаг байв. */
   width: 44px;
   height: 44px;
   border: 1px solid rgba(23, 24, 27, 0.14);
@@ -3023,7 +2354,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   transition: background-color var(--mo-fast) ease, border-color var(--mo-fast) ease;
 }
 
-/* Кадрын дотор талд суух — зургийн зах дээр дарагдахгүй */
 .x50tech__edge--prev {
   left: clamp(8px, 1.2vw, 16px);
 }
@@ -3047,7 +2377,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   outline-offset: 2px;
 }
 
-/* --- Прогресс: зүүнээс дүүрдэг үргэлжилсэн зурвас --- */
 .x50tech__progress {
   display: flex;
   gap: 0;
@@ -3056,7 +2385,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
 
 .x50tech__seg {
   flex: 1 1 0;
-  /* Товшилтын бай 44px, харагдах зузаан 6px */
   height: 44px;
   display: flex;
   align-items: center;
@@ -3066,9 +2394,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   cursor: pointer;
 }
 
-/* Нимгэн зурвас: 2px зам. Улаан нь ЗӨВХӨН идэвхтэй хэсэгт — өмнө нь
-   6px зузаан, идэвхтэйгээс өмнөх бүх хэсэг улаан байсан тул хэсгийн
-   хамгийн тод элемент болж, композицийг дарж байв. */
 .x50tech__seg::before {
   content: "";
   display: block;
@@ -3090,12 +2415,8 @@ input[type="range"].range-jetour::-moz-range-thumb {
   background: #E2231A;
 }
 
-/* ============================================================
-   ДЕСКТОП (≥1024px): зүүнд зураг, баруунд текст
-   ============================================================ */
 @media (min-width: 1024px) {
   .x50tech__list {
-    /* Зургийн өндөр (62% өргөний 1.89 харьцаа) — текст түүн дотор голлоно */
     min-height: calc((min(1280px, 94vw) * 0.62) / var(--tech-aspect));
   }
 
@@ -3119,9 +2440,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   .x50tech__text {
     max-width: 40ch;
   }
-
-  /* Сум нь зургийн ДОТОР талд, босоо голдоо. Хөнгөн хэвээр — өмнө нь
-     52×64 болж томроод зургийн захыг дардаг байв. */
   .x50tech__edge {
     top: 50%;
     width: 48px;
@@ -3131,8 +2449,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   .x50tech__edge--prev {
     left: 16px;
   }
-
-  /* Дараагийн сум нь зургийн БАРУУН захад (текстийн хажууд биш) */
   .x50tech__edge--next {
     left: calc(62% - 48px - 16px);
     right: auto;
@@ -3143,36 +2459,22 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
-/* ============================================================
-   360° КОНФИГУРАТОР — дижитал шоурүүм
-   ============================================================
-   Зарчим: машин л агуулга, UI нь зөвхөн удирдлага. Гарчиг жижиг, сонголт
-   авсаархан, дэвсгэр бараг мэдэгдэхгүй. Чимэглэл нэмэхийн оронд шатлал
-   болон зайгаар харагдац бүрдүүлэв.
-   ============================================================ */
 .spin {
   --spin-ink: #17181B;
   --spin-muted: #696F79;
   position: relative;
-  /* Эцэг контейнерээс мулталж, цонхны хоёр ирмэг хүртэл */
   width: 100vw;
   margin-inline: calc(50% - 50vw);
-  /* Студийн гэрэлтүүлэг: голоос зөөлөн гэрэл, доошоо арай гүнзгий шал.
-     Хоёулаа маш бага ялгаатай — "градиент" гэж мэдрэгдэхгүй. */
   background:
     radial-gradient(70% 55% at 50% 42%, #FFFFFF 0%, rgba(255, 255, 255, 0) 72%),
     linear-gradient(180deg, #FAFAFB 0%, #F4F5F7 64%, #ECEEF1 100%);
   padding-block: clamp(24px, 3vw, 44px) clamp(22px, 3vw, 40px);
-  /* Хэсэг ДЭЛГЭЦ ДҮҮРЭН: цэсний өндрийг хасаад үлдсэнийг бүхэлд нь эзэлнэ.
-     Өмнө нь агуулгын өндөр (473px) 669px цонхонд багтаж, дээр доор нь
-     196px хоосон зай үлдэж, хэсэг тал дундуур тасарсан мэт харагддаг байв. */
   min-height: calc(100svh - 64px);
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
-/* --- Загварын таних тэмдэг (§5): тод, гэхдээ машинтай өрсөлдөхгүй --- */
 .spin__id {
   width: min(1280px, 94vw, 100vw - 40px);
   margin-inline: auto;
@@ -3198,13 +2500,9 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: var(--spin-ink);
 }
 
-
-/* --- Тайз --- */
 .spin__stage {
   position: relative;
   width: 100%;
-  /* Гарчиг, өнгөний сонголтоос үлдсэн БҮХ зайг эзэлнэ. Зураг `contain` тул
-     машин өргөн/өндрийн алинд нь ч багтаж, хэзээ ч тайрагдахгүй. */
   flex: 1 1 auto;
   min-height: 0;
   touch-action: pan-y;
@@ -3213,6 +2511,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
 }
 
 .spin__stage.is-ready { cursor: grab; }
+
 .spin__stage.is-ready:active { cursor: grabbing; }
 
 .spin__stage:focus-visible {
@@ -3220,11 +2519,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   outline-offset: -3px;
 }
 
-/* Шалны нимгэн зууван шугам — тусдаа сүүдэр нэмэхгүй, эх зургийнхыг хадгална */
-/* Шал: 1px зууван ЗУРААС нь "зурсан дүрс" мэт уншигдаж, машин
-   цагаан дэвсгэр дээр "наасан PNG" мэт болгодог байв. Замын
-   оронд зөөлөн radial сүүдэр — дэвсгэртэй уусаж, машиныг газарт
-   байрлуулна (чимэг биш, grounding). */
 .spin__floor {
   position: absolute;
   left: 50%;
@@ -3251,16 +2545,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   pointer-events: none;
 }
 
-/* === Будаг солих шилжилт ===
-   Хэмжсэн үндэслэл: хоёр өнгийн кадр нь СИЛУЭТЭЭРЭЭ 0.000% зөрүүтэй буюу
-   пиксел түвшинд яг давхцдаг; зөвхөн биеийн 30.8% нь өнгөөр ялгаатай.
-   Дугуй, шил, сараалж, сүүдэр нь ИЖИЛ ПИКСЕЛ тул уусгалт тэдгээрийг
-   хөдөлгөж, сүүмэлзүүлж чадахгүй — зөвхөн будаг солигдоно.
-
-   Гэвч ЖИГД уусгалт нь "зураг солигдлоо" мэт мэдрэгддэг: бүх талбар нэгэн
-   зэрэг өөрчлөгддөг. Бодит будаг тэгдэггүй. Иймд маскаар ЧИГЛЭЛТЭЙ урсгал
-   үүсгэв — шинэ будаг хамар талаас сүүл рүү нэвт гүйнэ. Машин огт хөдлөхгүй;
-   зөвхөн будгийн давхарга нээгдэнэ. */
 .spin__frame.is-painting {
   animation: spin-paint-fade 240ms cubic-bezier(0.4, 0, 0.15, 1) both;
 }
@@ -3270,8 +2554,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   to   { opacity: 1; }
 }
 
-/* Маск дэмжигддэг хөтөчид уусгалтын оронд чиглэлтэй урсгал.
-   Ирмэг нь 30% өргөн зөөлрөлттэй тул шулуун шугам болж харагдахгүй. */
 @supports (mask-image: linear-gradient(#000, #000)) or (-webkit-mask-image: linear-gradient(#000, #000)) {
   .spin__frame.is-painting {
     animation: spin-paint-wipe 240ms cubic-bezier(0.4, 0, 0.15, 1) both;
@@ -3297,7 +2579,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
-/* --- Эхний удаагийн сэжүүр --- */
 .spin__hint {
   position: absolute;
   left: 50%;
@@ -3310,8 +2591,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   color: var(--spin-muted);
   white-space: nowrap;
   pointer-events: none;
-  /* Ҹмнө ±4px байсан — анхаарал татах шиг байв. ±2px нь чирэх боломжтойг
-     мэдэгдэх төдий — gimmick болохгүй. */
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -3329,7 +2608,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   50%      { transform: translateX(-50%) translateX(2px); }
 }
 
-/* --- Өнгөний сонголт: хүрээ, дэвсгэр, картгүй --- */
 .spin__colors {
   display: flex;
   flex-direction: column;
@@ -3344,7 +2622,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   gap: clamp(14px, 1.8vw, 24px);
 }
 
-/* Товч нь ≥44px хүрэлцэх талбай; харагдах цэг нь дотроо жижиг */
 .spin__swatch {
   width: 44px;
   height: 44px;
@@ -3363,9 +2640,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  /* Будгийн гадаргуу: дээрээс нимгэн гэрэл, доороос сүүдэр. Хавтгай нэг өнгө
-     биш, металлик будаг мэт мэдрэгдэнэ. Гаднаа маш нимгэн зураас — цагаан
-     будаг цагаан дэвсгэр дээр алга болохгүй. */
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.55),
     inset 0 -2px 3px rgba(0, 0, 0, 0.14),
@@ -3380,8 +2654,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
-/* Сонгогдсон: цэг арай томорч, зайтай нимгэн цагираг гарна.
-   Цагираг нь `box-shadow` тул зай эзлэхгүй — эгнээ хөдлөхгүй. */
 .spin__swatch[aria-pressed="true"] .spin__chip {
   transform: scale(1.16);
   box-shadow:
@@ -3407,8 +2679,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   animation: spin-name 300ms ease both;
 }
 
-/* Ачаалж байх үед нэр нь бага зэрэг бүдгэрч, "бэлдэж байна" гэдгийг
-   өнгөнөөс ГАДНА мэдрүүлнэ (§24 — зөвхөн өнгөөр мэдээлэхгүй) */
 .spin__colorname.is-pending {
   opacity: 0.5;
 }
@@ -3424,7 +2694,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   .spin__frame.is-painting { animation: none !important; }
 }
 
-/* --- Утас --- */
 @media (max-width: 767.98px) {
   .spin {
     padding-block: 26px 24px;
@@ -3436,8 +2705,6 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 
   .spin__stage {
-    /* Утсанд ч flex-ээр үлдсэн зайг эзэлнэ, гэхдээ хамгийн багадаа энэ
-       өндөртэй байна — эс бөгөөс намхан дэлгэц дээр машин хэт жижгэрнэ. */
     min-height: min(42svh, 100vw * 0.72);
   }
 
@@ -3455,18 +2722,12 @@ input[type="range"].range-jetour::-moz-range-thumb {
   }
 }
 
-/* ============================================================
-   360° — «Гадна тал / Салон» горим (салоны панорамтай загварт)
-   ============================================================
-   CHERY сайтын 360° хэсгийн бүтэц: гарчиг нүдэнд харагдахгүй, баруун
-   дээд буланд таб + «Үзүүлэлт». Салон горимд панорам хэсгийг бүтнээр
-   эзэлж, бичвэр цагаан болно. Гадна талын тайз зайгаа хадгална
-   (visibility) — горим солиход хэсгийн өндөр үсрэхгүй. */
 .spin--modes {
   --spin-fg: var(--spin-ink);
   --spin-dim: var(--spin-muted);
   --spin-rule: rgba(23, 24, 27, 0.16);
 }
+
 .spin--modes[data-mode="interior"] {
   --spin-fg: #fff;
   --spin-dim: rgba(255, 255, 255, 0.74);
@@ -3479,6 +2740,7 @@ input[type="range"].range-jetour::-moz-range-thumb {
   flex: 1 1 auto;
   min-height: 0;
 }
+
 .spin--modes[data-mode="interior"] .spin__ext { visibility: hidden; }
 
 html:has([data-interior-scroll-lock]),
@@ -3488,6 +2750,7 @@ body:has([data-interior-scroll-lock]) {
 }
 
 html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
+
 [data-interior-scroll-lock] .spin__cabin-canvas { touch-action: none; }
 
 .spin__top {
@@ -3501,6 +2764,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   justify-content: flex-end;
   pointer-events: none;
 }
+
 .spin__controls {
   display: flex;
   flex-direction: column;
@@ -3509,11 +2773,13 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   width: clamp(200px, 14vw, 240px);
   pointer-events: auto;
 }
+
 .spin__modes {
   display: flex;
   gap: 24px;
   border-bottom: 1px solid var(--spin-rule);
 }
+
 .spin__mode {
   position: relative;
   display: flex;
@@ -3534,6 +2800,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   color: var(--spin-dim);
   transition: color 240ms ease;
 }
+
 .spin__mode::after {
   content: "";
   position: absolute;
@@ -3546,9 +2813,13 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   transform-origin: left center;
   transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 .spin__mode:hover { color: var(--spin-fg); }
+
 .spin__mode[aria-selected="true"] { color: var(--spin-fg); font-weight: 600; }
+
 .spin__mode[aria-selected="true"]::after { transform: scaleX(1); }
+
 .spin__spec {
   display: flex;
   align-items: center;
@@ -3563,15 +2834,17 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   text-decoration: none;
   transition: background-color 180ms ease, color 180ms ease;
 }
+
 .spin__spec[hidden] { display: none; }
+
 .spin__spec:hover { background: var(--spin-fg); color: #fff; }
+
 .spin__mode:focus-visible,
 .spin__spec:focus-visible {
   outline: 2px solid var(--spin-fg);
   outline-offset: 2px;
 }
 
-/* --- Салон: панорам хэсгийг бүтнээр эзэлнэ --- */
 .spin__cabin {
   position: absolute;
   inset: 0;
@@ -3579,8 +2852,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   overflow: hidden;
   background: #0E0E10;
 }
-/* Зургийн дээд, доод захыг бараатгана — цагаан таб, сэжүүр цонхны
-   гэгээн (тэнгэр) дээр ч уншигдана. */
+
 .spin__cabin::before,
 .spin__cabin::after {
   content: "";
@@ -3590,16 +2862,19 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   z-index: 1;
   pointer-events: none;
 }
+
 .spin__cabin::before {
   top: 0;
   height: 200px;
   background: linear-gradient(180deg, rgba(14, 14, 16, 0.62), rgba(14, 14, 16, 0));
 }
+
 .spin__cabin::after {
   bottom: 0;
   height: 160px;
   background: linear-gradient(0deg, rgba(14, 14, 16, 0.55), rgba(14, 14, 16, 0));
 }
+
 .spin__cabin-canvas {
   position: absolute;
   inset: 0;
@@ -3611,15 +2886,16 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   opacity: 0;
   transition: opacity 360ms ease;
 }
+
 .spin__cabin-canvas.is-ready { opacity: 1; }
+
 .spin__cabin-canvas[data-dragging] { cursor: grabbing; }
+
 .spin__hint--cabin {
   z-index: 2;
   color: rgba(255, 255, 255, 0.86);
 }
 
-/* Салоны обивк: гадна талын өнгөний мөртэй ижил байрлал, бараан дэвсгэр
-   дээр цагаан бичвэр. Цагираг нь цагаан (хар цагираг харанхуйд алга болно). */
 .spin__trims {
   position: absolute;
   z-index: 2;
@@ -3631,6 +2907,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   align-items: center;
   gap: 14px;
 }
+
 .spin__trims .spin__swatches {
   padding: 4px 14px;
   border-radius: 999px;
@@ -3639,10 +2916,12 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   backdrop-filter: blur(10px);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
+
 .spin__trims .spin__colorname {
   color: #fff;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 }
+
 .spin__trims .spin__swatch[aria-pressed="true"] .spin__chip {
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.35),
@@ -3650,7 +2929,9 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     0 0 0 4px rgba(14, 14, 16, 0.9),
     0 0 0 5.5px #fff;
 }
+
 .spin__trims .spin__chip { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45); }
+
 .spin__trims .spin__swatch:focus-visible { outline-color: #fff; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3660,7 +2941,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
 }
 
 @media (max-width: 767.98px) {
-  /* Утас: таб ба «Үзүүлэлт» нэг мөрөнд, тайз түүний доороос эхэлнэ. */
   .spin--modes { padding-top: 84px; }
   .spin__top { top: 20px; width: 100%; padding-inline: 20px; }
   .spin__controls {
@@ -3673,8 +2953,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   .spin__modes { gap: 20px; }
   .spin__mode { flex: none; font-size: 15px; padding-bottom: 7px; }
   .spin__spec { min-height: 40px; padding: 8px 12px; font-size: 14px; }
-  /* 7 өнгөтэй загвар (G700): 44px товчийг хадгалж завсрыг багасгана —
-     390px дэлгэцэнд эхний/сүүлийн өнгө ирмэгээс гарч тайрагдаж байв. */
   .spin__swatches:has(> .spin__swatch:nth-child(7)) { gap: 4px; }
 }
 
@@ -3690,7 +2968,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
 
 :is([data-model="t1"], [data-model="t1-phev"], [data-model="t2"], [data-model="t2-phev"]) .spin--showroom .spin__floor { display: none; }
 
-/* Гадна тал ба салон утасны дэлгэцийг ижил өндрөөр эзэлнэ. */
 @media (max-width: 767.98px) {
   .spin--showroom {
     --spin-mobile-frame-width: 128%;
@@ -3772,48 +3049,18 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   .spin--showroom .spin__controls { gap: 10px; }
 }
 
-/* utas-v111 */
-/* ============================================================
-   Загварын хуудасны УТАСНЫ харагдац
-
-   Хоёр асуудал:
-    1) 16:9 толгойн зураг 375px өргөнд ердөө ~250px өндөр — анхны дэлгэцийн
-       31% л дүүрч, нэр/үнэ/CTA нь харагдахгүй байв.
-    2) Хуудас ~9 дэлгэцийн урт боловч утсан дээр хаана байгааг заах юу ч
-       байхгүй.
-
-   Шийдэл: зургийг ТАЙРАХГҮЙГЭЭР харуулж, танилцуулгыг ЗУРГИЙН ДЭЭР
-   давхарлана (десктоптой ижил зарчим). Доор нь тогтдог нарийн хэсгийн
-   зурвас. Хоёулаа ≥1024px-д хамаарахгүй тул десктоп хөндөгдөхгүй.
-
-   Өмнө нь зургийн ДООР тусдаа хар панел байсан: тэр нь толгойг хоёр хар
-   зурвас болгож, хуудсыг сунгаж, дэлгэцэнд багтахгүй байв.
-   ============================================================ */
-
 @media (max-width: 1023.98px) {
   [data-model="t2"] .vhero {
     background: #17181B;
   }
-
-  /* Зураг өөрийн харьцаагаа хадгална (тайрахгүй). Харьцааг JSX-ээс
-     `--vhero-ar`-аар өгнө — зураг тус бүрийн эх харьцаанд тааруулна. */
   [data-model="t2"] .vhero__stage {
     aspect-ratio: var(--vhero-ar, 9 / 16);
   }
-
-  /* `fill` — эх зураг дэлгэцээс өндөр харьцаатай үед (T2: 9:19) кадрын
-     харьцааны оронд дэлгэцийг бүтэн эзэлнэ. Тайралт 6% — толгой хагас
-     харагдах, дараагийн цагаан хэсэг цухуйхаас хамаагүй дээр. */
   [data-model="t2"] .vhero__stage--fill {
     aspect-ratio: auto;
     height: calc(100svh - 64px);
     min-height: 460px;
   }
-
-  /* Зураг дээрх танилцуулга — дээд ба доод хоёр давхарга.
-     Албан ёсны JETOUR утасны зохиомж: гарчиг дээр голлож, үйлдэл доор.
-     Scrim нь ЗӨВХӨН текстийн байранд хүчтэй, дараа нь 0 хүртэл унана —
-     ингэснээр зургийн дунд хэсэг (машин) цэвэр хэвээрээ. */
   [data-model="t2"] .vhero__overlay {
     position: absolute;
     inset-inline: 0;
@@ -3823,9 +3070,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     color: #FFFFFF;
     pointer-events: none;
   }
-
-  /* Зөвхөн НЭГ давхарга: нэр ба тайлбар, дээд хэсэгт голлоно.
-     Үнэ/товч зургийн дээр гарахгүй — доод хэсгүүдэд байна. */
   [data-model="t2"] .vhero__overlay {
     top: 0;
     gap: 8px;
@@ -3841,9 +3085,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* Толгойн зураг дээрх танилцуулга нь ЗӨВХӨН зориулсан загварт гарна
-   (доорх `[data-model="…"]` блок нээнэ). Анхдагчаар далд: бусад загварын
-   толгой нь өмнөх шигээ цэвэр зураг хэвээр байх ёстой. */
 .vhero__overlay {
   display: none;
 }
@@ -3855,7 +3096,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   line-height: 1.06;
   letter-spacing: -0.028em;
   color: #FFFFFF;
-  /* Зураг дээр байрлах тул нягт сүүдэр — цайвар кадрт ч уншигдана */
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 2px 12px rgba(0, 0, 0, 0.8),
     0 0 30px rgba(0, 0, 0, 0.6);
 }
@@ -3864,19 +3104,10 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   margin: -6px 0 0;
   font-size: 14px;
   line-height: 1.5;
-  /* Зураг дээр тул бүрэн цагаанаас арай зөөлөн, гэхдээ 0.86 — тод */
   color: rgba(255, 255, 255, 0.88);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 12px rgba(0, 0, 0, 0.75);
 }
 
-
-/* ============================================================
-   Утасны техникийн үзүүлэлт — бүтэн өргөний мөрүүд
-
-   2 баганат тор нь 160px нарийн болж, монгол шошгууд ("Газраас тэнхлэг
-   хүртэлх зай") хоёр мөр болж тасардаг байв. Бүтэн өргөний мөр нь шошго
-   зүүн талд, утга баруун талд байрлана.
-   ============================================================ */
 @media (max-width: 639.98px) {
   [data-model="t2"] .spec-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -3888,7 +3119,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     align-items: baseline;
     justify-content: space-between;
     gap: 14px;
-    /* Торны хувилбарын хүрээг тэглэж, зөвхөн доод зураас үлдэнэ */
     padding: 12px 0 !important;
     border-left: 0 !important;
     border-top: 0 !important;
@@ -3900,7 +3130,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 
   [data-model="t2"] .spec-grid dt {
-    /* Хоёр мөр болохоо болино — өргөн хүрэлцэнэ */
     margin: 0 !important;
     max-width: 62%;
   }
@@ -3912,25 +3141,10 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* ============================================================
-   Showcase — УТАСНЫ тухтай харагдац
-
-   Утасны зохиомж:
-    • Гарчиг том, ГОЛЛОСОН, дараа нь нэг мөр дэд гарчиг.
-    • Зургийн хоёр захад дөрвөлжин сум (босоо голдоо) — хуруу зургаас
-      гаралгүй шилжүүлнэ.
-    • Тайлбар зургийн доор голлоно.
-    • Байрлалыг нэг ҮРГЭЛЖИЛСЭН зурвас заана (жижиг цэг/зураасууд биш).
-
-   Бүх дүрэм ≤1023.98px-д хамаарна — десктопын харагдац хөндөгдөхгүй.
-   ============================================================ */
-
-/* Зургийн захын сум — десктоп дээр хэрэглэхгүй (толгойн сумнууд ажиллана) */
 .ex-showcase__edge {
   display: none;
 }
 
-/* Гарчгийн доорх нэг мөр тайлбар */
 .ex-showcase__label-sub {
   margin: 10px 0 0;
   font-size: clamp(15px, 1.3vw, 20px);
@@ -3940,15 +3154,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
 }
 
 @media (max-width: 1023.98px) {
-  /* --- Гарчиг ба тайлбар нь ЗУРГИЙН ДЭЭР --- 
-     Өмнө нь тэд зургийн дээр/доор тусдаа хар зурвас байсан: гурван зэрэгцээ
-     блок болж, толгой нь зургаас салж, хуудас сунадаг байв. Bahrain-ий
-     утасны зохиомжид текст нь зурган дээрээ давхарладаг — зураг нь бүтэн
-     кадр болж, блок нь нэг л бүтэн зураг шиг уншигдана.
-
-     Тайз нь урсгалд үлдэж блокийн өндрийг тодорхойлно; гарчиг/доод хэсэг нь
-     absolute болж түүн дээр хэвтэнэ. DOM-ын дараалал хөндөгдөхгүй тул
-     дэлгэц уншигчийн унших дараалал зөв хэвээрээ. --- */
   [data-model="t2"] .ex-showcase__label {
     position: absolute;
     inset-inline: 0;
@@ -3956,10 +3161,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     z-index: 2;
     padding: clamp(26px, 7.5vw, 40px) 20px clamp(52px, 14vw, 76px);
     text-align: center;
-    /* Уншигдацын хамгийн бага хэмжээний scrim — зургийн дунд хэсэг цэвэр */
-    /* Scrim нь ТЭГШ хэсэггүй: дээрээс доош жигд унана. Өмнө нь 86% хүртэл
-       0.82 хэвээр байсан тул цайвар кадар дээр хар ХАЙРЦАГ шиг харагдаж,
-       доод зах нь мэдэгдэх зураас болж байв. Одоо зөөлөн бүрхүүл. */
     background: linear-gradient(
       180deg,
       rgba(0, 0, 0, 0.72) 0%,
@@ -3969,27 +3170,17 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     );
     pointer-events: none;
   }
-
-  /* Албан ёсны JETOUR утасны гарчгийн хэв маяг (хэмжсэн): 35px, жин 400,
-     мөрийн зай 1.0, ГАРЧИГ БҮХЭЛДЭЭ ТОМ. Хөнгөн жин нь агаартай, тухтай
-     мэдрэмж өгдөг — өмнөх 800 жин нь блок шиг бөөгнөрч харагдаж байв. */
   [data-model="t2"] .ex-showcase__label-mn {
-    /* Бүрхүүл зөөлөрсөн тул уншигдацыг ТЕКСТИЙН эргэн тойронд нягтруулсан
-       сүүдрээр нөхнө: гэрэл нь зөвхөн үсгийн дэргэд бараансах тул хар
-       хайрцаг үүсэхгүй. */
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 2px 12px rgba(0, 0, 0, 0.8),
       0 0 30px rgba(0, 0, 0, 0.6);
     font-size: clamp(26px, 9.3vw, 35px);
     font-weight: 400;
     line-height: 1;
     letter-spacing: 0;
-    /* Хоёр мөр болбол доод мөрөнд ганц үг үлдэхгүй */
     text-wrap: balance;
     margin-inline: auto;
     max-width: 20ch;
   }
-
-  /* Дэд гарчиг — 20px, жин 400 (хэмжсэн) */
   [data-model="t2"] .ex-showcase__label-sub {
     text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
     margin-top: 12px;
@@ -3997,36 +3188,12 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     margin-inline: auto;
     max-width: 30ch;
   }
-
-  /* --- Тайз нь дэлгэц бүтэн дүүргэнэ ---
-     Өмнө нь 9:16 хайрцаг байсан (375px-д 667px): дэлгэцээс 145px дутаж,
-     дээрээс дараагийн цагаан хэсэг орж ирдэг тул блок хагас харагддаг байв.
-
-     Дэлгэц дүүргэхэд ТАЙРАЛТ БАГАСНА: эх зураг 750×1446 (0.519), дэлгэцийн
-     хайрцаг 375×748 (0.501) — зөрүү ердөө 3.3%. Харин 9:16 хайрцагт 19.9%
-     тайрагддаг байсан. Тиймээс энэ нь харагдац ба кадр хоёуланд илүү.
-
-     Зөвхөн  (утасны 9:16 хувилбартай) слайдерт: өргөн 16:9 зурагтай
-     слайдерыг дэлгэц дүүргэвэл өргөнөөс 66% тайрагдана. --- */
-  /* --- Тайз нь дэлгэцийг БҮТЭН дүүргэнэ ---
-     Өмнө нь 9:16 хайрцаг байсан (375px-д 667px): дэлгэцээс 145px дутаж,
-     дээрээс дараагийн цагаан хэсэг орж ирэх тул блок хагас харагддаг байв.
-
-     Дэлгэц дүүргэхэд ТАЙРАЛТ БАГАСНА: эх зураг 750×1446 (0.519), дэлгэцийн
-     хайрцаг 375×748 (0.501) — зөрүү ердөө 3.3%. Харин 9:16 хайрцагт 19.9%
-     тайрагдаж байсан. Тиймээс харагдац ба кадрын нарийвчлал хоёуланд илүү.
-
-     Зөвхөн утасны босоо хувилбартай слайдерт: өргөн 16:9 зурагтай слайдерыг
-     дэлгэц дүүргэвэл өргөнөөсөө 66% тайрагдана. --- */
   [data-model="t2"] .ex-showcase__stage--tall,
   [data-model="x50"] .ex-showcase__stage--tall {
     aspect-ratio: auto;
     height: calc(100svh - 64px);
-    /* Хэвтээ эргүүлсэн утсанд хэт хавтгай болохгүй */
     min-height: 460px;
   }
-
-  /* --- Захын сум --- */
   [data-model="t2"] .ex-showcase__edge {
     position: absolute;
     top: 50%;
@@ -4034,7 +3201,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     z-index: 3;
     display: grid;
     place-items: center;
-    /* 44×56 — WCAG-ийн 44px доод хязгаараас дээш, дөрвөлжин дүрстэй */
     width: 44px;
     height: 56px;
     border: 0;
@@ -4062,8 +3228,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     outline: 2px solid #FFFFFF;
     outline-offset: -4px;
   }
-
-  /* --- Доод хэсэг: тайлбар + зурвас, мөн ЗУРГИЙН ДЭЭР --- */
   [data-model="t2"] .ex-showcase__foot {
     position: absolute;
     inset-inline: 0;
@@ -4073,8 +3237,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     align-items: stretch;
     gap: clamp(12px, 3.4vw, 18px);
     padding: clamp(48px, 13vw, 72px) 20px clamp(14px, 4vw, 20px);
-    /* Доод scrim — ижил зарчим: тайлбар ба прогрессын байранд 0.82,
-       зөвхөн дээд 30%-д (текстээс дээш) 0 хүртэл унана. */
     background: linear-gradient(
       0deg,
       rgba(0, 0, 0, 0.88) 0%,
@@ -4083,8 +3245,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     );
     pointer-events: none;
   }
-
-  /* Scrim нь товшилтыг хааж болохгүй — прогрессын хэсгүүдэд эргүүлж нээнэ */
   [data-model="t2"] .ex-showcase__seg {
     pointer-events: auto;
   }
@@ -4092,8 +3252,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   [data-model="t2"] .ex-showcase__caption {
     text-align: center;
   }
-
-  /* Тайлбар — 14px, жин 400 (хэмжсэн). Гарчигтай өрсөлдөхгүй, тайван. */
   [data-model="t2"] .ex-showcase__caption-mn {
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 12px rgba(0, 0, 0, 0.75);
     font-size: 14px;
@@ -4104,8 +3262,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     margin-inline: auto;
     max-width: 36ch;
   }
-
-  /* Толгойн сумнууд утсанд далд — захын сумнууд тэдний үүргийг авна */
   [data-model="t2"] .ex-showcase__arrows {
     display: none;
   }
@@ -4114,8 +3270,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     align-items: stretch;
     width: 100%;
   }
-
-  /* Тоолуур утсанд илүүц: зурвас өөрөө байрлалыг заана */
   [data-model="t2"] .ex-showcase__counter {
     display: none;
   }
@@ -4123,11 +3277,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   [data-model="t2"] .ex-showcase__meter {
     width: 100%;
   }
-
-  /* --- Үргэлжилсэн прогресс зурвас ---
-     Хэсгүүдийн хооронд зай байхгүй тул нэг л зурвас шиг харагдана. Товшилтын
-     талбай нь 44px өндөр (харагдах зузаан нь 3px) — өмнөх 17×14 хэмжээ нь
-     хуруунд хэтэрхий жижиг байв. */
   [data-model="t2"] .ex-showcase__progress {
     width: 100%;
     gap: 0;
@@ -4143,8 +3292,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     padding: 0;
     cursor: pointer;
   }
-
-  /* Зузаан 6px, зай 0 — нэг үргэлжилсэн зурвас (хэмжсэн) */
   [data-model="t2"] .ex-showcase__seg::before {
     content: "";
     display: block;
@@ -4153,34 +3300,17 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     background: #3A3C40;
     transition: background-color var(--mo-base) ease;
   }
-
-  /* Байрлалыг ЗҮҮНЭЭС дүүрэх прогрессоор заана: идэвхтэй нь ба түүнээс
-     ӨМНӨХ бүх хэсэг өнгөтэй болно (`:has(~ ...)` = дараа нь идэвхтэй
-     ах дүү байгаа хэсэг). Ингэснээр "хэр үзсэн" нь харцаар мэдэгдэнэ —
-     зөвхөн идэвхтэйг өнгөлбөл зурвас дундуур нүх шиг харагдана. */
   [data-model="t2"] .ex-showcase__seg[aria-current="true"]::before,
   [data-model="t2"] .ex-showcase__seg:has(~ .ex-showcase__seg[aria-current="true"])::before {
     background: #E2231A;
   }
 }
 
-
-
-/* Гэрлийн давхарга анхдагчаар унтраалттай — зөвхөн доор нээсэн загварт */
 .vhero-s__glow {
   display: none;
 }
 
-/* ============================================================
-   X50 — толгойн зураг УТСАНД цэвэр, тодорхой
-
-   Хүсэлт: гарчиг ба хоёр товчийг хасаж, зургийг тодруулж, зөөлөн гэрэл
-   нэмэх. Зөвхөн X50-д (`[data-model="x50"]`) — бусад загварын толгой
-   өмнөх шигээ гарчиг/товчтой хэвээр.
-   ============================================================ */
 @media (max-width: 1023.98px) {
-  /* Гарчиг нь ХАРАГДАЦААС хасагдана, гэхдээ SEO ба дэлгэц уншигчид үлдэнэ
-     (`display: none` бол хоёуланд алга болно). */
   [data-model="x50"] .vhero-s__title {
     position: absolute;
     width: 1px;
@@ -4192,38 +3322,18 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     white-space: nowrap;
     border: 0;
   }
-
-  /* Товчнууд БҮРЭН хасагдана: харагдахгүй холбоос дээр гарын хэрэглэгч табаар
-     буувал фокус "алга болно" (WCAG 2.4.7). Хоёр үйлдэл хуудсанд хэвээр —
-     "Хүсэлт илгээх" нь доод формд, "Үнийн жагсаалт" нь үзүүлэлтийн хэсэгт,
-     мөн хөвөгч утасны товч бүх дэлгэцэнд байна. */
   [data-model="x50"] .vhero-s__cta {
     display: none;
   }
-
-  /* Агуулга нь харагдахгүй тул блок дарлага хүлээхгүй */
   [data-model="x50"] .vhero-s__lede {
     pointer-events: none;
   }
-
-  /* Текст байхгүй тул бараансуулах scrim хэрэггүй — зураг ойролцоогоор
-     40% тод болно (доод хэсэгт 0.70 alpha хар хасагдана). */
   [data-model="x50"] .vhero-s__scrim {
     display: none;
   }
-
-  /* Зургийн тодрол — маш бага, "боловсруулсан" мэт харагдахгүй хэмжээ.
-     brightness 1.06 + saturate 1.05: өнгө нь өөрчлөгдөхгүй, зөвхөн
-     нарны гэрэл арай тодорно. */
-  /* Зургууд нь scrim-ЭЭС ӨМНӨ байдаг тул `~ img` ажиллахгүй (CSS-д "өмнөх
-     ах дүү" сонгогч байхгүй). Тиймээс секцийг `:has()`-ээр танина. */
   [data-model="x50"] section:has(> .vhero-s__glow) > img {
     filter: brightness(1.06) saturate(1.05);
   }
-
-  /* Зөөлөн гэрлийн урсгал — зургийн ДЭЭД ЗҮҮН хэсгээс (эх зургийн нарны
-     чиглэл тэндээс байна). Байхгүй гэрэл зохиохгүй, байгааг л дэмжинэ:
-     10% цагаан, өнцөгт радиал, товшилтыг хаахгүй. */
   [data-model="x50"] .vhero-s__glow {
     display: block;
     position: absolute;
@@ -4238,28 +3348,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* ============================================================
-   НЭМЭЛТ ХЭСГҮҮД — spread / band
-   (`ModelSections`, `src/components/jetour/model-sections.tsx`)
-
-   Агуулгын хэлбэрт тохирсон зохиомжийг `ModelSections` сонгоно.
-   ============================================================ */
-
-/* ------------------------------------------------------------
-   SPREAD — "хос захын нээлт"
-
-   Санаа: хуудасны ХАЖУУ талыг зураг эзэлж, ГОЛ нь амьсгалдаг. Машиныг
-   хажуугаар өнгөрөхөд бүтнээр биш, нарийн зүйлсээр (гэрэл → бариул →
-   түлхүүр) анзаардаг мэдрэмжийг хуудсанд буулгасан.
-
-   Десктоп — 3 багана: 1fr | голын багана | 1fr. Хажуугийн хоёр зураг
-   дэлгэцийн ЗАХ хүртэл гарна (тиймээс хэсэгт хэвтээ padding БАЙХГҮЙ —
-   голын багана болон тайлбарууд өөрсдөө зайтай).
-   Утас — гурван карт доор доороо, зураг нь хэвтээ хувилбар.
-
-   Хөдөлгөөн: JS нь хажуугийн зурагт ±4% босоо шилжилт (эсрэг чиглэлд) өгнө.
-   Дотоод давхарга кадраас 12% өндөр учир ямар ч захад хоосон зай гарахгүй.
-   ------------------------------------------------------------ */
 .xspread {
   --xs-ink: #17181b;
   --xs-muted: #54585f;
@@ -4273,7 +3361,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   gap: clamp(28px, 4vw, 44px);
 }
 
-/* --- Толгой --- */
 .xspread__head {
   padding-inline: clamp(20px, 3vw, 48px);
   text-align: center;
@@ -4299,7 +3386,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   color: var(--xs-muted);
 }
 
-/* --- Зургууд --- */
 .xspread__side,
 .xspread__mid {
   position: relative;
@@ -4307,13 +3393,11 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   background: #f2f2f4;
 }
 
-/* Утсанд гурвуулаа ижил хэвтээ кадр — эх зургийн харьцаа 1.70 */
 .xspread__side,
 .xspread__mid {
   aspect-ratio: 1.7;
 }
 
-/* Хөвөх давхарга: кадраас 12% өндөр, дээрээсээ -6% */
 .xspread__drift {
   position: absolute;
   top: -6%;
@@ -4327,7 +3411,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   object-fit: cover;
 }
 
-/* --- Тайлбар --- */
 .xspread__cap {
   padding-inline: clamp(20px, 3vw, 48px);
   text-align: center;
@@ -4349,10 +3432,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   color: var(--xs-muted);
 }
 
-/* Утсанд: гарчиг, дараа нь зураг+тайлбар гурван хосоороо.
-   DOM-ийн дараалал десктопын торд тохируулагдсан (хажуу → гол → тайлбарууд)
-   тул утсанд мөрийг ЗААВАЛ дахин эрэмбэлнэ, эс тэгвээс гурван тайлбар
-   зургуудын дараа цугларна. */
 @media (max-width: 1023.98px) {
   .xspread__grid {
     grid-template-columns: 100%;
@@ -4387,8 +3466,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   .xspread__cap--b {
     grid-row: 7;
   }
-
-  /* Тайлбар нь зурагтаа "залгаа" — дараагийн зурагтай хооронд том зай */
   .xspread__cap {
     padding-top: clamp(10px, 2.6vw, 16px);
     padding-bottom: clamp(22px, 5vw, 34px);
@@ -4399,9 +3476,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* ------------------------------------------------------------
-   SPREAD — десктоп: хажуугийн зураг зах хүртэл, гарчиг голд
-   ------------------------------------------------------------ */
 @media (min-width: 1024px) {
   .xspread__grid {
     grid-template-columns: 1fr min(34%, 460px) 1fr;
@@ -4410,9 +3484,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     row-gap: 0;
     align-items: start;
   }
-
-  /* Хажуугийн зураг 1–2 дугаар мөрийг эзэлнэ: өндөр нь гарчиг + голын
-     зургийн нийлбэрээр тодорхойлогдоно. */
   .xspread__side {
     grid-row: 1 / 3;
     align-self: stretch;
@@ -4432,8 +3503,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     grid-row: 1;
     padding-block: clamp(24px, 3vw, 52px) clamp(28px, 3.4vw, 56px);
   }
-
-  /* Голын зураг — эх зургийн харьцаа 0.91 (босоо) */
   .xspread__mid {
     grid-column: 2;
     grid-row: 2;
@@ -4460,14 +3529,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* ------------------------------------------------------------
-   BAND — өргөн зураг, тайлбар нь зурган ДЭЭР
-
-   Нэг л том санааг (хөдөлгүүр) бүтэн өргөнөөр өгүүлнэ. Текст нь тусдаа
-   хар хайрцагт биш, зургийн доод зүүн хэсэгт — доороос дээш харанхуйлсан
-   хөшигтэй. Хөшгийн хүч нь эх зургийн доод хэсгийн гэрэлтэлтээс
-   хамаарч сонгогдсон (доод тал нь бараан элс — 0.62 хүрэлцээтэй).
-   ------------------------------------------------------------ */
 .xband {
   position: relative;
   background: #0e0e10;
@@ -4500,14 +3561,10 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   color: rgba(255, 255, 255, 0.92);
 }
 
-/* --- Утас: тайлбар зургийн ДООР, бараан дэвсгэр дээр (18:1 хүрэлцээ) --- */
 @media (max-width: 1023.98px) {
   .xband__media {
-    /* Утасны кадр — эх зургийн харьцаа 1.61 */
     aspect-ratio: 1.61;
   }
-
-  /* Текст давхарлагдахгүй тул хөшиг хэрэггүй */
   .xband__scrim {
     display: none;
   }
@@ -4517,7 +3574,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* --- Десктоп: текст зургийн доод ЗҮҮН хэсэгт --- */
 @media (min-width: 1024px) {
   .xband__scrim {
     position: absolute;
@@ -4535,37 +3591,21 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     position: absolute;
     left: clamp(28px, 4vw, 76px);
     bottom: clamp(28px, 3.4vw, 56px);
-    /* Гэрэлтэй манхан баруун талд тул текст 56%-аас гарахгүй */
     max-width: min(56%, 62ch);
   }
 }
 
-/* ------------------------------------------------------------
-   STAGE — дэлгэц дүүрэн кино кадар, текст нь зурган ДЭЭР
-   `ModelStage`: гарчиг дээд талд голлож, тайлбар доод зүүн талд байрлана.
-
-   УНШИГДАЦ — хайрцаг ба хөшиггүйгээр.
-   Эдгээр 14 кадрын гэрэлтэлтийг canvas-аар хэмжсэн: дээд зурвасын хамгийн
-   гэрэлтэй пиксел 1.000, доод зурвасынх 0.928. Тиймээс кадрыг бүрхэх
-   градиент ч, хар хавтан ч ХЭРЭГГҮЙ гэсэн шаардлагыг биелүүлэхийн тулд
-   сайтад аль хэдийн туршсан НЯГТ ГЛИФ СҮҮДРИЙГ хэрэглэв (`.vhero__name`
-   дээрх шийдэл: "цайвар кадрт ч уншигдана"). Сүүдэр нь зөвхөн үсгийн
-   тойронд тул гэрэл зураг бүрэн харагдана.
-   ------------------------------------------------------------ */
 .xstage {
   --xg-slide: 620ms;
   --xg-ease: cubic-bezier(0.5, 0.02, 0.32, 1);
-  /* Зурган дээрх текстийн нягт сүүдэр — сайтын бусад on-image тексттэй ижил */
   --xg-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 2px 12px rgba(0, 0, 0, 0.8),
     0 0 30px rgba(0, 0, 0, 0.6);
   background: #ffffff;
   padding-block: 0 clamp(10px, 1.4vw, 18px);
 }
 
-/* --- Кадар: дэлгэцийн хоёр зах хүртэл --- */
 .xstage__frame {
   position: relative;
-  /* Эх зургийн харьцаа — утас 9:17 (0.52), десктоп 1.85. Тайралт 0%. */
   aspect-ratio: var(--xg-aspect-n, 0.52);
   overflow: hidden;
   background: #f2f2f4;
@@ -4576,49 +3616,19 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   outline-offset: -4px;
 }
 
-/* --- `fitViewport` — кадрыг НЭГ ДЭЛГЭЦЭНД багтаах ---------------------
-   Кадар нь дэлгэцийн хоёр зах хүртэл (100vw) тул харьцаанаас гарах өндөр
-   нь өргөн мониторт харагдах хэсгээс хэтэрдэг: 1920px-д 1920/1.85 = 1038px,
-   гэтэл хөвөгч навигацын доор ~876px л байдаг. Улмаас ямар ч гүйлтийн
-   байрлалд дээд гарчиг ба доод тайлбар хоёр ЗЭРЭГ харагдахгүй — дээр нь
-   цагаан навигац/өмнөх секц шургадаг.
-
-   Тиймээс өндрийг харагдах зайгаар хязгаарлана. Хасагдах гурван бүрдэл:
-     64px — хөвөгч навигац (сайтад `calc(100svh - 64px)` гэж тогтсон)
-     44px — кадрын доорх зурвас (товшилтын бай; байхгүй бол хасахгүй)
-     12px — амьсгал, дараагийн секцийн зааг мэдрэгдэхийн тулд
-
-   `svh` — хөтчийн хэрэгслийн зурвас ХАРАГДАЖ байх үеийн хамгийн жижиг
-   дэлгэц. `dvh` бол гүйлгэх зуур өөрчлөгддөг тул кадар "хөвчирнө",
-   `vh` бол утсанд хэтэрдэг (ui-ux-pro-max §Layout/Viewport Units).
-
-   Хязгаарт хүрсэн үед `object-fit: cover` зургийг дээд/доод талаас ТЭНЦҮҮ
-   тайрна. Эх кадруудын гол объект голд, зах нь тэнгэр/шал тул хөндөгдөхгүй:
-   хамгийн хүнд тохиолдлуудыг зургаар шалгав — десктоп 1920×1080-д 20.4%
-   (1036px-ээс 105/105px), утас 375×667-д 24.1% (1448px-ээс 177/177px). */
 .xstage--fit {
   position: relative;
-  /* Хөвөгч навигацын өндөр — 64px их бие + 1px доод зураас */
   --xg-nav: 65px;
-  /* Доод захын нөөц. Анхдагчаар 0 — T2 PHEV-д "яг дэлгэц дүүрэн" гэж
-     батлагдсан харагдац хэвээр байна. Загвар тус бүр `--xg-air`-аар
-     амьсгал нэмж болно. */
   --xg-air: 0px;
   --xg-fit: calc(100svh - var(--xg-nav) - var(--xg-air));
   padding-block: 0;
 }
 
-/* Зурвас нь кадрын ДООД ТАЛД давхарлана. Доор нь тавибал зураг тэр
-   хэмжээгээр дэлгэцээс гарч, цагаан зурвас үүсдэг. Ингэснээр зураг бүтэн
-   дэлгэц болж, багцын хэмжээ ба 44px товшилтын бай хадгалагдана. */
 .xstage--fit > .container-page {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
   z-index: 3;
-  /* Захаас зах. Цайвар дэвсгэр дээр 420px-ийн товч зурвас зөв харагддаг ч
-     зурган дээр голоос зөрсөн тасархай мэт болно — бүтэн дэлгэцийн
-     карусельд доод зах дагасан нэг зурвас нь зориудын шийдэл болж уншигдана. */
   width: 100%;
 }
 
@@ -4626,10 +3636,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   width: 100%;
 }
 
-/* Доод захын амьсгал. Кадар нь бүтэн дэлгэц болсноор тайлбар (2 мөр хүртэл),
-   зурвас ба дэлгэцийн зах гурав хоорондоо шахагдаж байв: тайлбар 48px,
-   зурвасын зураас 20px — хооронд 24px л үлддэг. Шатлалыг тэлэв:
-   зураас ≈32px, тайлбар ≈84px → хооронд ≈52px. */
 .xstage--fit > .container-page {
   bottom: clamp(4px, 0.6vw, 12px);
 }
@@ -4638,17 +3644,12 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   bottom: clamp(46px, 5.4vw, 84px);
 }
 
-/* Цайвар кадрын доод хэсэгт #d9dadd бараг харагдахгүй тул замыг цайвар
-   тунгалаг болгов — идэвхтэй хэсэг улаан хэвээр. */
 .xstage--fit .xstage__seg::before {
   background: rgba(255, 255, 255, 0.5);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
 }
 
 .xstage--fit .xstage__frame {
-  /* `width` нь ЗААВАЛ тодорхой байх ёстой. `auto` үед `aspect-ratio` ба
-     `max-height` хоёр хамтдаа өргөнийг ч хумьдаг (өндөр × харьцаа), улмаас
-     кадар дэлгэцийн хоёр захаас салдаг: 1920px-д 1910 → 1443 болов. */
   width: 100%;
   max-height: var(--xg-fit);
 }
@@ -4664,7 +3665,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   object-fit: cover;
 }
 
-/* --- Гарчиг: кадрын дээд талд голлоно --- */
 .xstage__title {
   position: absolute;
   top: clamp(20px, 3.6vw, 52px);
@@ -4674,7 +3674,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   margin: 0;
   text-align: center;
   font-size: clamp(26px, 4.2vw, 52px);
-  /* Зурган дээр тул бүдүүн — тодрол ба уншигдац хоёуланг өгнө */
   font-weight: 700;
   line-height: 1.04;
   letter-spacing: 0.01em;
@@ -4684,7 +3683,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   text-wrap: balance;
 }
 
-/* --- Тайлбар: доод зүүн --- */
 @keyframes xstage-copy-in {
   from {
     opacity: 0;
@@ -4725,7 +3723,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   text-shadow: var(--xg-shadow);
 }
 
-/* --- Сум: кадрын хоёр захад, босоо голдоо --- */
 .xstage__edge {
   position: absolute;
   top: 50%;
@@ -4733,7 +3730,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   z-index: 3;
   display: grid;
   place-items: center;
-  /* Товшилтын бай ≥44px */
   width: 44px;
   height: 64px;
   border: 0;
@@ -4766,7 +3762,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   outline-offset: -4px;
 }
 
-/* --- Зурвас: кадрын доор, цагаан дэвсгэр дээр --- */
 .xstage__progress {
   display: flex;
   gap: 0;
@@ -4774,7 +3769,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
 
 .xstage__seg {
   flex: 1 1 0;
-  /* Харагдах зузаан 4px, товшилтын бай 44px */
   height: 44px;
   display: flex;
   align-items: center;
@@ -4793,7 +3787,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   transition: background-color var(--mo-base) ease;
 }
 
-/* Идэвхтэй ба түүнээс ӨМНӨХ бүх хэсэг өнгөтэй — "хэр үзсэн" нь харагдана */
 .xstage__seg[aria-current="true"]::before,
 .xstage__seg:has(~ .xstage__seg[aria-current="true"])::before {
   background: #e2231a;
@@ -4829,42 +3822,19 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* ------------------------------------------------------------
-   ӨНГӨНИЙ СТУДИ — ДЭЛГЭРЭНГҮЙ хувилбар (`.color-studio--pro`)
-
-   Зүүн талд гурван гол үзүүлэлт, голд машин,
-   баруун зах дагуу өнгөний нэр босоо байрлана.
-
-   Харагдацын зарчим:
-    1. Машин БҮТНЭЭР. Эх render 952×476 (2.00) байхад тайз 2.58 харьцаатай
-       `object-cover`-той байсан тул өндрийн 22% тайрагдаж дугуй хоёулаа
-       хасагдаж байв. Тайзыг эх харьцаанд нь тааруулж `contain` болгов.
-    2. Тоо нь ЗУРАГТАЙ ЗЭРЭГ харагдана — өнгө сонгож байхдаа "юу авч байгаа"
-       гэдэг нь мэдэгдэнэ. Үзүүлэлтийг брошюрын өгөгдлөөс авна.
-    3. Дэвсгэр нь сонгосон будгийн тонд ЗӨӨЛӨН орно (өмнөх кодоос) — өнгө
-       сонгоход бүтэн танхим өнгө авах мэдрэмж.
-   ------------------------------------------------------------ */
 .color-studio--pro .color-studio__row {
   display: grid;
   grid-template-columns: 100%;
   gap: clamp(14px, 2.4vw, 26px);
   align-items: center;
-  /* Хуучин хувилбар нь `width: 100vw` + сөрөг margin-аар контейнерээс
-     гардаг байв. Дэлгэрэнгүй хувилбарт зохиомжийг тор удирдах тул
-     контейнер дотроо суух ёстой. */
   width: 100%;
   margin-left: 0;
 }
 
-/* `.color-studio` нь inner-ээ агуулгаараа хумиж (shrink-to-fit) голлуулдаг.
-   Хуучин хувилбарт row нь 100vw-аар гарч байсан тул inner-ийн өргөнийг
-   зөвхөн гарчиг тодорхойлж 784px болж байв. Тороор удирдахын тулд inner-т
-   тодорхой өргөн өгнө. */
 .color-studio--pro .color-studio__inner {
   width: 100%;
 }
 
-/* --- Гол үзүүлэлтүүд: нимгэн зураастай мөрүүд --- */
 .color-studio__figures {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4877,8 +3847,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   border-top: 1px solid var(--cs-swatch-line);
 }
 
-/* Утсанд машин ТЭРГҮҮЛНЭ: тайз → өнгө сонгогч → үзүүлэлт.
-   (`stage` нь order:1, `swatches` нь order:2 — хуучин кодоос.) */
 .color-studio--pro .color-studio__figures {
   order: 3;
 }
@@ -4903,26 +3871,19 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   font-variant-numeric: tabular-nums;
 }
 
-/* --- Машины тайз: эх харьцаа, тайралтгүй --- */
 .color-studio--pro .color-studio__stage {
-  /* Хуучин full-bleed дүрмийг (өргөн 100vw, өндөр 100svh-д тааруулсан)
-     тороор удирдахын тулд сэргээв — эс тэгвээс тайз нүднээсээ хальна. */
   width: 100%;
   max-width: 100%;
-  /* Эх render 952×476 → тайралт 0% */
   aspect-ratio: 2;
   height: auto;
   min-height: 0;
   margin-inline: 0;
 }
 
-/* Tailwind-ийн `object-cover` нь `@layer utilities`-д тул давхаргагүй
-   энэ дүрэм түүнийг дардаг — `!important` шаардлагагүй. */
 .color-studio--pro .color-studio__stage img {
   object-fit: contain;
 }
 
-/* --- Босоо өнгөний нэр --- */
 .color-studio__vname {
   margin: 0;
   writing-mode: vertical-rl;
@@ -4933,13 +3894,9 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   text-transform: uppercase;
   color: var(--cs-muted);
   white-space: nowrap;
-  /* Утсанд орон зай эзлэхгүй — зөвхөн десктоп дээр гарна */
   display: none;
 }
 
-/* ------------------------------------------------------------
-   ДЕСКТОП: зүүнд үзүүлэлт, голд машин, баруунд босоо нэр
-   ------------------------------------------------------------ */
 @media (min-width: 1024px) {
   .color-studio--pro .color-studio__row {
     grid-template-columns: minmax(170px, 21%) minmax(0, 1fr) auto;
@@ -4975,18 +3932,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* ============================================================
-   T1 PHEV — загварт зориулсан харагдац
-   ============================================================
-
-   Толгойн зураг нь СТУДИЙН ЦАЙВАР кадр (гэрэлтэлт 0.90+) тул t2-ын шийдэл
-   (цагаан текст + хар градиент) энд буруу: цайвар дэвсгэр дээр хар хөшиг
-   тавих нь зургийг бузарлаж, "хөшигтэй баннер" мэт болгоно. Оронд нь
-   БАРААН БЭХ, хөшиггүй — цайвар кадарт хамгийн уншигдац сайн, editorial
-   мэдрэмж өгнө. Тиймээс сүүдэр ч хэрэггүй.
-
-   Танилцуулга нь ДЕСКТОПТ ч гарна: тусгайлсан загварын хуудсанд машины нэр
-   ба төрөл нь толгой дээр харагдана. */
 [data-model="t1-phev"] .vhero__overlay {
   position: absolute;
   inset-inline: 0;
@@ -5000,7 +3945,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   pointer-events: none;
 }
 
-/* `lg:hidden` (display:none) -ийг дардаг — десктопт ч харагдана */
 @media (min-width: 1024px) {
   [data-model="t1-phev"] .vhero__overlay {
     display: flex;
@@ -5014,11 +3958,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   letter-spacing: -0.03em;
 }
 
-/* Дэд гарчиг: өнгөө биш, TYPOGRAPHY-гаар шатлана.
-   Кадрын дэд гарчгийн байрны гэрэлтэлтийг canvas-аар хэмьсэн: L 0.246–0.521.
-   Тиймээс #54585F нь хамгийн бараан пикселд 2.09:1 л болж, WCAG AA (4.5:1)
-   унана. #1F2124 нь 4.63:1 — тэнцэнэ. Гарчигтай ижил бэхийн гэр бүлд байгаа
-   тул ялгаа нь хэмжээ, жин, сүлжээгээр гарна (хөшиг, сүүдэр нэмэхгүй). */
 [data-model="t1-phev"] .vhero__tagline {
   margin-top: 4px;
   color: #1f2124;
@@ -5029,11 +3968,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   text-shadow: none;
 }
 
-/* ============================================================
-   Дэлгэрэнгүй үзүүлэлт — бүлэглэсэн нээгддэг блок
-   ============================================================
-   Брошюр байхгүй загварт эх сурвалжаас баталгаажсан үзүүлэлтүүд
-   хаягдахгүй байх зам. `<details>` — JS-гүй, гараар нээгдэнэ. */
 .specgrp__sum {
   display: flex;
   align-items: center;
@@ -5114,43 +4048,19 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   font-variant-numeric: tabular-nums;
 }
 
-/* --- T1 PHEV · утас: кадруудыг ЭХ ЗУРГИЙН харьцаанд тааруулна ---------
-   Хоёулаа өмнө нь бусад загварт тааруулсан тогтмол харьцаа хэрэглэж,
-   T1 PHEV-ийн 750×1624 (0.462) босоо кадруудыг хүчтэй тайрч байв. */
 @media (max-width: 1023.98px) {
-  /* `--vhero-ar` нь өмнө нь ЗӨВХӨН [data-model="t2"]-д хүчинтэй байсан тул
-     JSX-ээс өгсөн "750 / 1624" хэрэгсэхгүй, Tailwind-ийн `aspect-[9/16]`
-     (0.5625) хүчээ хадгалж, зураг 17.9% тайрагдаж байлаа. */
-  [data-model="t1-phev"] .vhero__stage {
+  [data-model="t1"] .vhero__stage {
     aspect-ratio: var(--vhero-ar, 9 / 16);
   }
-
-  /* `.xband__media`-ийн утасны харьцаа (1.61) нь X1-ийн хэвтээ кадарт
-     тааруулсан. T1 PHEV-ийн band нь босоо кадартай тул 71% тайрагдана. */
   [data-model="t1-phev"] .xband__media {
     aspect-ratio: 750 / 1624;
   }
 }
 
-/* --- T1 · дэлгэц дүүрэн кадруудын доод захын амьсгал ------------------
-   Яг таруу (амьсгал 0) байхад секц харагдах зайг бүхэлд эзэлж, зураг
-   дээрээ навигацад, доороо дэлгэцийн зах хүртэл шахагддаг. Мөн хөтчийн
-   zoom (110/125%) эсвэл `scroll-mt-16` (64px) ба навигацын 65px хоорондын
-   1px зөрүүнээс болж хааяа хэдэн пикселээр хэтэрч, секц бүтнээрээ
-   харагдахаа больдог. 16px нөөц хоёуланг шийднэ. */
 [data-model="t1"] .xstage--fit {
   --xg-air: 16px;
 }
 
-/* ============================================================
-   `strip` — НЭРТЭЙ сонгогч (зүйлд `label` байвал)
-   ============================================================
-   Анхдагч зурвас нь зүгээр нимгэн зам: тухайн зүйл юу болохыг зөвхөн зураг
-   сольсны дараа мэднэ. Шошготой сонгогч нь слайдын агуулгыг
-   зураг солихоос өмнө харуулна.
-
-   Хайрцаг, хүрээ, сүүдэр НЭМЭХГҮЙ: зөвхөн 2px зам + бичвэр. Улаан нь
-   зөвхөн идэвхтэй замд (өмнөхтэй ижил). */
 .x50tech__progress--named {
   gap: clamp(14px, 2vw, 28px);
   align-items: start;
@@ -5161,9 +4071,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   align-items: stretch;
   gap: 10px;
   height: auto;
-  /* Товшилтын бай ≥44px. Нэг мөрт шошготой үед зам(2) +
-     зай(10) + бичвэр(≈20) + доод зай(12) = 44px боловч төгсгөлд 40px
-     болж байсан — `min-height` түүнийг баталгаажуулна. */
   min-height: 44px;
   padding-block: 0 12px;
   text-align: left;
@@ -5187,7 +4094,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   color: var(--tech-ink);
 }
 
-/* Байрлалын тоолуур — маш нам гүм. Зөвхөн одоогийн дугаар нь бараан. */
 .x50tech__counter {
   margin: clamp(10px, 1.2vw, 16px) 0 0;
   font-size: 12px;
@@ -5202,8 +4108,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
 }
 
 @media (min-width: 1024px) {
-  /* Сонгогч ба тоолуур нь зургийн өргөнтэй (62%) хэвээр — зохиомжийн
-     тэнхлэг текстийн баганад гарахгүй. */
   .x50tech__progress--named {
     width: 62%;
   }
@@ -5213,16 +4117,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* --- `strip` утас: зураг дэлгэцийн хоёр зах хүртэл -------------------
-   Зураг нь `container-page` дотор тул 375px-д 335px болж, хоёр захад 20px
-   цагаан зай гарч "карт" мэт уншигдаж байв. Захаас зах болговол
-   зураг 12%-аар томорч, editorial мэдрэмж өгнө. Текст ба сонгогч
-   нь баганадаа хэвээр (уншигдац шаардана). */
 @media (max-width: 1023.98px) {
-  /* `:has()` — ЗӨВХӨН нэртэй сонгогчтой `strip`-д хамаарна.
-     Зураг нь зурваснаас ӨМНӨ байдаг тул ах дүүгийн selector-аар
-     сонгох боломжгүй — тиймээс секцийг шалгана. X50 ба T1 PHEV-ийн
-     `power` (шошгогүй) хөндөгдөхгүй. */
   .x50tech:has(.x50tech__progress--named) .x50tech__media,
   .x50tech--editorial .x50tech__media {
     width: 100vw;
@@ -5230,22 +4125,11 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* --- Нэртэй сонгогчтой `strip` — дэд гарчиггүй үеийн тэнцвэр -----------
-   Дэд гарчиг хасагдсанаар баруун баганад ЗӨВХӨН нэг мөр (онцлогийн нэр)
-   үлдэж, 62%-ийн том зурагтай харьцахад хэт хөнгөн болдог. Шинэ элемент
-   НЭМЭХГҮЙ — зөвхөн шатлал, хэмжээ, зайгаар тэнцвэржүүлэв:
-     · нэр томорч (30px → 40px хүртэл) баганаа барина
-     · `max-width` + `balance` — урт нэр хоёр тэнцүү мөр болно
-     · толгойн доод зай багасч, гарчиг композицийн хэсэг мэт уншигдана
-     · сонгогчийн бичвэр том, замаас зай нэмэгдэж уншигдац сайжирна */
 .x50tech:has(.x50tech__progress--named) .x50tech__head {
   margin-bottom: clamp(14px, 1.7vw, 24px);
 }
 
 @media (min-width: 1024px) {
-  /* 40px үед хамгийн урт нэр ГУРАН мөр болж, бусад нь хоёр мөр
-     байсан — багана голлосон тул слайд солигдоход текст босоогоор
-     ~22px үсрдэг. 34px-д гурвуулан хоёр мөр болж, хэмнэл тогтоно. */
   .x50tech:has(.x50tech__progress--named) .x50tech__name {
     font-size: clamp(26px, 2.2vw, 34px);
     line-height: 1.14;
@@ -5262,22 +4146,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* ============================================================
-   `strip` · editorial — техникийн танилцуулгын зохиомж
-   ============================================================
-   Зорилго: зураг + мэдээлэл хоёр ТУСДАА блок мэт биш, нэг бүтээгдэхүүний
-   танилцуулга мэт нийлмэл харагдах. Гурван зарчим:
-
-     1. Зураг илүү том (62% → 68%), текст 32% — зураг өгүүлнэ.
-     2. Баруун баганад ШАТЛАЛ: «01 / 03» → нэр → нэг мөр үзүүлэлт.
-        Өмнө нь нэр ба тайлбар ижил жинтэй хоёр мөр байв.
-     3. Зурвас НАМ ГҮЙ: 1px нейтраль зам, идэвхтэй хэсэг л 2px улаан.
-        Өмнө нь 2px зам бүхэлдээ + улаан нь хэсгийн хамгийн тод элемент
-        болж, композицийг дарж байв.
-
-   Хөдөлгөөн: мөр (зураг+текст) хамт translate хийгдсэний ДАРАА текст 8px
-   мандана — зураг тэргүүлж, текст дагана. Сааталтай текст хуучин мэдээллийг
-   үлдээхгүйн тулд зөвхөн 120мс. */
 .x50tech--editorial .x50tech__index {
   margin: 0 0 clamp(8px, 0.9vw, 12px);
   font-size: 11.5px;
@@ -5291,12 +4159,10 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   color: var(--tech-ink);
 }
 
-/* Үзүүлэлт нь НЭГ мөр — «1499 см³ · 132 м.х. · 200 Н·м» хэлбэрээр */
 .x50tech--editorial .x50tech__text {
   font-variant-numeric: tabular-nums;
 }
 
-/* --- Зурвас: нам гүй --- */
 .x50tech--editorial .x50tech__seg::before {
   height: 1px;
   background: #E4E5E8;
@@ -5315,7 +4181,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   background: #E2231A;
 }
 
-/* --- Текстийн хөдөлгөөн: зургийн дараа 8px мандана --- */
 @keyframes tech-copy-rise {
   from {
     opacity: 0;
@@ -5337,7 +4202,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* --- Десктоп: зураг 68% --- */
 @media (min-width: 1024px) {
   .x50tech--editorial .x50tech__list {
     min-height: calc((min(1280px, 94vw) * 0.68) / var(--tech-aspect));
@@ -5362,10 +4226,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* Дэд гарчиг нь editorial хувилбарт LEDE биш, ЖИЖИГ дэмжих мөр: гарчиг
-   52px тул 21px нь хоёр дахь гарчиг мэт уншигдаж байв. Мөн үзүүлэлтийн
-   мөр 17px-д баганаас гарч хоёр мөр болдог тул 15.5px — шатлал ч тодорно
-   (нэр 32 → үзүүлэлт 15.5). */
 .x50tech--editorial .x50tech__sub {
   font-size: clamp(13.5px, 1.05vw, 16.5px);
   max-width: 52ch;
@@ -5376,12 +4236,10 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   line-height: 1.5;
 }
 
-/* Full-width carousels with copy and controls over the image. */
 .x50tech--overlay {
   --tech-ink: #FFF;
   --tech-muted: #E4E7EB;
   --tech-line: rgb(255 255 255 / 46%);
-  /* 64 px navigation bar plus its bottom border. */
   --overlay-nav-height: calc(4rem + 1px);
   --overlay-inset: clamp(1.25rem, 3.4vw, 5rem);
   --overlay-dock-inset: max(var(--overlay-inset), calc(5.5rem + env(safe-area-inset-right, 0px)));
@@ -5549,63 +4407,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   outline-offset: 4px;
 }
 
-.x50tech--overlay#power .x50tech__media {
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  place-items: center;
-  background: radial-gradient(ellipse at center, #27303C, #12161D 75%);
-}
-
-.x50tech--overlay#power .x50tech__parallax {
-  position: relative;
-  inset: auto;
-  height: auto;
-  max-height: 100%;
-  aspect-ratio: var(--tech-aspect);
-  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
-}
-
-#power.x50tech--original-art :is(.x50tech__list, .x50tech__media) {
-  background: var(--overlay-art-bg, #222630);
-}
-
-.x50tech--original-art .x50tech__media::after {
-  content: none;
-}
-
-.x50tech--original-art .x50tech__title {
-  text-shadow: none;
-}
-
-.x50tech--original-art .x50tech__edge {
-  color: var(--tech-ink);
-  background: transparent;
-  border-color: currentColor;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-.x50tech--original-art#power .x50tech__parallax {
-  max-width: calc((100vh - var(--overlay-nav-height)) * var(--tech-aspect) * var(--overlay-art-height, 1));
-  max-width: calc((100dvh - var(--overlay-nav-height)) * var(--tech-aspect) * var(--overlay-art-height, 1));
-  mask-image: none;
-}
-
-.x50tech--original-art#power .x50tech__img {
-  object-fit: contain;
-}
-
-[data-model="t1-phev"] #power.x50tech--original-art {
-  --overlay-art-height: 0.78;
-}
-
-[data-model="t1-phev"] #power.x50tech--original-art :is(
-  [data-image="/models/t1-phev/power/02.webp"],
-  [data-image="/models/t1-phev/power/03.webp"]
-) {
-  --overlay-art-bg: #6E7074;
-}
-
 @media (max-width: 599px) {
   .x50tech--overlay {
     --overlay-inset: clamp(1rem, 5vw, 1.5rem);
@@ -5642,11 +4443,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* === Баталгааны хуудасны редакцийн блок (.wrnt) ======================== */
-/* Зохиомж: зураг | текст, блок солигдон эргэнэ. Иерархи нь үзүүлэлт (жижиг,
-   бүдэг) → гарчиг (том, улаан) → догол мөр. Карт, сүүдэр байхгүй — зураг
-   өөрөө блокийн хил болно. */
-
 .wrnt__grid {
   display: grid;
   gap: 2rem;
@@ -5657,7 +4453,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
 
 .wrnt__media {
   position: relative;
-  /* Эх зургийн харьцаа 960×650 — тайрахгүй */
   aspect-ratio: 960 / 650;
   overflow: hidden;
   border-radius: 16px;
@@ -5687,9 +4482,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     grid-template-columns: 1.15fr 1fr;
     gap: clamp(3rem, 5vw, 5rem);
   }
-
-  /* Эргүүлсэн блок: зураг баруун талд. DOM дараалал хөндөгдөхгүй тул
-     дэлгэц уншигчид зураг → текст гэж хэвээр уншина. */
   .wrnt--flip .wrnt__grid {
     grid-template-columns: 1fr 1.15fr;
   }
@@ -5697,12 +4489,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     order: 2;
   }
 }
-
-
-/* utas-v111 */
-
-/* === Мэдээний доорх гурван хавтан (.qlink) ============================== */
-/* Дэлгэц дүүрэн, зайгүй зэрэгцсэн гурван зураг. Утсан дээр босоо эгнэнэ. */
 
 .qlink__grid {
   display: grid;
@@ -5724,12 +4510,11 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   object-fit: cover;
   transition: transform 600ms var(--ease-out);
 }
+
 .qlink__tile:hover .qlink__img {
   transform: scale(1.05);
 }
 
-/* Хөшиг — доод талаас гэрэлтэй, дээшээ сарних. Текст ямар ч зураг дээр
-   уншигдана (доод хэсэгт 0.62 нягтрал → цагаан үсэгт 7:1-ээс дээш). */
 .qlink__scrim {
   position: absolute;
   inset: 0;
@@ -5756,7 +4541,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.4);
 }
 
-/* Гар аргаар хүрэх боломжтой төхөөрөмжид л томруулна */
 @media (hover: hover) {
   .qlink__tile::after {
     content: "";
@@ -5778,9 +4562,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     aspect-ratio: 16 / 11;
   }
 }
-/* utas-v111 */
-
-/* === Дэлгэрэнгүй мэдээлэл авах — толгой (.irq-hero) ==================== */
 
 .irq-hero {
   position: relative;
@@ -5788,18 +4569,12 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   align-items: flex-end;
   overflow: hidden;
   background: #17181B;
-  /* Эх зургийн харьцаа 1920×400 (4.8). Утсанд 4.8 нь хэт нарийхан тул
-     доод хязгаартай: банд нам хэвээр, гэхдээ машин танигдана. */
   height: clamp(200px, 22vw, 400px);
 }
 
 .irq-hero__scrim {
   position: absolute;
   inset: 0;
-  /* Доод тал 0.70 — ХЭМЖИЛТЭЭР тогтоов. Шинэ hero зурган дээр машины бие
-     цэвэр цагаан (rgb 255,255,255) байдаг тул 0.55 үед цагаан гарчиг ердөө
-     3.32:1 болж, ердийн AA (4.5) унадаг байв. Сүүдэр бичгийн 0.13 цайруулалт
-     ч нэмэгддэг. 0.70 нь 5.10:1 өгнө. */
   background: linear-gradient(
     180deg,
     rgba(15, 17, 21, 0.28) 0%,
@@ -5822,10 +4597,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   letter-spacing: -0.025em;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
 }
-/* utas-v111 */
 
-/* Сүүдэр бичиг — jetouregypt-ийн баннерын хэв (тэдний нь зураг, бидний нь текст).
-   Баруун доод булангаас хэсэгчлэн тайрагдаж, гарчгийг дүүжлэнэ. */
 .irq-hero__ghost {
   position: absolute;
   right: -0.04em;
@@ -5842,13 +4614,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   pointer-events: none;
   user-select: none;
 }
-/* utas-v111 */
-
-/* === Үйлчилгээ ба баталгаа — танилцуулга + метрик (.wsvc / .wmetric) ====
-   Зарчим: гол үзүүлэлт «3 жил / 100,000 км» ХУУДСАНД ЗӨВХӨН НЭГ УДАА, метрик
-   блокт гарна. Дараагийн блокууд тоог давтахгүй, баталгааг тайлбарлана.
-   Улаан нь зөвхөн accent — метрикийн дээрх нарийн зураас, eyebrow-ийн хэрчим.
-   Гарчиг, тайлбар бүгд хар/саарал: корпорацийн автомашины сайтын хэв. */
 
 .wsvc {
   padding-top: clamp(6.5rem, 11vw, 9rem);
@@ -5856,7 +4621,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   background: #FFFFFF;
 }
 
-/* Eyebrow — саарал текст, дээр нь 2px улаан хэрчим */
 .wsvc__eyebrow,
 .wrnt__eyebrow {
   position: relative;
@@ -5869,6 +4633,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   text-transform: uppercase;
   color: #666C77;
 }
+
 .wsvc__eyebrow::before,
 .wrnt__eyebrow::before {
   content: "";
@@ -5899,7 +4664,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   max-width: 56ch;
 }
 
-/* --- Гол үзүүлэлт: хоёр багана, зураасаар зааглахгүй --- */
 .wmetric {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5934,10 +4698,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   color: #666C77;
 }
 
-/* --- Нам гүм гарч ирэх — ЗӨВХӨН зөвшөөрөгдсөн үед зарлана.
-   `landmines.md` §4: дарж бичих гэж specificity-ийн тэмцээн зохиовол minifier
-   selector-уудыг нэгтгэж хаядаг. Мөн агуулга анхнаасаа ХАРАГДАНА: scroll
-   timeline дэмжигдэхгүй хөтөчид ч хоосон зай үлдэхгүй. --- */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .wmetric__item,
@@ -5958,258 +4718,148 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     }
   }
 }
-/* utas-v111 */
 
-/* === Мэдээ ба үйл явдал (.nws) ==========================================
-   Редакцийн хэсэг: зураг гол, бичвэр цэгцтэй, гоёл байхгүй. Улаан нь
-   ЗӨВХӨН «Дэлгэрэнгүй» холбоост. Карусель хасагдсан тул цэг, сум, тоолуур
-   ч байхгүй — grid өөрөө мэдээ нэмэгдэхэд бууна. */
-
-.nws {
-  padding-block: clamp(3rem, 5vw, 4.5rem);
-  background: #FFFFFF;
-}
-
-.nws__head {
-  margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
-}
-
-.nws__title {
-  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
-  color: #17181B;
-}
-
-.nws__lead {
-  margin-top: 0.75rem;
-  font-size: clamp(0.875rem, 1.05vw, 1rem);
-  line-height: 1.7;
-  color: #666C77;
-  max-width: 52ch;
-}
-
-.nws__track {
-  /* Гүйлгэлт нь ТӨРӨЛХ: хуруу, trackpad, чирэлт, Tab — бүгд өөрөө ажиллана.
-     Мэдээ багтаж байвал энгийн эгнээ шиг харагдана. */
+.srs {
   display: flex;
-  gap: 1.75rem;
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0.25rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-}
-.nws__track::-webkit-scrollbar {
-  display: none;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: #121316;
 }
 
-.nws__track > li {
-  /* Утсанд 86% — дараагийн карт ирмэгээр харагдаж, гүйлгэх боломжийг мэдэгдүүлнэ */
-  flex: 0 0 86%;
-  scroll-snap-align: start;
-  min-width: 0;
-}
-
-.nws__card {
-  display: block;
-}
-
-/* Зураг — бүх картад ижил харьцаа, нам гүм радиус */
-.nws__media {
+.srs__panel {
   position: relative;
-  display: block;
-  aspect-ratio: 16 / 9;
+  flex: 1 1 0%;
+  min-height: 0;
   overflow: hidden;
-  border-radius: 14px;
-  background: #EDEEF0;
-  /* Зөөлөн премиум гүн — зураг цагаан дэвсгэрээс салж "чанартай" харагдана */
-  box-shadow: 0 12px 30px -22px rgba(23, 24, 27, 0.24);
+  cursor: pointer;
 }
 
-.nws__img {
+.srs__video,
+.srs__shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.srs__video {
   object-fit: cover;
-  transition: transform 420ms var(--ease-out);
-}
-.nws__card:hover .nws__img {
-  transform: scale(1.03);
 }
 
-/* Категори — зураг дээрх pill байсныг гарчгийн дээрх шошго болгов */
-.nws__cat {
-  display: block;
-  margin-top: clamp(1.125rem, 1.8vw, 1.5rem);
-  font-family: var(--font-inter), sans-serif;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #666C77;
+.srs__shade {
+  background: rgba(0, 0, 0, 0.25);
+  transition: background-color 0.5s ease;
 }
 
-.nws__h3 {
-  margin-top: 0.5rem;
-  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-  color: #17181B;
-  /* Хоёр мөрөөр таслана — карт бүр ижил өндөртэй болно */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  transition: color 200ms var(--ease-out);
-}
-.nws__card:hover .nws__h3 {
-  color: #E20A17;
-}
-
-.nws__foot {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 0.875rem;
-}
-
-.nws__date {
-  font-size: 0.8125rem;
-  color: #666C77;
-  font-variant-numeric: tabular-nums;
-}
-
-.nws__more {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin-left: auto;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: #E20A17;
-}
-
-.nws__arrow {
-  width: 14px;
-  height: 14px;
-  transition: transform 300ms var(--ease-out);
-}
-.nws__card:hover .nws__arrow {
-  transform: translateX(3px);
-}
-
-/* --- «Бүх мэдээг үзэх» — хэт том pill байсныг тайван болгов --- */
-.nws__all {
-  display: flex;
-  justify-content: center;
-  margin-top: clamp(2.5rem, 4vw, 3.5rem);
-}
-
-.nws__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 46px;
-  padding-inline: 1.625rem;
-  border-radius: 10px;
-  background: #17181B;
+.srs__body {
+  position: relative;
+  padding: max(22%, 84px) 1.25rem 0;
+  text-align: center;
   color: #FFFFFF;
-  font-size: 0.875rem;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.22);
+}
+
+.srs__title {
+  margin: 0 0 clamp(12px, 1.05vw, 26px);
+  font-size: clamp(24px, 2.1vw, 56px);
   font-weight: 700;
-  transition: background-color 200ms var(--ease-out);
+  line-height: 1;
+  letter-spacing: 0.04em;
 }
-.nws__btn:hover {
+
+.srs__sub {
+  margin: 0 0 clamp(16px, 1.2vw, 30px);
+  font-size: clamp(15px, 1.35vw, 34px);
+  line-height: 1.15;
+}
+
+.srs__btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(152px, 12.7vw, 330px);
+  height: clamp(44px, 3.1vw, 80px);
+  overflow: hidden;
+  border: 2px solid #FFFFFF;
+  border-radius: 4px;
+  font-size: clamp(14px, 0.95vw, 24px);
+  font-weight: 500;
+  transition: border-color 0.3s ease;
+}
+
+.srs__btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: #E20A17;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s cubic-bezier(0.48, 0, 0.12, 1);
 }
 
-/* utas-v111 */
-
-/* --- Мэдээний толгой: гарчиг зүүн, сум баруун --- */
-.nws__head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem;
+.srs__btn:hover,
+.srs__btn:focus-visible {
+  border-color: #E20A17;
 }
 
-.nws__headText {
-  min-width: 0;
-}
-
-.nws__nav {
-  display: none;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
-.nws__navBtn {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  border: 1px solid #E7E7EA;
-  color: #54585F;
-  background: #FFFFFF;
-  transition: border-color 200ms var(--ease-out), color 200ms var(--ease-out);
-}
-.nws__navBtn:hover {
-  border-color: #17181B;
-  color: #17181B;
+.srs__btn:hover::before,
+.srs__btn:focus-visible::before {
+  transform: scaleX(1);
 }
 
 @media (min-width: 48rem) {
-  /* Хоёр карт нэг дор — зайг нь хасаж тооцно */
-  .nws__track > li {
-    flex: 0 0 calc((100% - 1.75rem) / 2);
+  .srs {
+    flex-direction: row;
   }
-  /* Рендерлэгдсэн үед л харагдана — нөхцөлийг React шийднэ */
-  .nws__head .nws__nav {
-    display: flex;
+
+  .srs__panel {
+    transition: flex-grow 1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .srs__body {
+    padding-top: 22%;
   }
 }
-/* utas-v111 */
 
-/* ============================================================
-   БРЭНДИЙН ТУХАЙ (/brand) — редакцийн хуудас
-   ------------------------------------------------------------
-   Карт, хүрээ, сүүдэр, градиент, икон — БАЙХГҮЙ. Зохиомжийг
-   зураг, зай, үсгийн хэмжээ гурав л барина. Улаан өнгө ганцхан
-   газар: нэрийн диаграмын хоёр зураас.
-   ============================================================ */
+@media (hover: hover) and (pointer: fine) and (min-width: 48rem) {
+  .srs__panel:hover,
+  .srs__panel:focus-within {
+    flex-grow: 1.5;
+  }
 
-/* --- 1. Тезис — зураг өөрөө «аялал» гэдгийг хэлнэ --------------- */
+  .srs__panel:hover .srs__shade,
+  .srs__panel:focus-within .srs__shade {
+    background: rgba(0, 0, 0, 0.1);
+  }
+}
+
 .brnd-hero {
   position: relative;
   width: 100%;
   overflow: hidden;
-  /* Эх зураг 1920×400 (4.8:1). Утсанд тэр харьцаа ердөө 78px өндөр болох
-     тул 2.4:1 — машин бүтэн үлдэж, текстэд зай гарна (тайралт шалгасан). */
   aspect-ratio: 2.4 / 1;
   background: #17181B;
 }
+
 @media (min-width: 48rem) {
-  /* Ширээнд төрөлх харьцаагаараа — огт тайрагдахгүй */
   .brnd-hero {
     aspect-ratio: 4.8 / 1;
   }
 }
+
 .brnd-hero__img {
   object-fit: cover;
   object-position: center;
 }
-/* Доороос дээш харлуулалт — текст зогсох хэсэгт л хүчтэй, тэнгэрт хүрэхгүй */
+
 .brnd-hero__scrim {
   position: absolute;
   inset: 0;
-  /* Хүч нь хэмжилтээр тогтоов. .74/.42/58% үед гарчгийн БАРУУН үзүүрт
-     (өргөний 81–99%) замын цагаан зураас өнгөрч, тэнд 2.35:1 болж
-     AA-гийн 3:1 босгоос унаж байв. Одоогийн утгаар 3.75:1, унасан
-     пиксел 0%. Машин кадрын дунд байрлах тул бүдгэрэхгүй. */
   background: linear-gradient(
     to top,
     rgba(10, 11, 13, 0.86) 0%,
@@ -6217,6 +4867,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     rgba(10, 11, 13, 0) 62%
   );
 }
+
 .brnd-hero__inner {
   position: absolute;
   left: 50%;
@@ -6224,6 +4875,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   bottom: clamp(1.5rem, 4vw, 3.25rem);
   z-index: 1;
 }
+
 .brnd-hero__title {
   font-weight: 800;
   letter-spacing: -0.025em;
@@ -6234,23 +4886,23 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   text-wrap: balance;
 }
 
-/* --- 2. Брэндийн тухай — зураг | текст --------------------------
-   Egypt-ийн хуудсанд догол мөрүүд саарал хайрцагт нягт хураагдсан.
-   Энд: зураг бүтэн талыг эзэлж, текст тайван баганад сууна. */
 .brnd-split {
   padding-block: clamp(3rem, 7vw, 6rem);
 }
+
 .brnd-split__grid {
   display: grid;
   gap: clamp(1.75rem, 4vw, 3.5rem);
   align-items: center;
 }
+
 @media (min-width: 64rem) {
   .brnd-split__grid {
     grid-template-columns: 1fr 1fr;
     gap: clamp(2.5rem, 5vw, 4.5rem);
   }
 }
+
 .brnd-split__media {
   position: relative;
   width: 100%;
@@ -6259,37 +4911,41 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   border-radius: 2px;
   background: #E9EAEC;
 }
+
 @media (min-width: 64rem) {
   .brnd-split__media {
     aspect-ratio: 1.15 / 1;
   }
 }
+
 .brnd-split__eyebrow {
   margin-bottom: 0.875rem;
 }
+
 .brnd-split__text {
   font-size: clamp(0.9375rem, 1.15vw, 1.0625rem);
   line-height: 1.72;
   color: #54585F;
   max-width: 46ch;
 }
+
 .brnd-split__text + .brnd-split__text {
   margin-top: 0.875rem;
 }
 
-/* --- 3. Гарын үсэг — нэрийн бүтэц ------------------------------- */
 .brnd-name {
   padding-block: clamp(3rem, 7vw, 6rem);
   border-top: 1px solid #EDEEF0;
 }
+
 .brnd-name__eyebrow {
   margin-bottom: clamp(1.75rem, 4.5vw, 3.25rem);
 }
+
 .brnd-name__figure {
   margin: 0;
 }
-/* Зургаан тэнцүү багана: үсэг бүр нэг нүдэнд. Зураасууд баганын ЗАХААР
-   таарах тул үсгийн өргөн харилцан адилгүй ч байрлал нь яг тохирно. */
+
 .brnd-name__grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -6297,6 +4953,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   max-width: 60rem;
   margin-inline: auto;
 }
+
 .brnd-name__ch {
   grid-row: 1;
   text-align: center;
@@ -6306,24 +4963,26 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   letter-spacing: -0.02em;
   color: #17181B;
 }
+
 .brnd-name__rule {
   height: 2px;
   background: #E20A17;
 }
-/* JET — 1–3-р багана. Баруун захаасаа буюу T-ээс зүүн тийш сунана. */
+
 .brnd-name__rule--jet {
   grid-row: 2;
   grid-column: 1 / 4;
   margin-top: clamp(0.75rem, 1.8vw, 1.25rem);
   transform-origin: right center;
 }
-/* TOUR — 3–6-р багана. Зүүн захаасаа буюу МӨН T-ээс баруун тийш. */
+
 .brnd-name__rule--tour {
   grid-row: 3;
   grid-column: 3 / 7;
   margin-top: 7px;
   transform-origin: left center;
 }
+
 .brnd-name__tag {
   grid-row: 4;
   margin-top: clamp(0.5rem, 1.2vw, 0.75rem);
@@ -6333,15 +4992,17 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   text-transform: uppercase;
   color: #666C77;
 }
-/* Нэг мөрөнд боловч нэг нь зүүн, нөгөө нь баруун тийш — мөргөлдөхгүй */
+
 .brnd-name__tag--jet {
   grid-column: 1 / 4;
   text-align: left;
 }
+
 .brnd-name__tag--tour {
   grid-column: 3 / 7;
   text-align: right;
 }
+
 .brnd-name__note {
   margin-top: clamp(1.75rem, 4vw, 2.5rem);
   font-size: 0.9375rem;
@@ -6350,34 +5011,33 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   max-width: 42ch;
 }
 
-/* --- 4. Баримт — карт биш, нэг нарийн зураас -------------------- */
-/* Зорилго ба баримт НЭГ хэсэгт — хоёулаа брэндийн гарал, зорилгыг хэлнэ */
 .brnd-about {
   padding-bottom: clamp(3rem, 7vw, 6rem);
 }
+
 .brnd-facts__row {
   display: grid;
   gap: clamp(1.5rem, 4vw, 2.5rem);
   border-top: 1px solid #EDEEF0;
   padding-top: clamp(1.75rem, 4vw, 2.5rem);
-  /* <dl>-ийн анхдагч догол тэглээд дээд зайг ЭНД өгнө. Тусад нь
-     `margin-top` бичвэл доорх `margin: 0` товчлол түүнийг цуцалдаг —
-     хэмжихэд зай 0px гарч байсан. */
   margin: clamp(2rem, 5vw, 3rem) 0 0;
 }
+
 @media (min-width: 40rem) {
   .brnd-facts__row {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
 .brnd-facts__value {
-  margin: 0; /* <dd>-ийн анхдагч 40px догол */
+  margin: 0;
   font-size: clamp(1.5rem, 3.2vw, 2.25rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.12;
   color: #17181B;
 }
+
 .brnd-facts__label {
   margin-top: 0.5rem;
   font-size: 0.6875rem;
@@ -6386,6 +5046,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   text-transform: uppercase;
   color: #666C77;
 }
+
 .brnd-facts__note {
   margin-top: clamp(1.75rem, 4vw, 2.5rem);
   font-size: 0.875rem;
@@ -6393,13 +5054,12 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   color: #54585F;
 }
 
-
-/* --- 6. Үргэлжлэл ---------------------------------------------- */
 .brnd-end {
   padding-block: clamp(3.5rem, 8vw, 6.5rem);
   border-top: 1px solid #EDEEF0;
   text-align: center;
 }
+
 .brnd-end__title {
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -6408,6 +5068,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   margin-bottom: clamp(1.5rem, 3vw, 2rem);
   text-wrap: balance;
 }
+
 .brnd-end__actions {
   display: flex;
   flex-wrap: wrap;
@@ -6415,15 +5076,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   justify-content: center;
 }
 
-/* --- Хөдөлгөөн -------------------------------------------------
-   `landmines.md` §4: анимацийг ЗӨВХӨН зөвшөөрөгдсөн үед зарлана.
-   Дарж бичих гэж specificity-ийн тэмцээн зохиовол minifier ижил
-   declaration-тай selector-уудыг нэгтгэж хаядаг. Анхдагч төлөв нь
-   БҮРЭН ХАРАГДАХ — scroll timeline дэмжигдэхгүй хөтөчид ч хоосон
-   зай, харагдахгүй текст үлдэхгүй.
-
-   Үсгүүд өөрсдөө хөдлөхгүй. Санаагаа НЭГ газар зарцуулна: зөвхөн
-   хоёр зураас дундах T-ээсээ гадагш сунаж, нэр задарч харагдана. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .brnd-split__text,
@@ -6471,14 +5123,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* --- Hero-гийн сүүдэр бичиг ------------------------------------
-   `.irq-hero__ghost`-той ИЖИЛ хэв — сайт даяар нэг идиом байлгана.
-   Үг нь «JETOUR»: энд том, бүдэг өнгөрч, доор нэрийн диаграмд задарна.
-   Гоёл биш, санаатай давталт. `aria-hidden` тул уншигчид давхардахгүй. */
 .brnd-hero__ghost {
-  /* Утсанд НУУНА. 375px дээр hero ердөө 281px өндөр бөгөөд сүүдэр бичиг
-     гарчгийн сүүлийн мөрөнд давхцаж байв (x 178..244, y 241..260 — хэмжсэн).
-     Жижигрүүлж шахвал уншигдахгүй чимэглэл болно. Зай байхгүй бол хасна. */
   display: none;
   position: absolute;
   right: -0.04em;
@@ -6494,32 +5139,33 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   pointer-events: none;
   user-select: none;
 }
+
 @media (min-width: 48rem) {
   .brnd-hero__ghost {
     display: block;
   }
 }
 
-/* --- Зорилго — шошго | мэдэгдэл --------------------------------
-   Догол мөр биш. Зүүн талд жижиг шошго, баруун талд НЭГ өгүүлбэр.
-   Албан ёсны танилцуулгын найман догол мөрийг ингэж хураав. */
 .brnd-mv__row {
   display: grid;
   gap: 0;
   margin: 0;
 }
+
 .brnd-mv__item {
   display: grid;
   gap: 0.5rem 2.5rem;
   border-top: 1px solid #EDEEF0;
   padding-block: clamp(1.25rem, 3vw, 1.75rem);
 }
+
 @media (min-width: 48rem) {
   .brnd-mv__item {
     grid-template-columns: 13rem 1fr;
     align-items: baseline;
   }
 }
+
 .brnd-mv__label {
   font-size: 0.6875rem;
   font-weight: 600;
@@ -6527,8 +5173,9 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   text-transform: uppercase;
   color: #666C77;
 }
+
 .brnd-mv__text {
-  margin: 0; /* <dd>-ийн анхдагч 40px догол */
+  margin: 0;
   font-size: clamp(1.0625rem, 1.7vw, 1.375rem);
   font-weight: 400;
   line-height: 1.5;
@@ -6537,7 +5184,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   max-width: 34ch;
 }
 
-/* Зорилгын мөрүүд ч нам гүм гарч ирнэ — бусадтай ижил дүрмээр */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .brnd-mv__item {
@@ -6548,15 +5194,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-
-/* ============================================================
-   ХОЛБОО БАРИХ — хөвөгч товч ба хурдан хүсэлт
-   ------------------------------------------------------------
-   Нэг хэсэгт нэг үйлдэл. Хөвөгч улаан товч нь сайтын ТОГТМОЛ
-   холбогдох цэг; түүнээс хоёр л зам гарна: залгах, дугаар үлдээх.
-   ============================================================ */
-
-/* --- Хөвөгч товч ------------------------------------------------ */
 .fcta {
   position: fixed;
   z-index: 50;
@@ -6567,11 +5204,13 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   transition: transform var(--mo-base) var(--ease-out),
     opacity var(--mo-base) var(--ease-out);
 }
+
 .fcta--away {
   transform: translateY(6rem);
   opacity: 0;
   pointer-events: none;
 }
+
 .fcta__btn {
   width: 3.5rem;
   height: 3.5rem;
@@ -6584,21 +5223,24 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   transition: background-color var(--mo-fast) var(--ease-out),
     transform var(--mo-fast) var(--ease-out);
 }
+
 .fcta__btn:hover {
   background: #C00813;
 }
+
 .fcta__btn:active {
   transform: scale(0.95);
 }
+
 .fcta__btn--open {
   background: #17181B;
   box-shadow: 0 10px 28px -12px rgba(23, 24, 27, 0.5);
 }
+
 .fcta__btn--open:hover {
   background: #17181B;
 }
 
-/* Хоёр сонголт — карт биш, hairline-аар зааглагдсан хоёр мөр */
 .fcta__menu {
   width: min(17rem, calc(100vw - 2.5rem));
   background: #FFFFFF;
@@ -6607,6 +5249,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   overflow: hidden;
   box-shadow: 0 18px 44px -22px rgba(23, 24, 27, 0.32);
 }
+
 .fcta__item {
   display: block;
   width: 100%;
@@ -6614,12 +5257,15 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   padding: 0.8125rem 1rem;
   transition: background-color var(--mo-fast) var(--ease-out);
 }
+
 .fcta__item:hover {
   background: #F5F5F6;
 }
+
 .fcta__item + .fcta__item {
   border-top: 1px solid #EDEEF0;
 }
+
 .fcta__itemLabel {
   display: block;
   font-weight: 700;
@@ -6627,9 +5273,11 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   line-height: 1.3;
   color: #17181B;
 }
+
 .fcta__item--ghost .fcta__itemLabel {
   color: #17181B;
 }
+
 .fcta__itemMeta {
   display: block;
   margin-top: 0.125rem;
@@ -6638,7 +5286,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   color: #54585F;
 }
 
-/* --- Хурдан хүсэлтийн цонх -------------------------------------- */
 .qlead {
   position: fixed;
   inset: 0;
@@ -6648,6 +5295,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   padding: 1.25rem;
   background: rgba(17, 18, 20, 0.58);
 }
+
 @media (prefers-reduced-motion: no-preference) {
   .qlead {
     animation: qlead-fade var(--mo-base) var(--ease-out) both;
@@ -6674,6 +5322,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     }
   }
 }
+
 .qlead__card {
   position: relative;
   width: min(25rem, 100%);
@@ -6682,6 +5331,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   padding: clamp(1.5rem, 4vw, 2rem);
   box-shadow: 0 30px 70px -30px rgba(23, 24, 27, 0.5);
 }
+
 .qlead__x {
   position: absolute;
   top: 0.75rem;
@@ -6695,10 +5345,12 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   transition: background-color var(--mo-fast) var(--ease-out),
     color var(--mo-fast) var(--ease-out);
 }
+
 .qlead__x:hover {
   background: #F5F5F6;
   color: #17181B;
 }
+
 .qlead__title {
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -6706,12 +5358,14 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   line-height: 1.2;
   color: #17181B;
 }
+
 .qlead__lead {
   margin-top: 0.375rem;
   font-size: 0.875rem;
   line-height: 1.55;
   color: #54585F;
 }
+
 .qlead__label {
   display: block;
   margin-top: 1.125rem;
@@ -6722,6 +5376,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   text-transform: uppercase;
   color: #666C77;
 }
+
 .qlead__input {
   width: 100%;
   height: 2.875rem;
@@ -6734,20 +5389,24 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   transition: border-color var(--mo-fast) var(--ease-out),
     box-shadow var(--mo-fast) var(--ease-out);
 }
+
 .qlead__input::placeholder {
   color: #9AA0A6;
 }
+
 .qlead__input:focus {
   outline: none;
   border-color: #17181B;
   box-shadow: 0 0 0 3px rgba(23, 24, 27, 0.08);
 }
+
 .qlead__err {
   margin-top: 0.75rem;
   font-size: 0.8125rem;
   line-height: 1.5;
   color: #C00813;
 }
+
 .qlead__submit {
   width: 100%;
   margin-top: 1.25rem;
@@ -6760,71 +5419,42 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   transition: background-color var(--mo-fast) var(--ease-out),
     transform var(--mo-fast) var(--ease-out);
 }
+
 .qlead__submit:hover:not(:disabled) {
   background: #C00813;
 }
+
 .qlead__submit:active:not(:disabled) {
   transform: scale(0.99);
 }
+
 .qlead__submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
 .qlead__note {
   margin-top: 0.875rem;
   font-size: 0.75rem;
   line-height: 1.5;
   color: #666C77;
 }
+
 .qlead__done {
   text-align: center;
   padding-block: 0.5rem;
 }
 
-/* ============================================================
-   ХҮРЭХ ТАЛБАЙ — харагдах хэлбэрийг хөндөхгүй
-   ------------------------------------------------------------
-   320px дээр хэмжихэд хэд хэдэн товч хуруунд хэт жижиг байв:
-   hero-гийн цэг 12×2px, хамбургер 24×44, хөлийн сошиал 20×20.
-   WCAG 2.5.8 нь 24×24-ийг доод хэмжээ болгодог, гарын авлагууд
-   40–48px-ийг зөвлөдөг.
-
-   ШИЙДЭЛ: харагдах элементийг ХЭВЭЭР үлдээж, зөвхөн үл үзэгдэх
-   `::after`-аар хүрэх талбайг өргөсгөнө. Зохиомж, байрлал, өндөр —
-   юу ч хөдлөхгүй, зөвхөн хуруунд хүрэх муж томорно.
-   ============================================================ */
-
-/* Hero-гийн слайдын цэг — 2px өндөр зурвас.
-   `overflow: hidden` нь явцын улаан зурвасыг тайрахад хэрэгтэй тул
-   хэвээр; `overflow-clip-margin` нь тайралтын мужийг зөвхөн
-   псевдо-элементийн хэрээр тэлнэ. */
 .hero__dot {
   overflow: clip;
   overflow-clip-margin: 16px;
 }
+
 .hero__dot::after {
   content: "";
   position: absolute;
   inset: -16px -3px;
 }
-
-
-/* Хөлийн сошиал дүрсүүд — 20×20 байсныг 40×40 болгоно */
-.foot-social {
-  position: relative;
-}
-.foot-social::after {
-  content: "";
-  position: absolute;
-  inset: -10px;
-}
-
-
-/* === Албан ёсны үйлчилгээний төв (.svcloc) ==============================
-   Баталгааны хуудасны төгсгөлийн блок. Зохиомж нь `.wrnt`-ийн ижил хэмнэлээр
-   явна (2 багана, зураг баруун талд, 16px радиус, карт/сүүдэр байхгүй) —
-   тиймээс grid/media-г ДАХИН зохиохгүй, зөвхөн дэлгэрэнгүй мөрүүд ба CTA-г
-   энд тодорхойлно. Улаан нь зөвхөн eyebrow-ийн хэрчим ба CTA. */
 
 .svcloc__meta {
   display: grid;
@@ -6851,8 +5481,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   max-width: 34ch;
 }
 
-/* Утас — тоо нь мэдээлэл биш ҮЙЛДЭЛ тул томоор, tabular тоогоор.
-   Хүрэлцэх талбай 44px-ээс багагүй (мобайл). */
 .svcloc__phone {
   display: inline-flex;
   align-items: center;
@@ -6865,6 +5493,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   font-variant-numeric: tabular-nums;
   transition: color 0.2s ease;
 }
+
 .svcloc__phone:hover {
   color: #E20A17;
 }
@@ -6880,8 +5509,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   font-size: 0.9375rem;
 }
 
-/* Гол үйлдэл + хажуугийн холбоос. Дэлгэц дээр нэг мөрөнд, мобайлд доор
-   доороо; CTA нь мобайлд бүтэн өргөн (хуруугаар онилоход хамгийн хялбар). */
 .svcloc__actions {
   display: flex;
   flex-wrap: wrap;
@@ -6889,8 +5516,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   gap: 1rem 1.75rem;
 }
 
-/* Хоёрдогч холбоос — товч БИШ. Улаан хоёр товч зэрэгцвэл аль нь гол болох
-   нь мэдэгдэхгүй болно. */
 .svcloc__link {
   display: inline-flex;
   align-items: center;
@@ -6901,6 +5526,7 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   color: #54585F;
   transition: color 0.2s ease;
 }
+
 .svcloc__link:hover {
   color: #17181B;
 }
@@ -6916,10 +5542,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* Зураг байхгүй үеийн баруун багана.
-   «Зураг ирээгүй» гэсэн хоосон хайрцаг БИШ: 4S стандартын дөрвөн
-   бүрэлдэхүүнийг үзүүлсэн зориудын типографик хавтан. Ингэснээр production
-   дээр дутуу мэт харагдахгүй, бодит зураг ирмэгц түүгээр солигдоно. */
 .svcloc__panel {
   position: relative;
   aspect-ratio: 960 / 650;
@@ -6973,14 +5595,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   max-width: 38ch;
 }
 
-
-/* === Байршил сонгогч (.locsel) ==========================================
-   Дилерийн хуудас: зүүн талд хоёр байршлын жагсаалт, баруун талд ЗӨВХӨН НЭГ
-   газрын зураг. Хоёр iframe зэрэг ачаалдаг байсныг больсон — сүлжээ, CPU,
-   Google-ийн quota гурвуулаа хоёр дахин хэмнэгдэнэ.
-
-   Карт биш: 1px хил, цагаан дэвсгэр, зүүн талын 2px улаан индикатор. */
-
 .locsel {
   display: grid;
   gap: clamp(1.5rem, 3vw, 2rem);
@@ -7002,7 +5616,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   list-style: none;
 }
 
-/* Сонгогчийн нэг мөр — `<button>`, тиймээс товчны анхдагчийг тэгшилнэ */
 .locsel__item {
   position: relative;
   display: block;
@@ -7015,12 +5628,11 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   cursor: pointer;
   transition: border-color 0.25s ease;
 }
+
 .locsel__item:hover {
   border-color: #C9CBD1;
 }
 
-/* Идэвхтэй байдал — зүүн талын улаан хэрчим. Дэвсгэрийг өнгөтөөр дүүргэхгүй:
-   улаан нь зөвхөн заагч, «too much red» болохгүй. */
 .locsel__item::before {
   content: "";
   position: absolute;
@@ -7034,10 +5646,12 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   opacity: 0;
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
+
 .locsel__item[aria-pressed="true"]::before {
   opacity: 1;
   transform: translateY(-50%) scaleY(1);
 }
+
 .locsel__item[aria-pressed="true"] {
   border-color: #17181B;
 }
@@ -7055,7 +5669,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   color: #666C77;
 }
 
-/* Идэвхтэй байршлын дэлгэрэнгүй — жагсаалтын доор, нам гүм гарч ирнэ */
 .locsel__detail {
   margin-top: clamp(1.5rem, 2.5vw, 2rem);
   padding-top: clamp(1.25rem, 2.2vw, 1.75rem);
@@ -7080,8 +5693,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* Газрын зураг — нэг л удаа. Мобайлд хэт өндөр болгохгүй (16:11),
-   дэлгэц дээр тайван 4:3-т ойрхон харьцаа. */
 .locsel__map {
   position: relative;
   overflow: hidden;
@@ -7104,24 +5715,9 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   border: 0;
 }
 
-
-/* === Мэдээний жагсаалт (.nwsl) ==========================================
-   `/news` хуудасны сүлжээ. Нүүрийн `.nws` нь хүрээгүй редакцийн зурвас
-   (зураг өөрөө блокийн хил болно); энд харин ЖАГСААЛТ тул карт хэлбэртэй:
-   хэрэглэгч эгнээ бүрийг хооронд нь ялгаж, харьцуулж уншина.
-
-   Хоёулаа ижил хэмнэлээс ирнэ: ижил өнгө, ижил `--ease-out`, категори нь
-   зураг дээрх pill биш бичвэрийн шошго, tabular огноо, улаан нь ЗӨВХӨН
-   «Цааш унших» холбоост, сум 4px хөдөлнө.
-
-   Өмнөх зохиомжийн гол гажиг: `lg:grid-cols-3` байсан тул хоёр мэдээ
-   гурван баганад орж, баруун тал ХООСОН үлддэг байв. Хоёр багана нь
-   агуулгын өргөнийг бүтэн эзэлж, зургийг ч том харуулна. */
-
 .nwsl__grid {
   display: grid;
   grid-template-columns: 1fr;
-  /* 28 → 36px: одоо байгаа `gap-7`/`gap-8` хэмнэлтэй нийцнэ */
   gap: clamp(1.75rem, 2.6vw, 2.25rem);
   margin: 0;
   padding: 0;
@@ -7134,16 +5730,10 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* `<article>` нь `<li>`-ийн бүтэн өндрийг картад дамжуулна — эс тэгвээс
-   карт агуулгынхаа хэмжээгээр л татарч, эгнээний CTA-нууд зөрнө. */
 .nwsl__item {
   height: 100%;
 }
 
-/* Карт — БҮТЭН өндрөөр. `align-items: stretch` (grid-ийн анхдагч) нь
-   эгнээний картуудыг ижил өндөр болгоно; доорх `margin-top: auto` нь
-   «Цааш унших»-ыг ёроолд наана. Ингэснээр CTA-нууд эгнээндээ ЯГ нэг
-   шугамд суух ба санамсаргүй margin нэмэх шаардлагагүй. */
 .nwsl__card {
   display: flex;
   flex-direction: column;
@@ -7152,7 +5742,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   border: 1px solid #E7E7EA;
   border-radius: 22px;
   overflow: hidden;
-  /* Туйлын нам гүм гүн — карт цагаан дэвсгэрээс салах төдий */
   box-shadow: 0 1px 2px rgba(23, 24, 27, 0.03);
   transition: transform 400ms var(--ease-out), box-shadow 400ms var(--ease-out),
     border-color 400ms var(--ease-out);
@@ -7166,8 +5755,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* Зураг — бүх картад ИЖИЛ харьцаа (16:10). `aspect-ratio` нь зай
-   урьдчилан эзэлдэг тул зураг ачаалагдахад layout үсрэхгүй (CLS). */
 .nwsl__media {
   position: relative;
   display: block;
@@ -7187,8 +5774,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   }
 }
 
-/* Бичвэрийн хэсэг — багана. `flex: 1` нь картын үлдсэн өндрийг эзэлж,
-   доторх `margin-top: auto` ажиллах орон зайг үүсгэнэ. */
 .nwsl__body {
   display: flex;
   flex-direction: column;
@@ -7204,9 +5789,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   flex-wrap: wrap;
 }
 
-/* Категори — жижиг, тайван шошго. Өгөгдлийн `type` талбараас ирнэ
-   («Брэндийн мэдээ»), тиймээс «БРЭНД» гэсэн ерөнхий товчлол болохоо болино.
-   Зураг дээр биш доор байрлана: зурагтай өрсөлдөхгүй. */
 .nwsl__cat {
   display: inline-flex;
   align-items: center;
@@ -7228,9 +5810,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   font-variant-numeric: tabular-nums;
 }
 
-/* Гарчиг — 19 → 24px, 600 (800 БИШ). Редакцийн хэвд хэт зузаан бичиг нь
-   реклам шинжтэй болдог. Хоёр мөрөөр таслах нь карт бүрийн бичвэрийн
-   блокийг ижил өндөртэй болгож, сүлжээг тайван болгоно. */
 .nwsl__title {
   margin-top: clamp(0.875rem, 1.4vw, 1.125rem);
   font-size: clamp(1.1875rem, 1.7vw, 1.5rem);
@@ -7244,10 +5823,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   overflow: hidden;
 }
 
-/* Гурван мөр — хоёр биш. Хоёр баганад карт ≈620px өргөн тул хоёр мөр нь
-   179 тэмдэгтийн бараг гуравны нэгийг хаяж байв (хэмжсэн). Гурав нь
-   бүтэн санааг үзүүлэх ба картын өндөр эгнээндээ `stretch`-ээр тэгширдэг
-   тул CTA-ийн шугам хөндөгдөхгүй. */
 .nwsl__excerpt {
   margin-top: 0.625rem;
   font-size: 0.9375rem;
@@ -7259,8 +5834,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   overflow: hidden;
 }
 
-/* CTA — товч БИШ, редакцийн холбоос. `margin-top: auto` нь бичвэр урт
-   эсэхээс үл хамааран ёроолд наана. */
 .nwsl__more {
   display: inline-flex;
   align-items: center;
@@ -7283,25 +5856,12 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
     transform: translateX(4px);
   }
 }
-/* utas-v113 */
 
-/* ============================================================
-   «Дээш буцах» — хоёрдогч хөвөгч товч
-
-   Холбоо барих товч (улаан, 3.5rem) нь ҮНДСЭН үйлдэл. Энэ нь түүний
-   ДЭЭР, арай жижиг (3rem) бөгөөд бэхний өнгөтэй — нэг харцаар аль нь
-   чухал болох нь ойлгогдоно. Хоёр улаан дугуй зэрэгцвэл өрсөлдөнө.
-
-   Хэмжээ: 48px — WCAG-ийн 44px доод хязгаараас дээш.
-   ============================================================ */
 .btt {
   position: fixed;
-  z-index: 49; /* fcta (50)-аас доогуур: цэс нээгдвэл түүний ард үлдэнэ */
-  /* Холбоо барих товчны (3.5rem) дээр, тэдгээрийн хооронд 0.625rem зай —
-     `.fcta`-ийн дотоод `gap`-тай ижил хэмнэл. */
+  z-index: 49;
   bottom: calc(1.25rem + 3.5rem + 0.625rem + env(safe-area-inset-bottom, 0px));
   right: calc(1.25rem + env(safe-area-inset-right, 0px));
-  /* Улаан товч 3.5rem тул 3rem-ийг голлуулж тэнхлэгт нь оруулна */
   margin-right: 0.25rem;
 
   width: 3rem;
@@ -7313,8 +5873,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   color: #FFFFFF;
   background: #17181B;
   box-shadow: 0 10px 28px -12px rgba(23, 24, 27, 0.5);
-
-  /* Анхны төлөв — далд. Доошоо 0.5rem-д «хүлээж» байна. */
   opacity: 0;
   transform: translateY(0.5rem);
   pointer-events: none;
@@ -7336,8 +5894,6 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   transition: transform var(--mo-fast) var(--ease-out);
 }
 
-/* Сум өөрийн явах зүг рүү бага зэрэг хөдөлнө — сайт даяарх нэг зарчим
-   («Дэлгэрэнгүй үзэх»-ийн сум баруун тийш, энэ нь дээш). */
 @media (hover: hover) {
   .btt--in:hover {
     background: #000000;
@@ -7357,23 +5913,18 @@ html:has([data-interior-scroll-lock]) { scrollbar-gutter: stable; }
   outline-offset: 3px;
 }
 
-/* Цэс нээлттэй үед зайг нь тавьж өгнө — цэс нь дээш задардаг */
 html[data-fcta-open="true"] .btt {
   opacity: 0;
   transform: translateY(0.5rem);
   pointer-events: none;
 }
 
-/* Доош гүйлгэж байхад холбоо барих товч далд болдог. Тэр үед энэ товч
-   дангаараа үлдвэл доогуураа 4rem хоосон зайтай «өлгөөтэй» харагдана.
-   Иймд хамт далд болж, хамт буцаж ирнэ — нэг бүхэл багана мэт. */
 html[data-fcta-away="true"] .btt {
   opacity: 0;
   transform: translateY(4rem);
   pointer-events: none;
 }
 
-/* Хөдөлгөөн багасгасан: гарч ирэх шилжилтгүй, зөвхөн харагдац солигдоно */
 @media (prefers-reduced-motion: reduce) {
   .btt {
     transition: opacity 0.01ms linear;
@@ -7385,5 +5936,644 @@ html[data-fcta-away="true"] .btt {
   }
   .btt__icon {
     transition: none;
+  }
+}
+
+html:has(.sp) {
+  scroll-snap-type: y mandatory;
+}
+
+html:has(.sp) footer {
+  scroll-snap-align: end;
+}
+
+.sp {
+  --sp-g: clamp(20px, 7.8vw, 150px);
+  color: #FFFFFF;
+  background: #000000;
+}
+
+.sp-screen {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+
+.sp-bg {
+  object-fit: cover;
+}
+
+.sp-hero {
+  height: 100svh;
+}
+
+.sp-hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sp-hero__body {
+  position: absolute;
+  top: 32svh;
+  left: 50%;
+  display: flex;
+  max-width: calc(100% - 40px);
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 1.4vw, 28px);
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.sp-hero__title {
+  font-size: clamp(34px, 5.2vw, 110px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.25);
+}
+
+.sp-hero__about {
+  color: #E20A17;
+}
+
+.sp-hero__slogan {
+  width: auto;
+  height: clamp(14px, 1.5vw, 32px);
+}
+
+.sp-hero[data-series="g"] .sp-hero__slogan {
+  height: clamp(16px, 2.08vw, 44px);
+}
+
+.sp-hero__toggle {
+  position: absolute;
+  right: 2.6vw;
+  bottom: max(5.9vw, 110px);
+  display: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: #FFFFFF;
+}
+
+.sp-hero__progress {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.sp-hero__track,
+.sp-hero__ring {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.sp-hero__track {
+  stroke: rgba(255, 255, 255, 0.3);
+}
+
+.sp-hero__ring {
+  stroke: #FFFFFF;
+  transition: stroke-dashoffset 0.25s linear;
+}
+
+.sp-trib {
+  position: relative;
+  background: linear-gradient(118deg, rgba(226, 10, 23, 0.2) 2.43%, transparent 53.98%), #000000;
+}
+
+.sp-trib__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.sp-trib__pic {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.sp-trib__pic[data-on="true"] {
+  opacity: 1;
+}
+
+.sp-trib__img {
+  object-fit: cover;
+  object-position: center top;
+}
+
+.sp-trib__text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(108px, 12.5vw, 240px) 20px 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), transparent 45%);
+  text-align: center;
+}
+
+.sp-trib__title {
+  margin-bottom: clamp(14px, 1.4vw, 28px);
+  font-size: clamp(28px, 3.1vw, 64px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.sp-trib__lines {
+  display: grid;
+}
+
+.sp-trib__line {
+  grid-area: 1 / 1;
+  max-width: 60ch;
+  font-size: clamp(16px, 1.35vw, 26px);
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.sp-trib__line[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.sp-trib__marks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-rows: 100svh;
+  pointer-events: none;
+}
+
+.sp-stat,
+.sp-arch,
+.sp-out {
+  display: flex;
+  height: 100svh;
+}
+
+.sp-stat::after,
+.sp-arch::after,
+.sp-out::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sp-stat__body,
+.sp-arch__body,
+.sp-out__body {
+  position: relative;
+  z-index: 1;
+}
+
+.sp-stat[data-align="center"] {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.sp-stat[data-align="center"]::after {
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.sp-stat[data-align="center"] .sp-stat__body {
+  padding-inline: 20px;
+  margin-top: -2vw;
+}
+
+.sp-stat__title {
+  font-size: clamp(32px, 5.2vw, 110px);
+  font-weight: 700;
+  line-height: 1.05;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.25);
+}
+
+.sp-stat__sub {
+  margin-top: clamp(14px, 0.8vw, 20px);
+  font-size: clamp(15px, 1.67vw, 34px);
+}
+
+.sp-stat[data-align="start"]::after,
+.sp-arch::after {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.5), transparent 65%);
+}
+
+.sp-stat[data-align="start"] .sp-stat__body,
+.sp-arch__body {
+  max-width: min(100%, 64rem);
+  padding: clamp(110px, 13vw, 240px) var(--sp-g) 0;
+}
+
+.sp-stat[data-align="start"] .sp-stat__title {
+  max-width: 18em;
+  margin-bottom: clamp(20px, 2.6vw, 48px);
+  font-size: clamp(28px, 3.1vw, 64px);
+  line-height: 1.15;
+}
+
+.sp-pair {
+  margin-bottom: clamp(16px, 2vw, 36px);
+}
+
+.sp-pair dt {
+  font-size: clamp(14px, 1.25vw, 22px);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.sp-pair dd {
+  margin-top: 4px;
+  font-size: clamp(17px, 1.67vw, 30px);
+}
+
+.sp-arch__title {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 36px);
+  margin-bottom: clamp(20px, 2.6vw, 48px);
+  font-size: clamp(28px, 3.9vw, 80px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sp-arch__logo {
+  width: auto;
+  height: 0.82em;
+}
+
+.sp-arch__sub {
+  max-width: 36em;
+  margin-bottom: clamp(24px, 3vw, 56px);
+  font-size: clamp(15px, 1.35vw, 26px);
+}
+
+.sp-arch__grid {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: clamp(20px, 2.4vw, 44px) 0;
+}
+
+.sp-arch__grid .sp-pair {
+  margin: 0;
+  padding-right: clamp(16px, 2.1vw, 40px);
+}
+
+.sp-arch__grid .sp-pair:nth-child(2n) {
+  padding-left: clamp(16px, 2.1vw, 40px);
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.sp-out {
+  align-items: flex-end;
+}
+
+.sp-out::after {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.6), transparent 55%);
+}
+
+.sp-out__body {
+  width: 100%;
+  padding: 0 var(--sp-g) clamp(48px, 6vw, 110px);
+}
+
+.sp-out__title {
+  margin-bottom: 20px;
+  font-size: clamp(26px, 3.1vw, 64px);
+  font-weight: 700;
+}
+
+.sp-out__models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.sp-out__link {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  padding: 0 22px;
+  border: 2px solid #FFFFFF;
+  border-radius: 4px;
+  font-weight: 500;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.sp-out__link:hover {
+  border-color: #E20A17;
+  background: #E20A17;
+}
+
+.sp-cards,
+.sp-ms {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(96px, 8vw, 140px) clamp(32px, 4vw, 80px);
+}
+
+.sp-ms {
+  background: radial-gradient(110% 80% at 0% 0%, rgba(226, 10, 23, 0.16), transparent 60%), #0A0506;
+}
+
+.sp-cards__title {
+  position: relative;
+  margin: 0 var(--sp-g) clamp(28px, 3.5vw, 68px);
+  font-size: clamp(26px, 3.1vw, 64px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.sp-cards[data-align="center"] .sp-cards__title {
+  text-align: center;
+}
+
+.spc,
+.spc__frame {
+  position: relative;
+}
+
+.spc--center {
+  --cw: 79vw;
+  --ch: min(28.4vw, 52svh);
+}
+
+.spc--start {
+  --cw: 81vw;
+  --ch: min(41.8vw, 58svh);
+}
+
+.spc--milestone {
+  --cw: 35.2vw;
+  --ch: min(32.5vw, 38svh);
+}
+
+.spc__track {
+  position: relative;
+  display: flex;
+  gap: 40px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.spc__track::-webkit-scrollbar {
+  display: none;
+}
+
+.spc--center .spc__track {
+  gap: 30px;
+  padding-inline: calc((100% - var(--cw)) / 2);
+}
+
+.spc--milestone .spc__track {
+  padding-inline: var(--sp-g);
+  scroll-padding-inline: var(--sp-g);
+}
+
+.spc__card {
+  position: relative;
+  flex: 0 0 var(--cw);
+  scroll-snap-align: start;
+}
+
+.spc--center .spc__card {
+  scroll-snap-align: center;
+}
+
+.spc__media {
+  position: relative;
+  height: var(--ch);
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.spc--milestone .spc__media {
+  border-radius: 0;
+}
+
+.spc__img {
+  object-fit: cover;
+}
+
+.spc--center .spc__media::after,
+.spc--start .spc__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.45), transparent 50%);
+  transition: background-color 0.5s ease;
+}
+
+.spc--center .spc__card[data-on="false"] .spc__media::after {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.spc--center .spc__cap,
+.spc--start .spc__cap {
+  position: absolute;
+  right: 20px;
+  bottom: clamp(20px, 4.3vw, 82px);
+  left: clamp(20px, 3.5vw, 68px);
+  z-index: 1;
+}
+
+.spc__title {
+  font-size: clamp(18px, 1.67vw, 32px);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.spc__text {
+  font-size: clamp(14px, 1.35vw, 26px);
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+.spc--start .spc__text {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.spc--milestone .spc__cap {
+  min-height: clamp(110px, 9.3vw, 170px);
+  padding: clamp(18px, 2.1vw, 36px);
+  background: #1B1416;
+}
+
+.spc__date {
+  display: block;
+  margin-bottom: 10px;
+  font-size: clamp(13px, 1.1vw, 18px);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.spc--milestone .spc__text {
+  font-size: clamp(15px, 1.35vw, 24px);
+  line-height: 1.3;
+}
+
+.spc__arrow {
+  position: absolute;
+  top: calc(var(--ch) / 2);
+  z-index: 2;
+  display: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  color: #FFFFFF;
+  background: rgba(0, 0, 0, 0.15);
+  transform: translateY(-50%);
+  transition: opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.spc__arrow:hover {
+  border-color: #E20A17;
+  background: #E20A17;
+}
+
+.spc__arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.spc__arrow--prev {
+  left: clamp(12px, 2.6vw, 40px);
+}
+
+.spc__arrow--next {
+  right: clamp(12px, 2.6vw, 40px);
+}
+
+.spc__years {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 40px;
+  margin-top: clamp(16px, 1.8vw, 28px);
+}
+
+.spc__year {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.35);
+  transition: color 0.3s ease;
+}
+
+.spc__year::before {
+  content: "";
+  width: 2px;
+  height: 14px;
+  background: currentColor;
+  transition: height 0.3s ease;
+}
+
+.spc__year[data-on="true"] {
+  color: #E20A17;
+}
+
+.spc__year[data-on="true"]::before {
+  height: 28px;
+}
+
+@media (min-width: 48rem) {
+  .sp-hero__toggle,
+  .spc__arrow {
+    display: grid;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .sp-hero__body {
+    top: 30svh;
+  }
+
+  .sp-hero__slogan {
+    width: 54vw;
+    height: auto;
+  }
+
+  .sp-hero[data-series="g"] .sp-hero__slogan {
+    width: calc(100vw - 40px);
+  }
+
+  .sp-stat[data-align="center"] {
+    align-items: flex-start;
+  }
+
+  .sp-stat[data-align="center"] .sp-stat__body {
+    margin-top: 107px;
+  }
+
+  .spc--center {
+    --cw: 90vw;
+    --ch: 94vw;
+  }
+
+  .spc--start {
+    --cw: 86vw;
+    --ch: 92vw;
+  }
+
+  .spc--start .spc__track {
+    padding-inline: 7vw;
+    scroll-padding-inline: 7vw;
+  }
+
+  .sp-arch__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .spc--milestone {
+    --cw: 78vw;
+    --ch: 57vw;
+  }
+
+  .spc__track {
+    gap: 16px;
+  }
+}
+
+@keyframes sp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sp-hero .sp-rise {
+    animation: sp-rise 1s ease both;
+  }
+
+  .sp-hero .sp-hero__slogan {
+    animation-delay: 0.2s;
+  }
+
+  @supports (animation-timeline: view()) {
+    .sp :not(.sp-hero) > .sp-rise,
+    .sp-trib .sp-rise {
+      animation: sp-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
   }
 }

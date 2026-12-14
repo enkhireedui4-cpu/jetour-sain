@@ -1,22 +1,11 @@
-// Дилер/Showroom-ын дата — ирээдүйд шинэ салбар нэмэхэд зөвхөн энд нэмэх төдий
 export type Branch = {
   id: string;
   name: string;
   nameEn: string;
   type: "showroom" | "service" | "parts" | "all-in-one";
   address: string;
-  /** Хаягийн товч хэлбэр — карт, footer, breadcrumb-д (бүтэн хаяг хэт урт) */
   addressShort: string;
-  /**
-   * Энэ цэг ЮУ хийдэг вэ — нэрийн доор нэг мөрөөр гарна
-   * («Борлуулалт · Тест драйв · Зөвлөгөө»).
-   *
-   * Байршил сонгогчид дугаарлалтын (01/02) ОРОНД үүнийг харуулна: хоёр
-   * байршил нь дараалал биш, өөр өөр ЗОРИУЛАЛТ юм. Дугаар нь уншигчид
-   * ямар ч мэдээлэл өгдөггүй, харин функц нь шууд өгдөг.
-   */
   category: string;
-  /** Ойролцоох тэмдэглэгээ — хүн газар олоход хаягаас илүү тус болдог */
   landmark?: string;
   phone1: string;
   phone1Href: string;
@@ -25,77 +14,24 @@ export type Branch = {
   email: string;
   hoursWeekday: string;
   hoursSaturday: string;
-  /** Амарна гэвэл "Амарна" гэж бич — schema-д хаалттай өдөр болж буудна */
   hoursSunday: string;
-  /**
-   * Google Maps дээр ЭНЭ цэгийг олох хайлтын мөр.
-   *
-   * `mapEmbed` ба `mapLink` хоёулаа ҮҮНЭЭС үүснэ — гараар бичихээ больсон
-   * шалтгаан: өмнө нь embed нь нэг газрыг, линк нь өөр газрыг заадаг байсан
-   * (embed «Holiday Inn» дээр зүү тавьдаг байв).
-   */
   mapQuery: string;
-  /**
-   * Байршлын яг координат (Google Business Profile-оос авна).
-   *
-   * ЗОХИОХГҮЙ. Байхгүй үед зураг нь `mapQuery`-гээр хайж харуулна — цэг нь
-   * ойролцоо, гэхдээ буруу тоо биш. Бодит утга орж ирмэгц зураг ч, JSON-LD ч
-   * (geo) хоёулаа нэг дор нарийсна.
-   */
   geo?: { lat: number; lng: number };
-  /**
-   * Google Business Profile-ийн `cid` (аравтын тоо).
-   *
-   * Байвал «Google Maps» товч нь **бизнесийн бүртгэл** рүү орно —
-   * нэр, ажлын цаг, зураг, сэтгэгдэл, «Залгах» товчтой. Байхгүй бол зөвхөн
-   * координат дээр зүү тавьсан хоосон карт гарна (нэр, цаг харагдахгүй).
-   *
-   * Хаанаас авах: Google Maps дээр бүртгэлээ нээгээд URL дахь
-   * `!1s0x…:0xАБВ` хэсгийн ХОЁРДУГААР hex тоог аравтад хөрвүүлнэ.
-   */
   placeCid?: string;
-  /**
-   * Sain Motors-ийн өөрөө хуваалцсан Google Maps холбоос.
-   *
-   * Байвал ХАРАГДАХ «Google Maps» товч түүнийг заана — маркетингийн
-   * материалд тараасан холбоостой ижил байх нь ойлгомжтой. Байхгүй бол
-   * координатаас үүсгэсэн холбоос. JSON-LD-ийн `hasMap` нь ямагт үүсгэсэн
-   * (хугацаа дуусдаггүй) хэлбэрийг хэрэглэнэ.
-   */
   mapShareLink?: string;
-  /**
-   * Газрын зургийн товчны бичиг.
-   *
-   * Хоёр байршилд ЯЛГААТАЙ: шоурумд «Байршил харах» (хуудсан дээрх зураг
-   * дээр харуулна гэсэн санаа), сервис төвд «Google Maps дээр харах»
-   * (Google-ийн бүртгэл рүү шууд гарна). Хэрэглэгч товч дарахаасаа өмнө
-   * хаана хүрэхээ мэдэж байх ёстой.
-   */
   mapLabel: string;
-  /** Энэ цэг дээр үзүүлэх үйлчилгээ — хуудас ба JSON-LD хоёулаа үүнийг уншина */
   services: string[];
   city: string;
   isPrimary: boolean;
 };
 
-/**
- * Google Maps-ийн гурван URL — нэг хайлтын мөрнөөс.
- *
- * `maps/search/?api=1` ба `maps?q=…&output=embed` хоёр нь албан ёсны, тогтвортой
- * хэлбэр. Богино холбоос (`maps.app.goo.gl`, `share.google`) хэрэглэхгүй:
- * тэдгээр нь хугацаа дуусаж, тухайн бүртгэл засагдахад «Dynamic Link Not Found»
- * болж үхдэг — production сайт дээр үхсэн холбоос нь алдагдсан үйлчлүүлэгч.
- */
 function mapUrls(
   query: string,
   geo?: { lat: number; lng: number },
   placeCid?: string,
 ) {
   const q = encodeURIComponent(query);
-  // Координат байвал зүүг яг тэнд буулгана; байхгүй бол нэрээр хайна.
   const point = geo ? `${geo.lat},${geo.lng}` : q;
-  /* Бүртгэл байвал шууд түүн рүү (нэр, цаг, зураг, «Залгах»); эс бөгөөс
-     координат/нэрээр хайлт. */
   const generated = placeCid
     ? `https://www.google.com/maps?cid=${placeCid}`
     : `https://www.google.com/maps/search/?api=1&query=${point}`;
@@ -105,14 +41,6 @@ function mapUrls(
   };
 }
 
-/**
- * Салбарын газрын зургийн холбоосууд.
- *
- * `mapLink` — харагдах товчны хаяг: Sain Motors хуваалцсан холбоос байвал
- * түүнийг, эс бөгөөс үүсгэсэн хаягийг. `mapCanonical` — JSON-LD-д зориулсан
- * ямагт үүсгэсэн хаяг (богино холбоос хугацаа дуусахад бүтэцтэй өгөгдөл
- * эвдэрдэггүй байхын тулд).
- */
 export function branchMap(b: Branch) {
   const urls = mapUrls(b.mapQuery, b.geo, b.placeCid);
   return {
@@ -129,8 +57,6 @@ export const BRANCHES: Branch[] = [
     nameEn: "JETOUR Showroom",
     type: "all-in-one",
     category: "Борлуулалт · Тест драйв · Зөвлөгөө",
-    /* Хаягийг Sain Motors-ийн өгсөн найруулгаар нь бичив (ХИД-1, C1 ТВ-ийн
-       байр — Улаанбаатарт танигдсан тэмдэглэгээ). */
     address:
       "Чингэлтэй дүүрэг, 5-р хороо, Хуучнаар ХИД-1, C1 ТВ-ийн байр, Holiday Inn зочид буудлын урд",
     addressShort: "Чингэлтэй дүүрэг, Holiday Inn-ийн урд",
@@ -138,29 +64,11 @@ export const BRANCHES: Branch[] = [
     phone1: "7010-8855",
     phone1Href: "tel:70108855",
     email: "marketing2@esain.mn",
-    /* Шоурумаас утсаар баталгаажуулсан цаг (2026-10-05). Google Maps-ийн
-       бүртгэлийг ч энэ цагтай ижил байлгана (NAP тууштай байдал). */
     hoursWeekday: "10:30 – 19:30",
     hoursSaturday: "13:00 – 18:00",
     hoursSunday: "Амарна",
-    /** Зөвхөн `geo` байхгүй үеийн нөөц зам — координат байгаа тул хэрэглэгдэхгүй */
     mapQuery: "Sain Motors-Сайн Моторс-Jetour, Улаанбаатар",
-    /**
-     * Sain Motors-ийн өгсөн холбоосоос задарсан бодит координат
-     * (rb.gy/xji02i → maps/place/Sain+Motors-Сайн+Моторс-Jetour/…!3d47.9210074!4d106.9015123).
-     * Holiday Inn-ээс 250 м — «буудлын урд» гэсэн хаягтай тохирохыг
-     * тооцоолж шалгасан.
-     */
     geo: { lat: 47.9210074, lng: 106.9015123 },
-    /**
-     * 0xe052597810a96072 → аравтад. «Байршил харах» нь Google дээрх бодит
-     * бүртгэл рүү орно (нэр, ажлын цаг, зураг, сэтгэгдэл, «Залгах» товч).
-     *
-     * `mapShareLink` (rb.gy богино холбоос) тавиагүй: бүртгэлтэй цэгт
-     * `cid` хаяг нь ижил газрыг заах ба хугацаа дуусдаггүй. Сервис төвд
-     * харин Google бүртгэл байхгүй (зөвхөн зүү) тул тэнд хуваалцсан
-     * холбоосыг хэрэглэсэн.
-     */
     placeCid: "16164080384796614770",
     mapLabel: "Байршил харах",
     services: [
@@ -173,14 +81,6 @@ export const BRANCHES: Branch[] = [
     isPrimary: true,
   },
   {
-    /**
-     * Үйлчилгээний төв — showroom-оос ТУСДАА байршилтай.
-     *
-     * Хаягийг үйлчлүүлэгч өөрөө өгсөн хэлбэрээр нь үлдээв: ТЭЦ-4 ба Sandvik
-     * хоёр нь Улаанбаатарт танигдсан тэмдэглэгээ тул хүн газар олоход
-     * дүүрэг/хорооны дугаараас илүү тус болно. Дүүргийн нэрийг ЗОХИОГООГҮЙ —
-     * баталгаажаагүй мэдээллийг албан ёсны сайтад бичихгүй.
-     */
     id: "service-center-tec4",
     name: "JETOUR Албан ёсны баталгаат сервис төв",
     nameEn: "JETOUR Authorized Service Center",
@@ -190,25 +90,14 @@ export const BRANCHES: Branch[] = [
       "Хан-Уул дүүрэг, ТЭЦ-4-ийн баруун хойно, Sandvik Customer Service Center-ийн ард",
     addressShort: "Хан-Уул дүүрэг, ТЭЦ-4-ийн баруун хойно",
     landmark: "Sandvik Customer Service Center-ийн ард",
-    /* `tel:` нь Sain Motors-ийн заасан хэлбэрээр (дотоодын дугаар). */
     phone1: "7010-8855",
     phone1Href: "tel:70108855",
     email: "marketing2@esain.mn",
-    /* Сервисийн цаг нь шоурумынхаас БАГА: Да–Ба 18:00 хүртэл, Бямба 15:00
-       хүртэл, Ням амарна. «Амарна» гэсэн мөрийг schema нь хаалттай өдөр
-       болгож буудна. */
     hoursWeekday: "09:00 – 18:00",
     hoursSaturday: "10:00 – 15:00",
     hoursSunday: "Амарна",
     mapQuery: "Sandvik custom service center, Улаанбаатар",
-    /**
-     * Үйлчлүүлэгчийн өөрийн тавьсан зүүнээс задарсан координат
-     * (maps.app.goo.gl/rUZwthMCfSeAVWZZ9 → /maps/place/47.897841,106.796819).
-     * Богино холбоос нь хугацаа дуусахад үхдэг тул тоог нь энд бэхэлж авав.
-     */
     geo: { lat: 47.897841, lng: 106.796819 },
-    /* Sain Motors-ийн тараадаг холбоос — харагдах товч түүнийг заана.
-       Координатыг мөн үүнээс задалж авсан тул хоёр нь ижил цэг. */
     mapShareLink: "https://maps.app.goo.gl/rUZwthMCfSeAVWZZ9",
     mapLabel: "Google Maps дээр харах",
     services: [
@@ -222,16 +111,12 @@ export const BRANCHES: Branch[] = [
   },
 ];
 
-/** Showroom (борлуулалт) — үндсэн цэг */
 export const SHOWROOM_BRANCH = BRANCHES.find((b) => b.isPrimary) ?? BRANCHES[0];
 
-/** Үйлчилгээний төв — байхгүй бол `undefined` (UI нь блокоо гаргахгүй) */
 export const SERVICE_BRANCH = BRANCHES.find((b) => b.type === "service");
 
-// Хэрэглэхэд хялбар болгох helper
 export const PRIMARY_BRANCH = BRANCHES.find((b) => b.isPrimary) ?? BRANCHES[0];
 
-// Хуучин CONTACT-тай уялдаж байгаа тул доорх гээрүү shallow export хийв
 export const CONTACT = {
   phone1: PRIMARY_BRANCH.phone1,
   phone2: PRIMARY_BRANCH.phone2 ?? PRIMARY_BRANCH.phone1,
@@ -248,8 +133,6 @@ export const CONTACT = {
   youtube: "https://www.youtube.com/@SainMotorsLLC",
   messenger: "https://m.me/Sainmotors.mn",
   googleMap: branchMap(PRIMARY_BRANCH).mapLink,
-  /* Үйлчилгээний төв — footer болон холбоо барих хэсэгт showroom-оос
-     ТУСАД нь харуулна. Байхгүй бол UI нь мөрөө огт гаргахгүй. */
   serviceAddress: SERVICE_BRANCH?.address,
   serviceAddressShort: SERVICE_BRANCH?.addressShort,
   serviceMap: SERVICE_BRANCH ? branchMap(SERVICE_BRANCH).mapLink : undefined,
@@ -259,15 +142,12 @@ export const CONTACT = {
   brandSince: "2023",
 };
 
-// Ажлын цагийн жагсаалт (UI-д ашиглана)
 export const SHOWROOM_HOURS = [
   { day: "Даваа – Баасан", hours: PRIMARY_BRANCH.hoursWeekday },
   { day: "Бямба гараг", hours: PRIMARY_BRANCH.hoursSaturday },
   { day: "Ням гараг", hours: PRIMARY_BRANCH.hoursSunday },
 ];
 
-
-// Мэдээний дата
 export type NewsArticle = {
   slug: string;
   title: string;

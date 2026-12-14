@@ -13,7 +13,6 @@ import { useDragSwipe } from "@/hooks/use-drag";
 import { cyclicOffset, slideJumped } from "@/lib/slider";
 
 export default function SpecialOffersClient({ offers: OFFERS }: { offers: SpecialOffer[] }) {
-  /** Одоогийн ба өмнөх санал — өмнөхийг циклийн "үсрэлт"-ийг илрүүлэхэд хэрэглэнэ */
   const [nav, setNav] = useState({ active: 0, from: 0 });
   const { active, from } = nav;
   const [paused, setPaused] = useState(false);
@@ -30,18 +29,15 @@ export default function SpecialOffersClient({ offers: OFFERS }: { offers: Specia
   const prev = () => step(-1);
   const next = useCallback(() => step(1), [step]);
 
-  // Авто-гүйлгэлт (jetour.kz шиг)
   useEffect(() => {
     if (paused || OFFERS.length === 0) return;
     const t = setInterval(next, 5000);
     return () => clearInterval(t);
   }, [next, paused, active, OFFERS.length]);
 
-  /* Чирэх явцын шилжилт — зураг хуруу дагаж хөдөлнө, тавихад байрандаа суана */
   const [dragDx, setDragDx] = useState(0);
   const dragging = dragDx !== 0;
 
-  // Хулганаар чирэх / хуруугаар шудрах
   const swipe = useDragSwipe({
     onNext: next,
     onPrev: prev,
@@ -72,14 +68,12 @@ export default function SpecialOffersClient({ offers: OFFERS }: { offers: Specia
       <main id="main-content">
       <div className="h-16" />
 
-      {/* ── Featured slider ── */}
       <section className="section-pad">
         <div
           className="container-page grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16 items-center"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
-          {/* Left — text */}
           <div className="order-2 lg:order-1">
             <p className="eyebrow mb-6">Тусгай санал</p>
             <div key={offer.id}>
@@ -95,7 +89,6 @@ export default function SpecialOffersClient({ offers: OFFERS }: { offers: Specia
               <ArrowRight className="w-4 h-4" />
             </Link>
 
-            {/* Controls */}
             <div className="flex items-center gap-3 mt-12">
               <button
                 onClick={prev}
@@ -113,7 +106,6 @@ export default function SpecialOffersClient({ offers: OFFERS }: { offers: Specia
               </button>
             </div>
 
-            {/* Dots */}
             <div className="flex items-center gap-2 mt-6">
               {OFFERS.map((_, i) => (
                 <button
@@ -128,7 +120,6 @@ export default function SpecialOffersClient({ offers: OFFERS }: { offers: Specia
             </div>
           </div>
 
-          {/* Right — poster carousel (slide-in) */}
           <div className="order-1 lg:order-2 lg:-mr-[max(0px,calc((100vw-1280px)/2))]">
             <div
               className={`relative w-full overflow-hidden rounded-2xl ${
@@ -137,8 +128,6 @@ export default function SpecialOffersClient({ offers: OFFERS }: { offers: Specia
               style={OFFERS.length > 1 ? swipe.style : undefined}
               {...(OFFERS.length > 1 ? swipe.handlers : {})}
             >
-              {/* Постер бүр идэвхтэйгээсээ хамгийн дөт талд зогсоно — циклээр
-                  эргэхэд ч зөвхөн нэг дэлгэцийн зайд, зөв чиглэлд гүйнэ. */}
               <div className="relative aspect-[4/3]">
                 {OFFERS.map((o, i) => {
                   const off = cyclicOffset(i, active, OFFERS.length);
@@ -154,11 +143,6 @@ export default function SpecialOffersClient({ offers: OFFERS }: { offers: Specia
                       }}
                       aria-hidden={off !== 0}
                     >
-                      {/* `fill` + `object-contain` нь өмнөх
-                          `max-w-full max-h-full w-auto h-auto object-contain`-той ЯГ ижил
-                          үр дүн өгнө: слайд нь `absolute inset-0` тул байрлалтай эцэг,
-                          зураг төвдөө багтана. Ялгаа нь Next responsive srcset үүсгэж,
-                          утсанд 1920px биш ~670px хувилбар очих явдал. */}
                       <Image
                         src={o.poster}
                         alt={o.title}
@@ -177,7 +161,6 @@ export default function SpecialOffersClient({ offers: OFFERS }: { offers: Specia
         </div>
       </section>
 
-      {/* ── All offers grid ── */}
       <section className="section-pad bg-[#F5F5F6] border-t border-[#E7E7EA]">
         <div className="container-page">
           <h2 className="type-h2 text-[#17181B] mb-10">Бүх санал</h2>
@@ -218,7 +201,6 @@ export default function SpecialOffersClient({ offers: OFFERS }: { offers: Specia
             ))}
           </div>
 
-          {/* Contact CTA */}
           <div className="mt-14 flex flex-wrap gap-3">
             <a
               href={CONTACT.phone1Href}
