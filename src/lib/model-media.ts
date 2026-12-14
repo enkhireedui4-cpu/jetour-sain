@@ -111,7 +111,12 @@ export type HeroMetric = {
 export type ModelHero = {
   video?: { src: string; srcMobile: string; poster: string; posterMobile: string };
   /** A still background for models without a hero film. */
-  still?: { src: string; srcMobile: string };
+  still?: {
+    src: string;
+    srcMobile: string;
+    /** Shrinks the desktop photo by this % toward the bottom edge, so the car sits lower; a blurred copy fills the top. */
+    shiftDown?: number;
+  };
   subtitle: string;
   phev?: boolean;
   metrics: HeroMetric[];
@@ -133,18 +138,27 @@ const WHEELBASE: HeroMetric = { label: "Тэнхлэг хоорондын зай
 
 const MODEL_HERO: Record<string, ModelHero> = {
 
-  x50: {
-    still: { src: "/models/x50/hero-banner.webp", srcMobile: "/models/x50/hero-banner-m.webp" },
-    subtitle: "Өргөн зайтай гэр бүлийн SUV",
-    metrics: [POWER, DIMENSIONS, WHEELBASE],
-    shade: 0.3,
+  "x70-plus": {
+    still: { src: "/models/x70-plus/hero-v3.webp", srcMobile: "/models/x70-plus/tall/hero.webp" },
+    subtitle: "Долоон суудалтай гэр бүлийн SUV",
+    metrics: [POWER, TORQUE, WHEELBASE],
   },
+  x50: {
+    still: { src: "/models/x50/hero-banner.webp", srcMobile: "/models/x50/hero-banner-m.webp", shiftDown: 10 },
+    subtitle: "Өргөн зайтай гэр бүлийн SUV",
+    metrics: [POWER, TORQUE, WHEELBASE],
+  },
+  x1: {
+    still: { src: "/models/x1/wide/hero.webp", srcMobile: "/models/x1/tall/hero.webp" },
+    subtitle: "Хотын хэрэглээнд зориулсан SUV",
+    metrics: [POWER, TORQUE, WHEELBASE],
+  },
+
 
   t1: {
     still: { src: "/models/t1/wide/lake-road.webp", srcMobile: "/models/t1/tall/lake-road.webp" },
     subtitle: "Дөрвөн дугуйн хөтлөгчтэй аяллын SUV",
     metrics: [POWER, TORQUE, WHEELBASE],
-    shade: 0.3,
   },
   t2: {
     still: { src: "/models/t2/hero/river.webp", srcMobile: "/models/t2/hero/river-m.webp" },
