@@ -1,6 +1,18 @@
 import type { NextConfig } from "next";
+import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
+import sharp from "sharp";
+
+function listPublicFiles() {
+    const files = readdirSync("public", { recursive: true, encoding: "utf8" })
+        .map((file) => `/${file.replaceAll("\\", "/")}`)
+        .filter((file) => /\.\w+$/.test(file) && !file.includes("/spin/"));
+    return Promise.all(files.map((file) => /\.(?:avif|gif|jpe?g|png|webp)$/i.test(file)
+        ? sharp(`public${file}`).metadata().then(({ width, height }) => [file, width, height], () => [file])
+        : [file]));
+}
+
 const nextConfig: NextConfig = {
     ...(process.env.VERCEL ? {} : { output: "standalone" as const }),
     outputFileTracingRoot: dirname(fileURLToPath(import.meta.url)),
@@ -14,6 +26,7 @@ const nextConfig: NextConfig = {
         formats: ["image/avif", "image/webp"],
         deviceSizes: [360, 420, 640, 768, 1024, 1280, 1600, 1920],
         imageSizes: [64, 96, 128, 256, 384],
+        minimumCacheTTL: 31 * 24 * 60 * 60,
     },
     async redirects() {
         return [
@@ -78,4 +91,7 @@ const nextConfig: NextConfig = {
         ];
     },
 };
-export default nextConfig;
+
+export default async function config(): Promise<NextConfig> {
+    return { ...nextConfig, env: { PUBLIC_FILES: JSON.stringify(await listPublicFiles()) } };
+}

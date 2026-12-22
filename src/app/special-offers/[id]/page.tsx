@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPromotionById, getAllPromotions, getCarModelById } from "@/lib/cms";
-import { localImageSize } from "@/lib/image-size";
+import { publicImageSize } from "@/lib/public-files";
 import OfferDetailClient from "./offer-detail-client";
 
 export const revalidate = 600;
@@ -40,9 +40,7 @@ export default async function OfferDetailPage({ params }: Props) {
   const model = offer.modelId ? await getCarModelById(offer.modelId) : null;
   const brochure = model?.details.brochure ?? null;
 
-  const posterSize = await localImageSize(offer.poster);
-
   return (
-    <OfferDetailClient offer={offer} brochure={brochure} posterSize={posterSize} />
+    <OfferDetailClient offer={offer} brochure={brochure} posterSize={publicImageSize(offer.poster)} />
   );
 }

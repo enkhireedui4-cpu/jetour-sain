@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import config from "../../next.config";
 
 async function csp(): Promise<Record<string, string>> {
-  const rules = await config.headers!();
+  const rules = await (await config()).headers!();
   const value = rules[0].headers.find((h) => h.key === "Content-Security-Policy")!.value;
   return Object.fromEntries(
     value.split(";").map((d) => d.trim()).filter(Boolean).map((d) => {

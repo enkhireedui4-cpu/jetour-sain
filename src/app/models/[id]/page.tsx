@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { getAllCarModels, getCarModelById, type CmsCarModel, type ModelSectionItem } from "@/lib/cms";
 import { vehicleSchema, breadcrumbList } from "@/lib/schema";
 import { modelSeo } from "@/lib/model-seo";
+import { hasPublicFile } from "@/lib/public-files";
 import { JsonLd } from "@/components/jetour/json-ld";
 import ModelDetailClient from "./model-detail-client";
 import { PhevFaq } from "./phev-faq";
@@ -14,7 +13,7 @@ export const revalidate = 600;
 function withExistingBrochure(model: CmsCarModel): CmsCarModel {
   const brochure = model.details.brochure;
   if (!brochure?.startsWith("/")) return model;
-  if (existsSync(join(process.cwd(), "public", brochure))) return model;
+  if (hasPublicFile(brochure)) return model;
   return { ...model, details: { ...model.details, brochure: undefined } };
 }
 
