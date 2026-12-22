@@ -66,6 +66,7 @@ export default async function InfoRequestPage({
       <section className="section-pad bg-[#F5F5F6] border-b border-[#E7E7EA]">
         <div className="container-page mx-auto w-full max-w-[720px]">
           <EnhancedLeadForm
+            key={`${type}:${model ?? ""}`}
             type={type}
             variant="white"
             title={formTitle}

@@ -58,7 +58,7 @@ const STUDIO_EDGE: [number, number, number] = [92, 96, 102];
 
 const MAX_EDGE_LUMINANCE = 1.05 / 4.5 - 0.05;
 
-export type StudioTone = {
+type StudioTone = {
   background: string;
   ink: string;
   muted: string;

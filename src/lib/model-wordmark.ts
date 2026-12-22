@@ -1,4 +1,4 @@
-export type Wordmark = {
+type Wordmark = {
   src: string;
   w: number;
   h: number;

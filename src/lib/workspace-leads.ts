@@ -5,8 +5,7 @@ import { readAdminBody } from "./admin-http";
 import { changeLead, leadStatus, listLeads, type AdminLead } from "./admin-leads";
 import type { WorkspaceSite } from "./workspace-access";
 
-const remoteSite = z.enum(["chery", "sain"]);
-type RemoteSite = z.infer<typeof remoteSite>;
+type RemoteSite = "chery" | "sain";
 const remoteRow = z.object({
   id: z.uuid(),
   name: z.string().nullable(), phone: z.string().nullable(), email: z.string().nullish(),

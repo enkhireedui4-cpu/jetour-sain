@@ -10,7 +10,6 @@
     "test": "vitest run --configLoader runner",
     "test:watch": "vitest --configLoader runner",
     "test:coverage": "vitest run --coverage --configLoader runner",
-    "translate": "python scripts/translate-en-mn.py",
     "spellcheck:mn": "python \"%USERPROFILE%/.claude/skills/mongolian-spellcheck/check_mn.py\"",
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
@@ -27,11 +26,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.11.1",
-    "@radix-ui/react-toast": "^1.2.14",
     "bcryptjs": "^3.0.3",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "framer-motion": "^12.23.2",
     "lucide-react": "^0.525.0",
     "next": "^16.3.6",
     "next-auth": "^4.24.11",
@@ -39,7 +34,6 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "sharp": "^0.35.4",
-    "tailwind-merge": "^3.3.1",
     "zod": "^4.0.2"
   },
   "devDependencies": {

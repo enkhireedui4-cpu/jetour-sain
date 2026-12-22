@@ -29,7 +29,6 @@ export function loadSpinFrames({ frames, images, start, concurrency = 6, timeout
   onComplete: (success: boolean) => void;
 }) {
   let cancelled = false, finished = false, cursor = 0, active = 0, failed = 0;
-  let deadline: ReturnType<typeof setTimeout> | undefined;
   let loaded = images.filter(Boolean).length;
   const pending = new Map<HTMLImageElement, ReturnType<typeof setTimeout>>();
   const order: number[] = [];
@@ -88,7 +87,7 @@ export function loadSpinFrames({ frames, images, start, concurrency = 6, timeout
     }
     pending.clear();
   };
-  deadline = setTimeout(() => {
+  const deadline = setTimeout(() => {
     if (cancelled || finished) return;
     cancel(); failed = frames.length - loaded;
     report(); onComplete(false);

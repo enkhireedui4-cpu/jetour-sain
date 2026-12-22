@@ -1,4 +1,4 @@
-export type ModelSeoInput = {
+type ModelSeoInput = {
   name: string;
   tagline: string;
   startingPrice?: string | null;

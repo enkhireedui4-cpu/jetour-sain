@@ -27,7 +27,7 @@ export function MetricNumber({
     if (!el || !from || !to || from.n === to.n || prev === value) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return; // React аль хэдийн эцсийн утгыг бичсэн
+    if (reduce) return;
 
     const dir = to.n > from.n ? 1 : -1;
     const t0 = performance.now();

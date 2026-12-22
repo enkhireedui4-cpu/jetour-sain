@@ -14,7 +14,7 @@ type OfferData = {
   title: string;
   desc: string;
   date: string;
-  body: string; // JSON-encoded string[] as stored in DB
+  body: string;
   tagline: string;
   price: string | null;
   specsJson: string;

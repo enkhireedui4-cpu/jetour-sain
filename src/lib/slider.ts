@@ -1,6 +1,6 @@
 export function cyclicOffset(i: number, base: number, total: number): number {
   if (total <= 0) return 0;
-  let off = ((i - base) % total + total) % total; // 0 … total-1
+  let off = ((i - base) % total + total) % total;
   if (off > total / 2) off -= total;
   return off;
 }

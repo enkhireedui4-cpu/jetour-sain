@@ -38,7 +38,7 @@ export const leadSchema = z.object({
 });
 
 export type LeadPayload = z.infer<typeof leadSchema>;
-export type LeadType = LeadPayload["type"];
+type LeadType = LeadPayload["type"];
 
 export const leadTypeLabels: Record<LeadType, string> = {
   "test-drive": "Test drive",

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { BLUR_DATA_URL } from "@/lib/image";
 
-export type InteriorStoryFeature = {
+type InteriorStoryFeature = {
   image: string;
   objectPosition?: string;
   title: string;
@@ -44,7 +44,7 @@ export function InteriorStory({
                   isWide
                     ? "col-span-2 lg:col-span-3"
                     : i === 2
-                    ? "col-span-2 lg:col-span-1" // 03 — утсанд бүтэн, десктоп 1/3
+                    ? "col-span-2 lg:col-span-1"
                     : "col-span-1"
                 }
               >

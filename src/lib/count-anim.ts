@@ -1,4 +1,4 @@
-export type NumericMetric = { n: number; decimals: number };
+type NumericMetric = { n: number; decimals: number };
 
 export function parseMetric(raw: string): NumericMetric | null {
   const s = raw.trim();

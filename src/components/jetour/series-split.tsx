@@ -3,33 +3,38 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useAutoplay } from "@/hooks/use-autoplay";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { VideoSources } from "./film-stage";
+import { Poster } from "./poster";
 
 const SERIES = [
   {
     title: "JETOUR-T SERIES",
     sub: "Хил хязгаарыг давсан аялал",
     href: "/series/t",
-    media: "/home/series/t-series",
+    video: "/home/series/t-series.mp4",
+    poster: "/home/series/t-series-poster.webp",
     cta: "JETOUR T цувралыг үзэх",
   },
   {
     title: "JETOUR-G SERIES",
     sub: "Бартаат замын тансаг хэрэглээний шинэ түвшин",
     href: "/series/g",
-    media: "/home/series/g-series",
+    video: "/home/series/g-series.mp4",
+    poster: "/home/series/g-series-poster.webp",
     cta: "JETOUR G цувралыг үзэх",
   },
 ];
 
 const HOVER = "(hover: hover) and (pointer: fine) and (min-width: 48rem)";
 
-const playsOn = (hover: boolean) =>
-  window.matchMedia(HOVER).matches === hover &&
-  !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canHover = () => window.matchMedia(HOVER).matches;
 
 export function SeriesSplit() {
   const router = useRouter();
+  const autoplay = useAutoplay();
+  const reduce = useReducedMotion();
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
 
   useEffect(() => {
@@ -38,18 +43,18 @@ export function SeriesSplit() {
         for (const { target, isIntersecting } of entries) {
           const v = target as HTMLVideoElement;
           if (!isIntersecting) v.pause();
-          else if (playsOn(false)) v.play().catch(() => {});
+          else if (autoplay && !canHover()) v.play().catch(() => {});
         }
       },
       { threshold: 0.5 }
     );
     videos.current.forEach((v) => v && io.observe(v));
     return () => io.disconnect();
-  }, []);
+  }, [autoplay]);
 
   const toggle = (i: number, on: boolean) => {
     const v = videos.current[i];
-    if (!v || !playsOn(true)) return;
+    if (!v || reduce || !canHover()) return;
     if (on) v.play().catch(() => {});
     else v.pause();
   };
@@ -71,12 +76,12 @@ export function SeriesSplit() {
             if (!(e.target as HTMLElement).closest("a")) router.push(s.href);
           }}
         >
+          <Poster src={s.poster} />
           <video
             ref={(el) => {
               videos.current[i] = el;
             }}
             className="srs__video"
-            poster={`${s.media}-poster.webp`}
             muted
             loop
             playsInline
@@ -84,7 +89,7 @@ export function SeriesSplit() {
             aria-hidden="true"
             tabIndex={-1}
           >
-            <VideoSources src={`${s.media}.mp4`} />
+            <VideoSources src={s.video} />
           </video>
           <div className="srs__shade" aria-hidden="true" />
           <div className="srs__body">

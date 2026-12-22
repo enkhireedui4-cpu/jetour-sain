@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useState } from "react";
 import {
   User,
   Phone,
@@ -16,10 +15,10 @@ import {
   PhoneCall,
   MessageCircle,
 } from "lucide-react";
+import { toast } from "@/components/ui/toaster";
+import { submitLead } from "@/lib/submit-lead";
+import { usePublicModels } from "@/hooks/use-public-models";
 import { BRANCHES } from "@/lib/jetour-data";
-
-type PublicModel = { id: string; name: string; status: string };
-import { useToast } from "@/hooks/use-toast";
 import { trackMetaEvent } from "./meta-pixel";
 import { trackGaEvent } from "./google-analytics";
 
@@ -67,19 +66,9 @@ export function EnhancedLeadForm({
   submitLabel,
   className = "",
 }: Props) {
-  const { toast } = useToast();
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [models, setModels] = useState<PublicModel[]>([]);
-
-  useEffect(() => {
-    fetch("/api/public/models")
-      .then((r) => r.json())
-      .then((d) => {
-        if (d?.ok) setModels(d.models);
-      })
-      .catch(() => {});
-  }, []);
+  const models = usePublicModels();
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -164,25 +153,17 @@ export function EnhancedLeadForm({
         : form.message;
       if (message) payload.message = message;
 
-      const res = await fetch("/api/lead", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok || !data.saved) {
-        throw new Error(data.error || "Хүсэлт илгээхэд алдаа гарлаа");
-      }
+      const { duplicate } = await submitLead(payload);
       setSubmitted(true);
-      if (!data.duplicate) {
-      trackMetaEvent("Lead", {
-        content_name: type,
-        content_category: form.model || undefined,
-      });
-      trackGaEvent("generate_lead", {
-        lead_type: type,
-        model: form.model || undefined,
-      });
+      if (!duplicate) {
+        trackMetaEvent("Lead", {
+          content_name: type,
+          content_category: form.model || undefined,
+        });
+        trackGaEvent("generate_lead", {
+          lead_type: type,
+          model: form.model || undefined,
+        });
       }
       toast({
         title: "Амжилттай!",
@@ -192,7 +173,7 @@ export function EnhancedLeadForm({
       toast({
         variant: "destructive",
         title: "Алдаа",
-        description: err instanceof Error ? err.message : "Хүсэлт илгээхэд алдаа гарлаа",
+        description: (err as Error).message,
       });
     } finally {
       setSubmitting(false);
@@ -221,14 +202,11 @@ export function EnhancedLeadForm({
           isDark ? "bg-white/[0.05] border border-white/10" : "bg-white border border-[#E7E7EA]"
         } ${className}`}
       >
-        <motion.div
-          initial={{ scale: 0, rotate: -30 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{ type: "spring", duration: 0.6 }}
-          className="w-20 h-20 mx-auto mb-5 rounded-full bg-gradient-to-br from-[#17181B] to-[#E20A17] grid place-items-center"
+        <div
+          className="pop-in w-20 h-20 mx-auto mb-5 rounded-full bg-gradient-to-br from-[#17181B] to-[#E20A17] grid place-items-center"
         >
           <CheckCircle2 className="w-10 h-10 text-white" />
-        </motion.div>
+        </div>
         <h2 className={`font-display font-extrabold italic text-2xl mb-2 ${headingColor}`}>
           Баярлалаа!
         </h2>

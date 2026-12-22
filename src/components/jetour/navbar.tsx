@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, ChevronDown, ArrowRight } from "lucide-react";
 import { compareModelDisplayOrder, modelMenuImage } from "@/lib/model-media";
 import { openQuickLead } from "@/components/jetour/quick-lead";
+import { usePublicModels } from "@/hooks/use-public-models";
 import { BrandSwitcher, MobileBrands } from "./brand-navigation";
 import brandStyles from "./brand-navigation.module.css";
 
@@ -44,8 +45,6 @@ const NAV_LINKS: NavItem[] = [
 const MODELS_MENU = "Загварууд";
 const BRANDS_MENU = "sain-brands";
 
-type NavModel = { id: string; name: string; heroImage: string };
-
 const isActiveRoute = (pathname: string, href: string) =>
   href !== "/" && !href.startsWith("/#") && pathname.startsWith(href);
 
@@ -55,19 +54,11 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [navModels, setNavModels] = useState<NavModel[]>([]);
+  const models = usePublicModels();
+  const navModels = useMemo(() => [...models].sort(compareModelDisplayOrder), [models]);
   const navRef = useRef<HTMLDivElement>(null);
   const brandTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    fetch("/api/public/models")
-      .then((r) => r.json())
-      .then((d) => {
-        if (d?.ok) setNavModels([...d.models].sort(compareModelDisplayOrder));
-      })
-      .catch(() => {});
-  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -145,9 +136,9 @@ export function Navbar({ hero = false }: { hero?: boolean } = {}) {
     >
       <div className="container-page flex items-center justify-between h-16 gap-3">
         <Link href="/" onClick={() => { setOpen(false); setOpenMenu(null); }} className={brandStyles.logoGroup} aria-label="JETOUR · SAIN Motors — Нүүр хуудас">
-          <img src={overHero ? "/logos/jetour-white.png" : "/logos/jetour-black.png"} alt="" width={1920} height={374} className="h-7 w-auto" />
+          <Image src={overHero ? "/logos/jetour-white.png" : "/logos/jetour-black.png"} alt="" width={144} height={28} loading="eager" className="h-7 w-auto" />
           <span className={brandStyles.divider} data-hero={overHero} aria-hidden="true" />
-          <img src={overHero ? "/logos/sain-motors-logo.png" : "/logos/sain-motors-black.png"} alt="" width={760} height={199} className="h-[26px] w-auto" />
+          <Image src={overHero ? "/logos/sain-motors-logo.png" : "/logos/sain-motors-black.png"} alt="" width={99} height={26} loading="eager" className="h-[26px] w-auto" />
         </Link>
 
         <nav className="hidden xl:flex items-center gap-7" aria-label="Үндсэн цэс">

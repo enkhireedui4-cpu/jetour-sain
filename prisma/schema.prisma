@@ -1,20 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
-  /**
-   * Хөгжүүлэлт Windows дээр, сервер ихэвчлэн Linux дээр байдаг. Зөвхөн `native`
-   * үед build нь `query_engine-windows.dll.node` л гаргадаг тул Linux сервер
-   * дээр Prisma ЭХЛЭХГҮЙ. Хоёуланг нь багцалснаар аль ч орчинд ажиллана.
-   *
-   * `debian-openssl-3.0.x` — Debian 12 / Ubuntu 22.04+ / орчин үеийн Node
-   * образуудад тохирно. Хэрэв Alpine (musl) образ сонговол
-   * `linux-musl-openssl-3.0.x` нэмнэ.
-   */
-  /* `rhel-openssl-3.0.x` — Vercel / AWS Lambda (Amazon Linux) дээр Prisma
-     ажиллахад ЗААВАЛ. Үүнгүйгээр deploy нь "Query engine not found" гэж унана.
-     `debian-openssl-3.0.x` нь VPS (Debian/Ubuntu) хувилбарт үлдэнэ. */
   binaryTargets = ["native", "debian-openssl-3.0.x", "rhel-openssl-3.0.x"]
 }
 
@@ -23,9 +8,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/// ХУУЧИРСАН (2026-10-05): апп үүнийг УНШИХГҮЙ — админ нь орчны хувьсагчаар
-/// (ADMIN_USERNAME + ADMIN_PASSWORD_HASH, `src/lib/auth.ts`). Хүснэгтийг
-/// зориуд үлдээв: schema-гаас хасвал `db push` production дээр DROP хийх гэнэ.
+/// Unused by the app. Kept because removing it makes `db push` DROP the production table.
 model AdminUser {
   id           String   @id @default(cuid())
   username     String   @unique
@@ -109,10 +92,7 @@ model Lead {
   assignedTo String?
   adminNote String?
 
-  // Админ leads жагсаалт: findMany(orderBy createdAt desc) — өсөн нэмэгддэг цорын
-  // ганц хүснэгт тул date-sort индекс filesort-оос сэргийлнэ.
   @@index([createdAt])
-  // Админ dashboard: count(where status:"new") — статусаар шүүх count.
   @@index([status])
   @@index([hubStatus, hubNextAttemptAt])
   @@index([archivedAt, createdAt])

@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { useReducedMotion } from "framer-motion";
+import { useAutoplay } from "@/hooks/use-autoplay";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { Poster } from "./poster";
 
-const FOCUS = { top: "50% 0%", center: "50% 50%", bottom: "50% 100%" } as const;
+const FOCUS = { top: "object-top", center: "object-center", bottom: "object-bottom" } as const;
+const WIDE_FOCUS = { top: "md:object-top", center: "md:object-center", bottom: "md:object-bottom" } as const;
 
 export function VideoSources({ src }: { src: string }) {
   const webm = src.endsWith(".mp4") ? src.replace(/\.mp4$/, ".webm") : null;
@@ -31,74 +34,46 @@ export function FilmStage({
   focus?: "top" | "center" | "bottom";
   label: string;
 }) {
-  const reduce = useReducedMotion();
+  const autoplay = useAutoplay();
+  const wide = useMediaQuery("(min-width: 768px)");
   const stageRef = useRef<HTMLDivElement>(null);
-  const wideRef = useRef<HTMLVideoElement>(null);
-  const tallRef = useRef<HTMLVideoElement>(null);
-  const inView = useRef(false);
-  const userPaused = useRef(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const choice = useRef<boolean | null>(null);
   const [playing, setPlaying] = useState(false);
-
-  const activeVideo = () =>
-    [tallRef.current, wideRef.current].find((v) => v && v.offsetParent !== null) ?? null;
+  const source = srcMobile && !wide ? srcMobile : src;
+  const fit = srcMobile ? WIDE_FOCUS[focus] : FOCUS[focus];
 
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
+    let inView = false;
 
     const sync = () => {
-      const active = activeVideo();
-      for (const v of [tallRef.current, wideRef.current]) {
-        if (v && v !== active) v.pause();
-      }
-      if (!active) return;
-      const shouldPlay = inView.current && !document.hidden && !userPaused.current && !reduce;
-      if (shouldPlay) active.play().catch(() => {});
-      else if (!inView.current) active.pause();
+      if (!inView) videoRef.current?.pause();
+      else if (!document.hidden && (choice.current ?? autoplay)) videoRef.current?.play().catch(() => {});
     };
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        inView.current = entry.isIntersecting;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries[entries.length - 1].isIntersecting;
         sync();
       },
       { rootMargin: "200px 0px", threshold: 0.01 }
     );
-    io.observe(stage);
-
+    observer.observe(stage);
     document.addEventListener("visibilitychange", sync);
-    const mq = window.matchMedia("(min-width: 768px)");
-    mq.addEventListener("change", sync);
     return () => {
-      io.disconnect();
+      observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
-      mq.removeEventListener("change", sync);
     };
-  }, [reduce]);
+  }, [autoplay, source]);
 
   const toggle = () => {
-    const v = activeVideo();
-    if (!v) return;
-    if (v.paused) {
-      userPaused.current = false;
-      v.play().catch(() => {});
-    } else {
-      userPaused.current = true;
-      v.pause();
-    }
+    const video = videoRef.current;
+    if (!video) return;
+    choice.current = video.paused;
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
   };
-
-  const videoProps = {
-    preload: "none" as const,
-    muted: true,
-    loop: true,
-    playsInline: true,
-    disablePictureInPicture: true,
-    "aria-label": label,
-    onPlay: () => setPlaying(true),
-    onPause: () => setPlaying(false),
-  };
-  const fit = "absolute inset-0 h-full w-full object-cover";
 
   return (
     <section id="film" aria-label={label} className="scroll-mt-16 bg-black">
@@ -110,27 +85,31 @@ export function FilmStage({
             : "aspect-video md:aspect-auto md:h-[calc(100svh-4rem)]"
         }`}
       >
-        {srcMobile && (
+        {poster && (
+          <Poster
+            src={poster}
+            srcMobile={srcMobile ? posterMobile : undefined}
+            mobile="(max-width: 767px)"
+            className={fit}
+          />
+        )}
+        {wide !== null && (
           <video
-            key={srcMobile}
-            ref={tallRef}
-            poster={posterMobile ?? poster}
-            className={`${fit} md:hidden`}
-            {...videoProps}
+            key={source}
+            ref={videoRef}
+            className={`absolute inset-0 h-full w-full object-cover ${fit}`}
+            muted
+            loop
+            playsInline
+            preload="none"
+            disablePictureInPicture
+            aria-label={label}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
           >
-            <VideoSources src={srcMobile} />
+            <VideoSources src={source} />
           </video>
         )}
-        <video
-          key={src}
-          ref={wideRef}
-          poster={poster}
-          className={srcMobile ? `${fit} hidden md:block` : fit}
-          style={{ objectPosition: FOCUS[focus] }}
-          {...videoProps}
-        >
-          <VideoSources src={src} />
-        </video>
 
         <button
           type="button"

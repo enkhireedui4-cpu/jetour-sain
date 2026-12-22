@@ -60,6 +60,10 @@ const nextConfig: NextConfig = {
                 ],
             },
             {
+                source: "/models/:model/:kind(spin|video|interior)/:path*",
+                headers: [{ key: "Cache-Control", value: "public, max-age=3600" }],
+            },
+            {
                 source: "/models/:model/spin/mobile-v1/:path*",
                 headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
             },

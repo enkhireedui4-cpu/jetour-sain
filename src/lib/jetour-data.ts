@@ -1,14 +1,12 @@
 export {
   CONTACT,
   BRANCHES,
-  PRIMARY_BRANCH,
   SHOWROOM_BRANCH,
   SERVICE_BRANCH,
   branchMap,
-  NEWS_ARTICLES,
   SHOWROOM_HOURS,
 } from "./branches";
-export type { Branch, NewsArticle } from "./branches";
+export type { Branch } from "./branches";
 
 export type ModelSpec = {
   engine: string;
@@ -59,10 +57,10 @@ export type SpecialOffer = {
   modelName: string;
   poster: string;
   title: string;
-  desc: string; // богино тайлбар (grid/slider)
+  desc: string;
   date: string;
-  body: string[]; // дэлгэрэнгүй догол мөрүүд
+  body: string[];
   tagline: string;
-  price?: string; // үндсэн үнэ (жишээ: "94,999,900₮")
-  specs?: { label: string; value: string }[]; // техникийн үзүүлэлт
+  price?: string;
+  specs?: { label: string; value: string }[];
 };

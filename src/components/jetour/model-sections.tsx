@@ -2,10 +2,11 @@
 
 import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BLUR_DATA_URL } from "@/lib/image";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useScrollProgress } from "@/hooks/use-scroll-progress";
 import { useDragSwipe } from "@/hooks/use-drag";
 import { cyclicOffset, slideJumped, arrowKeyNav } from "@/lib/slider";
 import { TechnologyHighlights } from "@/components/jetour/technology-highlights";
@@ -70,21 +71,17 @@ function ModelSpread({ section, alt }: { section: ModelSection; alt: string }) {
   const reduce = useReducedMotion();
   const wide = useMediaQuery("(min-width: 1024px)");
 
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const up = useTransform(scrollYProgress, [0, 1], ["4%", "-4%"]);
-  const down = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"]);
+  useScrollProgress(ref, "crossing", (progress) => {
+    ref.current?.style.setProperty("--drift", `${4 - 8 * progress}%`);
+  }, wide === true && !reduce);
 
-  const drift = wide && !reduce;
   const [a, mid, b] = section.items;
   if (!a || !mid || !b) return null;
 
   return (
     <section id={section.id} className="xspread scroll-mt-16" aria-label={section.title ?? alt}>
       <div className="xspread__grid" ref={ref}>
-        <SpreadSide item={a} alt={alt} side="a" y={drift ? up : undefined} />
+        <SpreadSide item={a} alt={alt} side="a" />
 
         <header className="xspread__head">
           {section.title && <h2 className="xspread__title">{section.title}</h2>}
@@ -101,7 +98,7 @@ function ModelSpread({ section, alt }: { section: ModelSection; alt: string }) {
           />
         </div>
 
-        <SpreadSide item={b} alt={alt} side="b" y={drift ? down : undefined} />
+        <SpreadSide item={b} alt={alt} side="b" />
 
         <SpreadCaption item={a} slot="a" />
         <SpreadCaption item={mid} slot="m" />
@@ -115,16 +112,14 @@ function SpreadSide({
   item,
   alt,
   side,
-  y,
 }: {
   item: ModelSectionItem;
   alt: string;
   side: "a" | "b";
-  y?: ReturnType<typeof useTransform<number, string>>;
 }) {
   return (
     <div className={`xspread__side xspread__side--${side}`}>
-      <motion.div className="xspread__drift" style={y ? { y } : undefined}>
+      <div className="xspread__drift">
         <SplitImage
           item={item}
           alt={alt}
@@ -132,7 +127,7 @@ function SpreadSide({
           wideSizes="33vw"
           narrowSizes="100vw"
         />
-      </motion.div>
+      </div>
     </div>
   );
 }

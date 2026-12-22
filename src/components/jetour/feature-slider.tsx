@@ -12,7 +12,7 @@ export type FeatureItem = {
   caption: string;
 };
 
-export function FeatureSlide({
+function FeatureSlide({
   item,
   alt,
   index,

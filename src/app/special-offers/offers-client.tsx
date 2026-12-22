@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { Reveal } from "@/components/jetour/reveal";
 import { ChevronLeft, ChevronRight, ArrowRight, Phone } from "lucide-react";
 import { CONTACT } from "@/lib/jetour-data";
 import type { SpecialOffer } from "@/lib/jetour-data";
@@ -166,13 +166,7 @@ export default function SpecialOffersClient({ offers: OFFERS }: { offers: Specia
           <h2 className="type-h2 text-[#17181B] mb-10">Бүх санал</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {OFFERS.map((o, i) => (
-              <motion.div
-                key={o.id}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: (i % 3) * 0.08 }}
-              >
+              <Reveal key={o.id} delay={(i % 3) * 0.08}>
                 <Link
                   href={`/special-offers/${o.id}`}
                   className="group block bg-white rounded-2xl overflow-hidden card-lift h-full"
@@ -182,7 +176,7 @@ export default function SpecialOffersClient({ offers: OFFERS }: { offers: Specia
                       src={o.poster}
                       alt={o.title}
                       fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      sizes="(max-width: 640px) 95vw, (max-width: 1024px) 50vw, 33vw"
                       className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
@@ -197,7 +191,7 @@ export default function SpecialOffersClient({ offers: OFFERS }: { offers: Specia
                     </span>
                   </div>
                 </Link>
-              </motion.div>
+              </Reveal>
             ))}
           </div>
 

@@ -142,7 +142,7 @@ export function Models({ models: allModels }: { models: M[] }) {
       runningRef.current.forEach((a) => a.cancel());
       runningRef.current = [];
     };
-  }, [nav.active, nav.outgoing, nav.dir]);
+  }, [nav.active, nav.outgoing, nav.dir, nav.from]);
 
   const revealedRef = useRef(false);
 
@@ -190,7 +190,7 @@ export function Models({ models: allModels }: { models: M[] }) {
     if (!rail || !el) return;
 
     const max = rail.scrollWidth - rail.clientWidth;
-    if (max <= 0) return; // гүйх зайгүй (ширээний өргөн) — хөндөхгүй
+    if (max <= 0) return;
 
     const w = el.offsetWidth;
     const perView = Math.max(1, Math.round(rail.clientWidth / w));

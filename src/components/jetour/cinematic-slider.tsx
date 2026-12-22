@@ -2,20 +2,16 @@
 
 import { memo, useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BLUR_DATA_URL } from "@/lib/image";
 import { useDragSwipe } from "@/hooks/use-drag";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cyclicOffset, slideJumped } from "@/lib/slider";
 
 export type CinematicSlide = {
   image: string;
   imageMobile?: string;
   alt?: string;
-  headline?: string;
-  description?: string;
-  cta?: { label: string; href: string };
 };
 
 type Props = {
@@ -26,20 +22,6 @@ type Props = {
   priority?: boolean;
   className?: string;
 };
-
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-const textVariants: Variants = {
-  enter: { opacity: 0, y: 22 },
-  center: (delay: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.7, delay, ease: EASE },
-  }),
-  exit: { opacity: 0, y: -12, transition: { duration: 0.3, ease: "linear" } },
-};
-
-const TEXT_DELAY = { headline: 0.2, description: 0.32, cta: 0.42 } as const;
 
 const SWIPE_DISTANCE = 60;
 
@@ -108,8 +90,6 @@ export function CinematicSlider({
   const { active: index, from } = nav;
   const [paused, setPaused] = useState(false);
 
-  const active = slides[index];
-
   const go = useCallback(
     (delta: number) =>
       setNav((s) => ({ active: ((s.active + delta) % count + count) % count, from: s.active })),
@@ -167,8 +147,6 @@ export function CinematicSlider({
     [next, prev]
   );
 
-  const hasText = Boolean(active.headline || active.description || active.cta);
-
   const kenBurnsMs = Math.max(interval + 3000, 8000);
 
   return (
@@ -215,62 +193,6 @@ export function CinematicSlider({
           );
         })}
       </div>
-
-      {hasText && (
-        <div className="absolute inset-x-0 bottom-0 z-10 pointer-events-none">
-          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
-          <AnimatePresence mode="wait">
-            <div key={index} className="relative container-page pb-20 lg:pb-24">
-              {active.headline && (
-                <motion.h2
-                  variants={textVariants}
-                  custom={TEXT_DELAY.headline}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  className="text-white font-extrabold tracking-[-0.03em] leading-[1.05] text-[clamp(1.75rem,4vw,3.25rem)]"
-                  style={{ textShadow: "0 4px 24px rgba(0,0,0,0.45)" }}
-                >
-                  {active.headline}
-                </motion.h2>
-              )}
-
-              {active.description && (
-                <motion.p
-                  variants={textVariants}
-                  custom={TEXT_DELAY.description}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  className="mt-3 max-w-xl text-white/85 text-[15px] lg:text-lg leading-relaxed"
-                  style={{ textShadow: "0 2px 14px rgba(0,0,0,0.5)" }}
-                >
-                  {active.description}
-                </motion.p>
-              )}
-
-              {active.cta && (
-                <motion.div
-                  variants={textVariants}
-                  custom={TEXT_DELAY.cta}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  className="mt-7 pointer-events-auto"
-                >
-                  <Link
-                    href={active.cta.href}
-                    className="group inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[#17181B] transition-colors hover:bg-[#E20A17] hover:text-white"
-                  >
-                    {active.cta.label}
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </motion.div>
-              )}
-            </div>
-          </AnimatePresence>
-        </div>
-      )}
 
       {count > 1 && (
         <>

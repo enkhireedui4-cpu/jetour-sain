@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import Image from "next/image";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { ALL_BRANDS, BRAND_NAVIGATION, COMPANY_HOME } from "@/lib/brand-navigation";
 import styles from "./brand-navigation.module.css";
@@ -10,7 +11,7 @@ function BrandList({ id }: { id?: string }) {
     <ul id={id} className={styles.list}>
       {BRAND_NAVIGATION.map(brand => {
         const content = <>
-          <img src={brand.logo} alt="" width={40} height={24} className={styles.brandLogo} />
+          <Image src={brand.logo} alt="" width={64} height={38} className={styles.brandLogo} />
           <span className={styles.brandText}>
             <span data-brand-name>{brand.name}</span>
             {brand.current && <span className={styles.current}>Одоо үзэж байна</span>}
@@ -77,7 +78,7 @@ export function BrandSwitcher({ open, onOpenChange, triggerRef, overHero }: {
       aria-hidden={!open}
     >
       <div className={styles.company}>
-        <img src="/logos/sain-motors-black.png" alt="SAIN Motors" width={760} height={199} className={styles.companyLogo} />
+        <Image src="/logos/sain-motors-black.png" alt="SAIN Motors" width={99} height={26} className={styles.companyLogo} />
         <a href={COMPANY_HOME}>Компанийн сайт руу <ArrowRight size={14} aria-hidden="true" /></a>
       </div>
       <p className={styles.heading}>Манай брэндүүд</p>

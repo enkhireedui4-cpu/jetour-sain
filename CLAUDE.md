@@ -8,8 +8,8 @@
 - **Next.js 16** (App Router, Turbopack) · **React 19** · **TypeScript**
 - **Tailwind v4** (`@theme inline` + `globals.css` дахь BEM-төст класс)
 - **Prisma** + SQLite (`db/custom.db`) — production-д Postgres (`*:pg` script)
-- **framer-motion ^12.23** орсон · **sharp** орсон
-- **GSAP / Lenis / Locomotive ОРООГҮЙ** — нэмэхгүй (доороос үзнэ үү)
+- Хөдөлгөөн: CSS + WAAPI + `use-scroll-progress` · **sharp** орсон
+- **framer-motion / GSAP / Lenis / Locomotive ОРООГҮЙ** — нэмэхгүй (доороос үзнэ үү)
 
 ### Командууд
 
@@ -102,8 +102,8 @@ site-даяар, PageView + route change). Шинэ event нэмэхэд **ху�
 **Дизайны хүрээ.** Цагаан суурь · нэг accent `#E20A17` · Inter · italic-гүй
 · карт/сүүдэр/градиент багатай · машин нь гол баатар.
 
-**Dependency нэмэхгүй.** Ялангуяа animation/carousel library. CSS + WAAPI +
-framer-motion гурав хүрэлцэхгүй болохыг **баталсны** дараа, зөвшөөрөл авч нэм.
+**Dependency нэмэхгүй.** Ялангуяа animation/carousel library. CSS + WAAPI
+хоёр хүрэлцэхгүй болохыг **баталсны** дараа, зөвшөөрөл авч нэм.
 
 **UTF-8.** Монгол коммент/текстийг PowerShell-ийн `-replace`-аар бичихгүй
 (кирилл эвдэрдэг) — Write/Edit tool хэрэглэ.
@@ -155,6 +155,18 @@ provider-ын алдаа → client нь SQLite режимд. Сүлжээний
 
 **`db:import`-ыг build-д НЭМЭХГҮЙ.** Admin панель Neon руу шууд бичдэг тул
 deploy тутам импорт хийвэл admin-ы засварыг `content.json`-оор дарж арчна.
+
+**Урх 4 — push хийхэд агуулга Neon-д ОЧИХГҮЙ.** `db/content.json` өөрчилсөн бол
+Neon-ыг `npm run db:verify`-ээр шалга. Импорт нь админаар зассан утгыг дардаг тул
+зөрсөн талбар бүр админы засвар биш гэдгийг эхлээд нягтал. Огт импортлохгүй бол
+localhost шинэ, live хуучин хэвээр үлдэнэ.
+
+## Зураг устгах
+
+Зарим замыг код угсардаг (`model-spin.ts`, `model-interior.ts`, `model-media.ts`,
+`brand-navigation.ts`, `model-wordmark.ts`). Файлын нэрээр хайгаад олдоогүй нь
+ашиглагдаагүй гэсэн үг биш. Устгасны дараа `npx vitest run tests/unit/assets.test.ts
+--configLoader runner` ажиллуул — дутуу зургийг нэрээр нь хэлнэ.
 
 ## Шалгах соёл
 

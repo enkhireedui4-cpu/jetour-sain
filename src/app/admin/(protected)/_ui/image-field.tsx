@@ -3,7 +3,7 @@
 import { ImagePlus, Monitor, Smartphone, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
-const imagePath = (value: string) => /^\/(?![\/\\])[^\\\s]*$/.test(value) || /^https:\/\/[^\s]+$/.test(value);
+const imagePath = (value: string) => /^\/(?![/\\])[^\\\s]*$/.test(value) || /^https:\/\/[^\s]+$/.test(value);
 
 export function ImagePreview({ url, mobileUrl, label, alt = "" }: { url: string; mobileUrl?: string; label: string; alt?: string }) {
   const [phone, setPhone] = useState(false);

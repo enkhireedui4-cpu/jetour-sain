@@ -110,11 +110,9 @@ export type HeroMetric = {
 
 export type ModelHero = {
   video?: { src: string; srcMobile: string; poster: string; posterMobile: string };
-  /** A still background for models without a hero film. */
   still?: {
     src: string;
     srcMobile: string;
-    /** Which part of the desktop photo stays in view when the screen crops it (0 = top, 100 = bottom; default 50). Lower values set the car lower. */
     focusY?: number;
   };
   subtitle: string;
@@ -137,7 +135,6 @@ const DIMENSIONS: HeroMetric = { label: "Урт × өргөн × өндөр (м�
 const WHEELBASE: HeroMetric = { label: "Тэнхлэг хоорондын зай (мм)", source: "wheelbase" };
 
 const MODEL_HERO: Record<string, ModelHero> = {
-
   "x70-plus": {
     still: { src: "/models/x70-plus/hero-v3.webp", srcMobile: "/models/x70-plus/tall/hero.webp" },
     subtitle: "Долоон суудалтай гэр бүлийн SUV",
@@ -153,7 +150,6 @@ const MODEL_HERO: Record<string, ModelHero> = {
     subtitle: "Хотын хэрэглээнд зориулсан SUV",
     metrics: [POWER, TORQUE, WHEELBASE],
   },
-
 
   t1: {
     still: { src: "/models/t1/wide/lake-road.webp", srcMobile: "/models/t1/tall/lake-road.webp" },
@@ -207,7 +203,7 @@ export function modelSideImage(m: MediaModel): string {
   return MODEL_SIDE[m.id] ?? modelCutout(m);
 }
 
-export type ModelMetric = { value: string; unit: string; label: string };
+type ModelMetric = { value: string; unit: string; label: string };
 
 type SpecsModel = {
   specs: { length?: string; wheelbase?: string; groundClearance?: string };

@@ -19,10 +19,10 @@ export function MetaPixel() {
 
   useEffect(() => {
     if (lastPath.current === null) {
-      lastPath.current = pathname; // эхний ачаалалт — base код хариуцна
+      lastPath.current = pathname;
       return;
     }
-    if (lastPath.current === pathname) return; // дахин render, зам солигдоогүй
+    if (lastPath.current === pathname) return;
     lastPath.current = pathname;
     fbqCall("track", "PageView");
   }, [pathname]);

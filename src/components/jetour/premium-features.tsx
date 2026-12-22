@@ -7,7 +7,7 @@ import { BLUR_DATA_URL } from "@/lib/image";
 import { useDragSwipe } from "@/hooks/use-drag";
 import { cyclicOffset, slideJumped } from "@/lib/slider";
 
-export type PremiumFeature = {
+type PremiumFeature = {
   id: string;
   title: string;
   description: string;

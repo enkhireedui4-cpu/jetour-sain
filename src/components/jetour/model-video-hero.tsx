@@ -23,7 +23,7 @@ export function ModelVideoHero({ model, hero }: { model: CmsCarModel; hero: Mode
       style={hero.shade ? ({ "--shade": hero.shade } as React.CSSProperties) : undefined}
     >
       {hero.video ? (
-        <HeroVideo video={hero.video} active label={model.name} playbackClassName={styles.playback} />
+        <HeroVideo video={hero.video} active priority label={model.name} playbackClassName={styles.playback} />
       ) : hero.still ? (
         <>
           <Image src={hero.still.srcMobile} alt="" fill priority sizes="(min-width: 1024px) 1px, 100vw" className="object-cover lg:hidden" />
@@ -65,7 +65,7 @@ export function ModelVideoHero({ model, hero }: { model: CmsCarModel; hero: Mode
               alt="Plug-in Hybrid"
               width={3543}
               height={500}
-              unoptimized
+              sizes="(min-width: 1024px) 20vw, 40vw"
               className={styles.powertrainBadge}
             />
           </div>

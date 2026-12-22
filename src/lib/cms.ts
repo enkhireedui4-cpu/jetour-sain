@@ -6,7 +6,7 @@ import type { NewsArticle } from "@/lib/branches";
 export type VehicleVariant = {
   id: string;
   name: string;
-  powertrain: string; // "Бензин" | "Хайбрид" | "PHEV" | "Цахилгаан"
+  powertrain: string;
   status?: "available" | "coming-soon";
   startingPrice?: string;
   priceNote?: string;
@@ -147,7 +147,7 @@ export type CarModelDetails = {
   preOrder?: boolean;
 };
 
-export type CoreCarModelDetails = {
+type CoreCarModelDetails = {
   exteriorImages: string[];
   interiorImages: string[];
   gallery: string[];

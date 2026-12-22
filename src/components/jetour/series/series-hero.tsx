@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { useAutoplay } from "@/hooks/use-autoplay";
 import { VideoSources } from "../film-stage";
+import { Poster } from "../poster";
 import type { Series } from "@/lib/series";
 
 const C = 2 * Math.PI * 20;
@@ -11,12 +13,11 @@ export function SeriesHero({ id, name, hero }: { id: string; name: string; hero:
   const video = useRef<HTMLVideoElement>(null);
   const ring = useRef<SVGCircleElement>(null);
   const [playing, setPlaying] = useState(false);
+  const autoplay = useAutoplay();
 
   useEffect(() => {
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      video.current?.play().catch(() => {});
-    }
-  }, []);
+    if (autoplay) video.current?.play().catch(() => {});
+  }, [autoplay]);
 
   const progress = () => {
     const v = video.current;
@@ -35,14 +36,14 @@ export function SeriesHero({ id, name, hero }: { id: string; name: string; hero:
 
   return (
     <section className="sp-screen sp-hero" data-series={id}>
+      <Poster src={hero.poster} priority />
       <video
         ref={video}
         className="sp-hero__video"
-        poster={hero.poster}
         muted
         loop
         playsInline
-        preload="auto"
+        preload="none"
         aria-hidden="true"
         tabIndex={-1}
         onTimeUpdate={progress}

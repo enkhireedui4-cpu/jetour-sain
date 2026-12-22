@@ -4,7 +4,7 @@ import { AdminError } from "./admin-error";
 import { bundledModelVideos } from "./model-media";
 
 export const workspaceAssetPath = (value: string) =>
-  /^\/(?![\/\\])[^\\\s]*$/.test(value) &&
+  /^\/(?![/\\])[^\\\s]*$/.test(value) &&
   (!value.startsWith("/cms-media/") || /^\/cms-media\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value));
 
 const image = z.string().max(2000).refine(workspaceAssetPath);

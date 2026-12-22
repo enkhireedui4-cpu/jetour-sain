@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { trackMetaEvent } from "./meta-pixel";
 import { trackGaEvent } from "./google-analytics";
+import { submitLead } from "@/lib/submit-lead";
 
 const EVENT = "jetour:quick-lead";
 
@@ -96,26 +97,16 @@ export function QuickLead() {
     setSending(true);
     setError(null);
     try {
-      const res = await fetch("/api/lead", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "info-request",
-          name: name.trim(),
-          phone: phone.trim(),
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok || !data.saved) throw new Error(data.error || "Хүсэлт илгээхэд алдаа гарлаа.");
-      if (!data.duplicate) {
-      trackMetaEvent("Lead", { content_name: "quick-lead" });
-      trackGaEvent("generate_lead", { lead_type: "quick-lead" });
+      const { duplicate } = await submitLead({ type: "info-request", name: name.trim(), phone: phone.trim() });
+      if (!duplicate) {
+        trackMetaEvent("Lead", { content_name: "quick-lead" });
+        trackGaEvent("generate_lead", { lead_type: "quick-lead" });
       }
       setDone(true);
       setName("");
       setPhone("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Хүсэлт илгээхэд алдаа гарлаа.");
+      setError((err as Error).message);
     } finally {
       setSending(false);
     }

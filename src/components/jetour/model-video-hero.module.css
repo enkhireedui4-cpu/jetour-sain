@@ -31,7 +31,6 @@
   line-height: 1;
 }
 
-/* Wide marks fill the width; short ones (T1, T2, X1) stop at the T1 PHEV mark's height. */
 .wordmark {
   display: block;
   width: auto;

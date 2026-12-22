@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 
-const VELOCITY = 0.35; // px/ms — хурдан шударсныг босгонд хүрээгүй ч тооно
+const VELOCITY = 0.35;
 
 type SwipeOpts = {
   onNext: () => void;
@@ -49,7 +49,7 @@ export function useDragSwipe({
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       st.current.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
     }
-    if (st.current.axis !== "x") return; // босоо — хуудас чөлөөтэй гүйнэ
+    if (st.current.axis !== "x") return;
     onMove(dx);
   };
 
@@ -57,7 +57,7 @@ export function useDragSwipe({
     if (!st.current.active) return;
     st.current.active = false;
     onEnd?.();
-    onMove?.(0); // байрандаа буцаана — шийдвэрийг доор гаргана
+    onMove?.(0);
     const dx = e.clientX - st.current.x;
     const dy = e.clientY - st.current.y;
     if (Math.abs(dx) <= Math.abs(dy)) return;

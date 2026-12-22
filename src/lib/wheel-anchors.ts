@@ -1,4 +1,4 @@
-export type WheelAnchor = {
+type WheelAnchor = {
   image: string;
   wPct: number;
   hPct: number;

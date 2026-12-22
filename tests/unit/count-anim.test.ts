@@ -22,7 +22,7 @@ describe("parseMetric", () => {
   it("тоо биш бол null — утгыг хэзээ ч зохиохгүй", () => {
     expect(parseMetric("н/д")).toBeNull();
     expect(parseMetric("")).toBeNull();
-    expect(parseMetric("4 720")).toBeNull(); // зай авагдсан байх ёстой
+    expect(parseMetric("4 720")).toBeNull();
     expect(parseMetric("1,8")).toBeNull();
     expect(parseMetric("12px")).toBeNull();
   });

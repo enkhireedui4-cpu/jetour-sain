@@ -26,7 +26,7 @@ describe("parseDetailsJson", () => {
     expect(d.exteriorImages).toEqual([]);
     expect(d.gallery).toEqual([]);
     expect(d.highlights).toEqual([]);
-    expect(d.specs.engine).toBe(""); // emptySpecs()
+    expect(d.specs.engine).toBe("");
   });
 
   it("falls back to defaults on empty string", () => {
@@ -69,8 +69,8 @@ describe("shapeCarModel", () => {
     const m = shapeCarModel(row as never);
     expect(m.id).toBe("x70-plus");
     expect(m.name).toBe("X70 Plus");
-    expect(m.exteriorImages).toEqual(["/e.jpg"]); // core, promoted to top level
-    expect(m.details.variants?.[0].id).toBe("v1"); // extra, nested under details
+    expect(m.exteriorImages).toEqual(["/e.jpg"]);
+    expect(m.details.variants?.[0].id).toBe("v1");
     expect(m.published).toBe(true);
   });
 

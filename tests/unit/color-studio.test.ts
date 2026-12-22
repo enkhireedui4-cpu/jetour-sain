@@ -15,7 +15,7 @@ describe("colorTone", () => {
   });
 
   it("бараан будаг өөрийнхөө аясыг хадгална", () => {
-    const dark = colorTone("#121316"); // хар
+    const dark = colorTone("#121316");
     expect(dark.background).not.toContain("rgb(92, 96, 102)");
   });
 

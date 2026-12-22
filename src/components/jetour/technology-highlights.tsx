@@ -7,7 +7,7 @@ import { BLUR_DATA_URL } from "@/lib/image";
 import { useDragSwipe } from "@/hooks/use-drag";
 import { cyclicOffset, slideJumped, arrowKeyNav } from "@/lib/slider";
 
-export type TechnologyHighlight = {
+type TechnologyHighlight = {
   id: string;
   title: string;
   description: string;

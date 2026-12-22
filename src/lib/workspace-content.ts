@@ -104,7 +104,7 @@ const snapshotSchema = z.strictObject({
   entries: z.record(workspaceKeySchema, workspaceEntrySchema),
 });
 
-export type WorkspaceSnapshot = z.infer<typeof snapshotSchema>;
+type WorkspaceSnapshot = z.infer<typeof snapshotSchema>;
 
 type Transaction = Prisma.TransactionClient;
 
@@ -282,7 +282,7 @@ export function restoreWorkspaceRelease(db: PrismaClient, site: WorkspaceSite, i
   }, 30_000);
 }
 
-export type WorkspaceBuildResult = "pending" | "missing" | "failure";
+type WorkspaceBuildResult = "pending" | "missing" | "failure";
 
 export async function requestWorkspaceBuild(site: WorkspaceSite): Promise<WorkspaceBuildResult> {
   const raw = site === "chery" ? process.env.CHERY_WORKSPACE_DEPLOY_HOOK : process.env.SAIN_WORKSPACE_DEPLOY_HOOK;

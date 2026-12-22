@@ -9,7 +9,7 @@ const text = z.string().max(2000);
 const longText = z.string().max(100_000);
 const name = z.string().max(200);
 const price = z.string().max(100).nullable();
-const image = text.refine((value) => !value || /^\/(?![\/\\])[^\\\s]*$/.test(value) || /^https:\/\/[^\s]+$/.test(value));
+const image = text.refine((value) => !value || /^\/(?![/\\])[^\\\s]*$/.test(value) || /^https:\/\/[^\s]+$/.test(value));
 const stringArray = z.array(text);
 const specsArray = z.array(z.object({ label: text, value: text }));
 const validatedJson = (schema: z.ZodType) => longText.refine((value) => {

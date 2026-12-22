@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
@@ -20,7 +19,8 @@ import { FeatureSlider, type FeatureItem } from "@/components/jetour/feature-sli
 import { colorTone, swatchGradient, SWATCH_INSET } from "@/lib/color-studio";
 import { useDragSwipe } from "@/hooks/use-drag";
 import { cyclicOffset, slideJumped } from "@/lib/slider";
-import { useIsHydrated } from "@/hooks/use-is-hydrated";
+import { useAutoplay } from "@/hooks/use-autoplay";
+import { Reveal } from "@/components/jetour/reveal";
 import { BLUR_DATA_URL } from "@/lib/image";
 import { EnhancedLeadForm } from "@/components/jetour/enhanced-lead-form";
 import { Navbar } from "@/components/jetour/navbar";
@@ -36,6 +36,12 @@ import { SelectedPaintImage } from "@/components/jetour/selected-paint-image";
 import { ModelSections } from "@/components/jetour/model-sections";
 import { FilmStage, VideoSources } from "@/components/jetour/film-stage";
 import { modelExteriorImages, modelHeroImage, modelHero } from "@/lib/model-media";
+
+const T1_PHEV_COMFORT_MOBILE: Record<string, string> = {
+  "/models/t1-phev/comfort/wide/01.webp": "/models/t1-phev/comfort/tall/01.webp",
+  "/models/t1-phev/comfort/wide/02.webp": "/models/t1-phev/comfort/tall/02.webp",
+  "/models/t1-phev/comfort/wide/03.webp": "/models/t1-phev/comfort/tall/03.webp",
+};
 
 export default function ModelDetailClient({ model, children }: { model: CmsCarModel; children?: ReactNode }) {
   return <ModelDetailContent model={model}>{children}</ModelDetailContent>;
@@ -59,13 +65,12 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
   const showcase = d.showcase;
   const heroImg = modelHeroImage(d, model.heroImage);
   const specsImg = d.specsImage ?? heroImg;
-  const heroSlides = d.heroSlides ?? [];
-  const heroSlidesMobile = d.heroSlidesMobile ?? [];
+  const { heroSlides = [], heroSlidesMobile = [] } = d;
   const heroMobileFill = d.heroMobileAspect === "fill";
   const videoHero = modelHero(model.id);
   const heroCinematicSlides: CinematicSlide[] = useMemo(
-    () => heroSlides.map((image, i) => ({ image, imageMobile: heroSlidesMobile[i] })),
-    [heroSlides, heroSlidesMobile]
+    () => (d.heroSlides ?? []).map((image, i) => ({ image, imageMobile: d.heroSlidesMobile?.[i] })),
+    [d.heroSlides, d.heroSlidesMobile]
   );
   const exteriorImgs = modelExteriorImages(d, model.exteriorImages);
   const techHi = d.techHighlights ?? [];
@@ -81,11 +86,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
       ...section,
       items: section.items.map((item) => ({
         ...item,
-        imageMobile: item.imageMobile ?? (
-          /^\/models\/t1-phev\/comfort\/wide\/0[1-3]\.webp$/.test(item.image)
-            ? item.image.replace("/wide/", "/tall/")
-            : undefined
-        ),
+        imageMobile: item.imageMobile ?? T1_PHEV_COMFORT_MOBILE[item.image],
       })),
     };
   });
@@ -259,11 +260,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
 
           <div className="vhero-s__lede relative z-10 h-full flex items-end pb-14 px-6">
             <div style={{ width: "min(1280px, 94vw)", margin: "0 auto" }}>
-              <motion.div
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8 }}
-              >
+              <div className="stagger">
                 <h1
                   className="vhero-s__title type-h1 text-white mb-7"
                   style={{ textShadow: "0 4px 24px rgba(0,0,0,0.5)" }}
@@ -284,7 +281,7 @@ function ModelDetailContent({ model, children }: { model: CmsCarModel; children?
                     Үнийн жагсаалт
                   </a>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>
@@ -834,13 +831,7 @@ function MediaHighlights({ items }: { items: { image: string; title: string; cap
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
       {items.map((it, i) => (
-        <motion.div
-          key={it.title}
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.5, delay: (i % 3) * 0.1 }}
-        >
+        <Reveal key={it.title} delay={(i % 3) * 0.1}>
           <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#F5F5F6] border border-[#E7E7EA] mb-4">
             <Image
               src={it.image}
@@ -852,7 +843,7 @@ function MediaHighlights({ items }: { items: { image: string; title: string; cap
           </div>
           <h3 className="font-bold text-lg text-[#17181B] mb-1.5">{it.title}</h3>
           <p className="text-[#54585F] text-sm leading-relaxed">{it.caption}</p>
-        </motion.div>
+        </Reveal>
       ))}
     </div>
   );
@@ -869,8 +860,7 @@ function VideoBlock({
   title?: string;
   caption?: string;
 }) {
-  const reduce = useReducedMotion();
-  const hydrated = useIsHydrated();
+  const autoplay = useAutoplay();
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [manualStarted, setManualStarted] = useState(false);
@@ -879,10 +869,10 @@ function VideoBlock({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || reduce) return;
+    if (!el) return;
 
     const tryPlay = () => {
-      if (inView.current && !document.hidden) el.play().catch(() => {});
+      if (inView.current && !document.hidden && (autoplay || manualStarted)) el.play().catch(() => {});
     };
 
     const io = new IntersectionObserver(
@@ -900,7 +890,7 @@ function VideoBlock({
       io.disconnect();
       document.removeEventListener("visibilitychange", tryPlay);
     };
-  }, [reduce]);
+  }, [autoplay, manualStarted]);
 
   const toggleSound = () => {
     const el = ref.current;
@@ -912,18 +902,18 @@ function VideoBlock({
 
   const startManually = () => {
     setManualStarted(true);
-    requestAnimationFrame(() => ref.current?.play().catch(() => {}));
+    ref.current?.play().catch(() => {});
   };
 
-  const showPlayButton = hydrated && reduce && !manualStarted;
+  const showPlayButton = autoplay === false && !manualStarted;
 
   return (
     <section id="video" className="bg-[#0E0E10] scroll-mt-16">
       <div className="relative w-full aspect-video overflow-hidden md:aspect-auto md:h-[calc(100svh-4rem)]">
+        {poster && <Image src={poster} alt="" fill sizes="100vw" className="object-cover" />}
         <video
           key={src}
           ref={ref}
-          poster={poster}
           preload="none"
           playsInline
           muted={muted}

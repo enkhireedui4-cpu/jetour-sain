@@ -1,22 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Facebook, Instagram, Youtube } from "lucide-react";
+import { usePublicModels } from "@/hooks/use-public-models";
 import { CONTACT, SHOWROOM_HOURS } from "@/lib/jetour-data";
 import styles from "./footer.module.css";
 import { ALL_BRANDS, COMPANY_HOME } from "@/lib/brand-navigation";
 
-type PublicModel = { id: string; name: string };
-
 export function Footer() {
-  const [models, setModels] = useState<PublicModel[]>([]);
-
-  useEffect(() => {
-    fetch("/api/public/models")
-      .then((r) => r.json())
-      .then((d) => { if (d?.ok) setModels(d.models); })
-      .catch(() => {});
-  }, []);
+  const models = usePublicModels();
 
   return (
     <footer className={styles.footer} data-footer-version="4">
@@ -71,10 +63,10 @@ export function Footer() {
           <a href={ALL_BRANDS}>Бусад брэндүүд <span aria-hidden="true">→</span></a>
         </div>
         <div className={styles.bottom}>
-          <p>© {new Date().getFullYear()} <a href="/">JETOUR</a>. Бүх эрх хуулиар хамгаалагдсан.</p>
+          <p>© {new Date().getFullYear()} <Link href="/" prefetch={false}>JETOUR</Link>. Бүх эрх хуулиар хамгаалагдсан.</p>
           <div className={styles.legalLinks}>
-            <a href="/privacy">Нууцлалын бодлого</a>
-            <a href="/terms">Үйлчилгээний нөхцөл</a>
+            <Link href="/privacy" prefetch={false}>Нууцлалын бодлого</Link>
+            <Link href="/terms" prefetch={false}>Үйлчилгээний нөхцөл</Link>
           </div>
         </div>
       </div>
@@ -96,5 +88,5 @@ function FooterCol({ title, children, defaultOpen = false, contact = false }: { 
 }
 
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <li><a href={href}>{children}</a></li>;
+  return <li><Link href={href} prefetch={false}>{children}</Link></li>;
 }

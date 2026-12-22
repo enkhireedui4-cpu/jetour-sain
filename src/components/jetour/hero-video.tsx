@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import { Pause, Play } from "lucide-react";
+import { useAutoplay } from "@/hooks/use-autoplay";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { VideoSources } from "./film-stage";
+import { Poster } from "./poster";
 
 export type HeroSlideVideo = {
   src: string;
@@ -12,101 +14,71 @@ export type HeroSlideVideo = {
   posterMobile: string;
 };
 
-const WIDE = "(min-width: 1024px)";
-
-export function HeroVideo({ video, active, label, playbackClassName }: {
+export function HeroVideo({ video, active, label, priority, playbackClassName }: {
   video: HeroSlideVideo;
   active: boolean;
   label: string;
+  priority?: boolean;
   playbackClassName?: string;
 }) {
-  const wideRef = useRef<HTMLVideoElement>(null);
-  const tallRef = useRef<HTMLVideoElement>(null);
-  const playbackPreference = useRef<boolean | null>(null);
+  const ref = useRef<HTMLVideoElement>(null);
+  const time = useRef(0);
+  const [choice, setChoice] = useState<boolean | null>(null);
   const [playing, setPlaying] = useState(false);
-  const reduce = useReducedMotion();
-  const hasPlaybackControl = Boolean(playbackClassName);
+  const autoplay = useAutoplay();
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const shouldPlay = active && (choice ?? autoplay ?? false);
 
   useEffect(() => {
-    const wide = window.matchMedia(WIDE);
-    const updatePlayback = (resizing: boolean) => {
-      const shown = wide.matches ? wideRef.current : tallRef.current;
-      const hidden = wide.matches ? tallRef.current : wideRef.current;
-      hidden?.pause();
-      if (!shown) return;
-      if (resizing) shown.currentTime = hidden?.currentTime ?? 0;
-      if (!active || !(playbackPreference.current ?? !reduce)) {
-        shown.pause();
-        return;
-      }
-      if (!resizing) shown.currentTime = 0;
-      shown.play().catch(() => {});
-    };
+    if (!active) return;
+    time.current = 0;
+    if (ref.current) ref.current.currentTime = 0;
+  }, [active]);
 
-    updatePlayback(false);
-    if (hasPlaybackControl) {
-      const onBreakpointChange = () => {
-        const shown = wide.matches ? wideRef.current : tallRef.current;
-        setPlaying(Boolean(shown && !shown.paused));
-        updatePlayback(true);
-      };
-      wide.addEventListener("change", onBreakpointChange);
-      return () => wide.removeEventListener("change", onBreakpointChange);
-    }
-  }, [active, hasPlaybackControl, reduce]);
+  useEffect(() => {
+    if (shouldPlay) ref.current?.play().catch(() => {});
+    else ref.current?.pause();
+  }, [shouldPlay, wide]);
 
-  const currentVideo = () => window.matchMedia(WIDE).matches ? wideRef.current : tallRef.current;
-  const togglePlayback = () => {
-    const shown = currentVideo();
-    if (!shown) return;
-    playbackPreference.current = shown.paused;
-    if (shown.paused) shown.play().catch(() => {});
-    else shown.pause();
+  const toggle = () => {
+    const el = ref.current;
+    if (!el) return;
+    setChoice(el.paused);
+    if (el.paused) el.play().catch(() => {});
+    else el.pause();
   };
-
-  const common = {
-    muted: true,
-    loop: true,
-    playsInline: true,
-    preload: "none",
-    "aria-label": label,
-    disablePictureInPicture: true,
-  } as const;
-
-  const playbackEvents = hasPlaybackControl ? {
-    onPlay: (event: React.SyntheticEvent<HTMLVideoElement>) => {
-      if (event.currentTarget === currentVideo()) setPlaying(true);
-    },
-    onPause: (event: React.SyntheticEvent<HTMLVideoElement>) => {
-      if (event.currentTarget === currentVideo()) setPlaying(false);
-    },
-  } : undefined;
 
   return (
     <>
-      <video
-        ref={tallRef}
-        poster={video.posterMobile}
-        className="absolute inset-0 h-full w-full object-cover lg:hidden"
-        {...common}
-        {...playbackEvents}
-      >
-        <VideoSources src={video.srcMobile} />
-      </video>
-      <video
-        ref={wideRef}
-        poster={video.poster}
-        className="absolute inset-0 hidden h-full w-full object-cover lg:block"
-        {...common}
-        {...playbackEvents}
-      >
-        <VideoSources src={video.src} />
-      </video>
-      {hasPlaybackControl && (
+      <Poster src={video.poster} srcMobile={video.posterMobile} priority={priority} />
+      {wide !== null && (
+        <video
+          key={String(wide)}
+          ref={ref}
+          className="absolute inset-0 h-full w-full object-cover"
+          muted
+          loop
+          playsInline
+          preload="none"
+          aria-label={label}
+          disablePictureInPicture
+          onLoadedMetadata={(event) => {
+            event.currentTarget.currentTime = time.current;
+          }}
+          onTimeUpdate={(event) => {
+            time.current = event.currentTarget.currentTime;
+          }}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+        >
+          <VideoSources src={wide ? video.src : video.srcMobile} />
+        </video>
+      )}
+      {playbackClassName && (
         <button
           type="button"
           className={playbackClassName}
-          onClick={togglePlayback}
+          onClick={toggle}
           aria-label={playing ? "Бичлэгийг түр зогсоох" : "Бичлэгийг тоглуулах"}
         >
           {playing ? <Pause size={21} aria-hidden /> : <Play size={21} aria-hidden />}

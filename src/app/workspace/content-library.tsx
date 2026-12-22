@@ -34,7 +34,7 @@ export function workspaceAssetUrl(site: WorkspaceSite, path: string | null | und
     !url.username && !url.password && !url.port && /\.(mp4|webm)$/i.test(url.pathname) ? url.href : undefined;
 }
 
-export type WorkspaceLibraryItem = Pick<WorkspaceEditorRecord, "key" | "name" | "kind" | "draft" | "published"> & {
+type WorkspaceLibraryItem = Pick<WorkspaceEditorRecord, "key" | "name" | "kind" | "draft" | "published"> & {
   image?: string; hidden?: boolean; position?: number;
 };
 

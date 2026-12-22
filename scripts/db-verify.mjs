@@ -21,6 +21,11 @@ const kind = url.startsWith("file:")
       : "тодорхойгүй";
 console.log(`Шалгаж байна: ${kind}\n`);
 
+const brief = (value) => {
+  const text = JSON.stringify(value ?? null);
+  return text.length > 60 ? `(${text.length} тэмдэгт)` : text;
+};
+
 let missingTotal = 0;
 let staleTotal = 0;
 
@@ -52,13 +57,10 @@ for (const [model, key, label] of TABLES) {
 
   const byId = new Map(rows.map((r) => [r.id, r]));
   const missing = expected.filter((e) => !byId.has(e.id));
-  const stale = expected.filter((e) => {
+  const stale = expected.flatMap((e) => {
     const live = byId.get(e.id);
-    if (!live) return false;
-    return (
-      (e.detailsJson ?? "") !== (live.detailsJson ?? "") ||
-      (e.specsJson ?? "") !== (live.specsJson ?? "")
-    );
+    const fields = live ? Object.keys(e).filter((field) => (e[field] ?? null) !== (live[field] ?? null)) : [];
+    return fields.length ? [{ id: e.id, live, file: e, fields }] : [];
   });
 
   missingTotal += missing.length;
@@ -69,15 +71,19 @@ for (const [model, key, label] of TABLES) {
     `${mark} ${label.padEnd(8)} DB ${String(rows.length).padStart(3)} / файлд ${String(expected.length).padStart(3)}`
   );
   if (missing.length) console.log(`     ДУТУУ:      ${missing.map((m) => m.id).join(", ")}`);
-  if (stale.length) console.log(`     ХУУЧИРСАН:  ${stale.map((m) => m.id).join(", ")}`);
+  for (const { id, live, file, fields } of stale) {
+    console.log(`     ЗӨРҮҮТЭЙ:   ${id}`);
+    for (const field of fields) console.log(`        ${field}: DB ${brief(live[field])} | файл ${brief(file[field])}`);
+  }
 }
 
 console.log("");
 if (missingTotal === 0 && staleTotal === 0) {
   console.log("Агуулга бүрэн — импорт хийх шаардлагагүй.");
 } else {
-  console.log(`Дутуу ${missingTotal}, хуучирсан ${staleTotal} бичлэг.`);
-  console.log("Засах:  npm run db:import      (upsert — аюулгүй, дахин ажиллуулж болно)");
+  console.log(`Дутуу ${missingTotal}, зөрүүтэй ${staleTotal} бичлэг.`);
+  console.log("Анхаар: npm run db:import нь админаар зассан утгыг файлынхаар ДАРНА.");
+  console.log("Зөрүү нь админы засвар биш гэдгийг дээрх талбараас шалгасны дараа л импортол.");
   console.log("Дараа нь Vercel дээр Redeploy — статик хуудсууд дахин бэлтгэгдэнэ.");
 }
 
