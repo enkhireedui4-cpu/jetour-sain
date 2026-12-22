@@ -24,9 +24,8 @@ const nextConfig: NextConfig = {
     devIndicators: false,
     images: {
         formats: ["image/avif", "image/webp"],
-        deviceSizes: [360, 420, 640, 768, 1024, 1280, 1600, 1920],
-        imageSizes: [64, 96, 128, 256, 384],
-        minimumCacheTTL: 31 * 24 * 60 * 60,
+        deviceSizes: [420, 640, 768, 1024, 1280, 1600, 1920],
+        imageSizes: [256],
     },
     async redirects() {
         return [

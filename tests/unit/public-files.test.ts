@@ -31,7 +31,8 @@ describe("public files on the server", () => {
     expect(packed).toEqual([]);
   });
 
-  it("keeps finished picture sizes for 31 days, because every new one counts against Vercel's monthly limit", async () => {
-    expect((await config()).images?.minimumCacheTTL).toBe(31 * 24 * 60 * 60);
+  it("offers a picture in few enough sizes that 300 of them in both formats fit Vercel's 5,000 a month", async () => {
+    const { deviceSizes = [], imageSizes = [], formats = [] } = (await config()).images ?? {};
+    expect(300 * new Set([...deviceSizes, ...imageSizes]).size * formats.length).toBeLessThan(5000);
   });
 });
